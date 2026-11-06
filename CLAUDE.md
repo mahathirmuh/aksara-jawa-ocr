@@ -119,7 +119,7 @@ cd web && php artisan aksara:dictionary                                         
 cd web && php artisan aksara:datasets                                                 # kartu data halaman Dataset saja (aksara:import ikut mengimpornya bila berkasnya ada)
 cd web && php artisan aksara:methods                                                  # kartu metode halaman Metode saja (aksara:import ikut mengimpornya bila berkasnya ada)
 python scripts/method_matrix.py score; python scripts/method_matrix.py ablation; python scripts/method_matrix.py export   # matriks metode (lihat butir "Matriks perbandingan metode OCR")
-python scripts/matrix_latex.py                   # tabel LaTeX paper (IEEEtran, bahasa Inggris) dari out/results/matrix.json -> docs/paper/matrix/ (docs/ tidak di-commit)
+python scripts/matrix_latex.py                   # tabel LaTeX paper (IEEEtran, bahasa Inggris) dari out/results/matrix.json -> docs/paper/matrix/ (docs/ ikut git sejak 2026-11-06, keputusan user; teks label dan citra NusaAksara tetap tidak boleh masuk)
 cd web && php artisan aksara:matrix                                                   # halaman Matriks metode
 ```
 
