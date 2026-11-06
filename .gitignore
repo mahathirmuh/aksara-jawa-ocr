@@ -22,6 +22,8 @@ fonts/extra/*
 !fonts/extra/SOURCES.md
 fonts/extra_review/
 fonts/extra_rejected/
+# Font uji javatext (Microsoft, lisensinya tidak mengizinkan redistribusi) di mesin selain Windows.
+fonts/heldout/
 
 # Notebook eksplorasi: keluarannya memuat citra NusaAksara.
 notebooks/

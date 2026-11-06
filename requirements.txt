@@ -9,6 +9,7 @@ jiwer>=3.0            # CER
 rapidfuzz>=3.6        # CER round-trip korpus
 tqdm
 pytest
+scipy                 # scripts/eval_neighbor.py (komponen tinta terhubung); di Windows ikut lewat --system-site-packages
 
 # Wadah API GPT untuk ablasi koreksi pasca-OCR (src/gpt.py); kunci di .env, template .env.example
 openai>=2.0

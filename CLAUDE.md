@@ -30,6 +30,21 @@ Terverifikasi 2026-09-13. Berbeda dari asumsi PLAN.md §4.1 — perhatikan.
 Tetap **assert** RAQM di dalam kode. Statusnya benar hari ini, tapi assert-nya
 melindungi dari environment lain dan dari regresi saat upgrade.
 
+### Server Linux `giga-rtx5090` (terverifikasi 2026-11-06)
+
+Mesin kedua untuk training dan evaluasi. Perintah di "Cara menjalankan" memakai jalur Windows; di server ini pakai
+`/home/s2_giga/mahathir/.venv-aksara/bin/python`.
+
+| Item | Status | Konsekuensi |
+|---|---|---|
+| Mesin | Ubuntu 24.04, i7-12700 (20 thread), 31 GB RAM, **RTX 5090 32 GB** (CUDA 13.2) | akun `s2_giga` **dipakai bersama** beberapa mahasiswa: jangan ubah venv/kernel orang lain; GPU bisa sedang dipakai orang lain, cek `nvidia-smi` dulu |
+| venv | `/home/s2_giga/mahathir/.venv-aksara`: torch 2.15.0+cu132, **Pillow 12.3.0 / HarfBuzz 14.2.1 (sama dengan `.venv-xpu`)**, `requirements.txt`, scipy, `nodejs-wheel-binaries` (Node 24) | kernel Jupyter `mahathir-aksara-ocr`; `bin/npm` di wheel itu rusak: `node <site-packages>/nodejs_wheel/lib/node_modules/npm/bin/npm-cli.js ci` |
+| TF32 | cuDNN memakai TF32 untuk konvolusi DAN LSTM secara bawaan | set `NVIDIA_TF32_OVERRIDE=0` (FP32 seperti XPU laptop). Overfit 32 pada 32 baris pertama korpus: TF32 lulus 2 dari 4 run (gagal mentok 1,75–2,24%), FP32 2 dari 2 (0,84–0,98%) |
+| Kecepatan | resep `fase9_ctrl` 1.500 langkah 3,8 menit (~240 sampel/dtk, render CPU 8 worker = bottleneck); run seperti `base` dari nol berhenti di langkah 1.500 (val 0,47%) dalam 2 menit | ±30x laptop; evaluasi CLI 10.000 baris tetap di CPU, ±9 menit per gerbang per font |
+| Data | korpus dibangun ulang identik (lihat butir "Korpus"); disalin dari laptop lewat `scp`: `out/checkpoints/fase9_ctrl/{last_snapshot.pt,log.jsonl}`, `data/real/nusaaksara/`, `fonts/extra/`, javatext di **`fonts/heldout/javatext.ttf`** (diabaikan git; JANGAN di `fonts/` langsung, karena semua font di situ jadi font training) | — |
+| Reproduksi | checkpoint resmi `fase9_ctrl`: **G1 0,2330%, G2 0,7194%, G3 20,3110%** (cetak 12,34%, tulisan tangan 27,96%), identik dengan laptop | laporan `out/eval/linux_fase9_ctrl_*.json` (awalan `linux_` supaya tidak tertukar dengan laporan laptop) |
+| Notebook | `notebooks/aksara_ocr.ipynb` (folder diabaikan git): alur end-to-end, training sebagai proses terpisah (`out/nb_logs/`) | — |
+
 ### Font — koreksi terhadap PLAN.md §4.5
 
 - **Tuladha Jejeg: pakai versi OT, BUKAN versi asli.** Tuladha Jejeg asli
@@ -49,7 +64,7 @@ melindungi dari environment lain dan dari regresi saat upgrade.
   sapuan terlalu lebar. Pemeriksaan mata tetap wajib.
 - **Font tambahan (keputusan user 2026-09-13: boleh dipakai untuk merender data training riset
   non-komersial; file tidak disebarkan).** Sumber & status di `fonts/extra/SOURCES.md`:
-  `fonts/extra/` 8 font tampak benar (diperiksa Claude; user mendelegasikan keputusan, **belum diperiksa mata manusia**; dipakai run `fase5_fonts`),
+  `fonts/extra/` 8 font tampak benar (diperiksa Claude; user mendelegasikan keputusan, **belum diperiksa mata manusia**; dipakai run `fase5_fonts`; diperiksa ulang Claude 2026-11-06 di server Linux, hasilnya di tabel gerbang Fase 0),
   `fonts/extra_review/` 4 meragukan, `fonts/extra_rejected/` 2 ditolak. Lembar:
   `out/shaping_extra/contact_sheet_*.png`, `out/shaping_review/contact_sheet.png`.
   Dipakai lewat `src.train --extra-fonts fonts/extra` (hanya data training; val tetap font inti).
@@ -1301,6 +1316,10 @@ Ini keputusan desain yang sudah diargumentasikan di PLAN.md §3, bukan preferens
   `best.pt` dipilih dari val **bersih**, jadi untuk G2/G3 evaluasi `last.pt`.
 - **Korpus:** `valid_aksara` menolak rantai pasangan > 3 (`MAX_PASANGAN_CHAIN`); berlaku saat
   korpus dibangun ulang. Korpus saat ini masih memuat 0,11% baris seperti itu.
+  **Terukur 2026-11-06:** membangun ulang dengan kode sekarang menghasilkan 1.033.992 baris (bukan 1.034.357) dan urutan
+  acak split ikut berubah, jadi 10.000 baris pertama split test (G1/G2) BERBEDA dari angka resmi. Korpus yang identik
+  dengan korpus tokenizer dan semua run resmi (jumlah baris dan frekuensi ke-92 karakter sama persis):
+  `python -c "import src.corpus as c; c.MAX_PASANGAN_CHAIN = 10**9; c.main()"`.
 - **Mengedit `src/` saat training berjalan:** di Windows, worker validasi di-spawn ulang pada
   evaluasi pertama run dan mengimpor ulang `src.train` beserta semua modul yang diimpornya.
   Galat sintaks/impor di modul mana pun menghentikan training. Selalu `py_compile` + impor di
@@ -1353,7 +1372,7 @@ Detail lengkap di PLAN.md §7.
 
 | Fase | Deliverable | Gerbang | Status |
 |---|---|---|---|
-| 0 | `src/render.py`, `scripts/verify_shaping.py` | 13 kasus × 2 font, **diperiksa mata manusia** | cek otomatis lolos; **pemeriksaan mata user belum** |
+| 0 | `src/render.py`, `scripts/verify_shaping.py` | 13 kasus × 2 font, **diperiksa mata manusia** | cek otomatis lolos; **dinilai lulus oleh Claude atas delegasi user** (2026-11-06; user: "kamu saja yang menilai"), **belum diperiksa mata manusia yang membaca aksara**: Noto & Tuladha OT sesuai di 13/13 kasus dan susunannya sama dengan javatext (`out/shaping/contact_sheet.png`; panduan berwarna per peran glyph `out/shaping/panduan_warna.png`, glyph dari HarfBuzz pada berkas font yang sama). 8 font tambahan (`out/shaping_extra/`): posisi tanda benar di 7; BasaJan pasangan berjajar di lingkungan training (sudah dikeluarkan `--font-fixes`); susun-3 berbeda gaya antar font (CarakanJawa, GumregahNew, NewKramawirya, nykNgayogyanJejeg: ka berpangkon lalu ta berpasangan ma; abmAksaJawa dan javatext: pasangan ta dan ma rapat/menimpa di bawah ka; susun-3 ada di 6,1% baris latih); abmAksaJawa punya garis celah tipis di goresan |
 | 1 | `src/tokenizer.py` + test | round-trip 100% pada ≥100k baris | **lolos**: 1.034.357/1.034.357, 93 kelas |
 | 2 | `src/corpus.py`, `data/corpus_jv.txt` | ≥200k baris, ≥95% lolos round-trip | **lolos**: 1.034.357 baris, 95,82%, bocor 0 |
 | 3 | `src/dataset.py` + test shape | assert `model(dummy).shape[1] == W // DOWNSAMPLE` | **lolos**: 0/300 melanggar T≥1.5L |

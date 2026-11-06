@@ -6,6 +6,13 @@ riset non-komersial; file font tidak disebarkan. Semua lolos cek otomatis awal F
 - `fonts/extra/`: tampak benar pada pemeriksaan visual Claude (`out/shaping_extra/contact_sheet_*.png`).
   **2026-09-13: user mendelegasikan keputusan ("rekomendasikan"); dipakai di run `fase5_fonts`.**
   Pemeriksaan mata oleh manusia BELUM dilakukan — sebutkan ini di laporan.
+  **2026-11-06: diperiksa ulang Claude di server Linux (Pillow 12.3.0 / HarfBuzz 14.2.1, sama dengan lingkungan
+  training), atas delegasi user** (`out/shaping_extra/contact_sheet_*.png`): posisi taling, pasangan, sandhangan, dan
+  pangkon benar di 7 font; **BasaJan** pasangannya berjajar di lingkungan ini (dikeluarkan `--font-fixes`, tidak
+  dipakai model resmi `fase9_ctrl`). Susun-3 berbeda gaya: CarakanJawa, GumregahNew, NewKramawirya, nykNgayogyanJejeg
+  menulis ka berpangkon lalu ta berpasangan ma; abmAksaJawa (dan javatext) merapatkan pasangan ta dan ma sampai
+  menimpa. abmAksaJawa Regular & Bold punya garis celah tipis di dalam goresan. Label tetap sesuai citra di semua
+  kasus itu.
 - `fonts/extra_review/`: meragukan, butuh keputusan manusia; tidak dipakai training.
 - `fonts/extra_rejected/`: ditolak; tidak dipakai.
 - Budyamarsudi tidak diunduh ke sini: render penuh artefak kotak.
