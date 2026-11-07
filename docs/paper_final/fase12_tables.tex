@@ -1,0 +1,80 @@
+\begin{table}[t]
+\caption{Leave-one-factor-out replication: CER (\%) on the 308 printed lines, three seeds per arm}
+\label{tab:seeds}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Arm & Seed 1 & Seed 2 & Seed 3 & Mean & $\Delta$ \\
+\midrule
+Full recipe & 15.73 & 15.90 & 16.26 & 15.97 & -- \\
+No extra fonts & 29.57 & 28.16 & 28.70 & 28.81 & $+12.84^{\ast}$ \\
+ &  &  &  &  & {\scriptsize [$+10.41$, $+15.50$]} \\[1pt]
+No syllable gaps & 33.81 & 31.80 & 32.92 & 32.84 & $+16.88^{\ast}$ \\
+ &  &  &  &  & {\scriptsize [$+14.22$, $+19.26$]} \\[1pt]
+No standard spelling & 16.65 & 16.00 & 16.26 & 16.31 & $+0.34$ \\
+ &  &  &  &  & {\scriptsize [$-0.10$, $+0.78$]} \\[1pt]
+No scan-like augm. & 51.58 & 48.81 & 46.29 & 48.89 & $+32.93^{\ast}$ \\
+ &  &  &  &  & {\scriptsize [$+27.48$, $+39.41$]} \\[1pt]
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\columnwidth}\footnotesize
+All arms continue the same base checkpoint for 3,000 steps and differ only in the seed and in one factor of the data recipe. $\Delta$: arm minus full recipe, mean of the three seed-wise differences in percentage points, with the 95\% bootstrap interval over pages below; $^{\ast}$: established (all three differences share a sign and the interval excludes zero). Standard deviation of the full recipe over seeds: 0.27 points. Handwritten lines, mean of three seeds: full recipe 32.63, no extra fonts 85.38, no syllable gaps 39.03, no standard spelling 33.14, no scan-like augm. 89.38.
+\end{minipage}
+\end{table}
+
+\begin{table}[t]
+\caption{Two recogniser families trained on identical synthetic data: CER (\%) on the printed lines}
+\label{tab:attn}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & Seed 1 & Seed 2 & Seed 3 & Mean & NED & Synth. \\
+\midrule
+CRNN (BiLSTM, CTC) & 15.73 & 15.90 & 16.26 & 15.97 & 15.78 & 0.25 \\
+Attention enc.--dec. & 33.73 & 37.58 & 33.00 & 34.77 & 31.95 & 28.50 \\
+\midrule
+\multicolumn{4}{@{}l}{Attention minus CRNN} & $+18.80^{\ast}$ & \multicolumn{2}{l@{}}{\scriptsize [$+16.29$, $+21.56$]} \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\columnwidth}\footnotesize
+Both models use the same CNN, data pipeline, optimiser, schedule and number of steps (base recipe, then 3,000 steps of the full recipe from their own base model). NED: printed lines, mean of three seeds. Synth.: single-line CER on 200 clean synthetic validation lines, mean of three seeds. $^{\ast}$: all three seed differences share a sign and the 95\% page-bootstrap interval excludes zero. All 745 lines: CRNN 24.47\%, attention 80.03\% (the attention model repeats syllables on many handwritten lines).
+\end{minipage}
+\end{table}
+
+\begin{table}[t]
+\caption{Fresh printed test set (\emph{Kajawen}, 1927--1928): CER (\%) with spaces removed from the output}
+\label{tab:kajawen}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Model & CER & & NED \\
+\midrule
+Official model & 8.50 & {\scriptsize [7.41, 9.68]} & 8.38 \\
+Full recipe, 3 seeds & 10.17 & {\scriptsize SD 0.15} & 10.03 \\
+Attention, 3 seeds & 38.74 & {\scriptsize SD 1.55} & 33.19 \\
+\quad No extra fonts & 21.32 & {\scriptsize SD 0.38} & 20.79 \\
+\quad No syllable gaps & 10.38 & {\scriptsize SD 0.03} & 10.21 \\
+\quad No standard spelling & 11.11 & {\scriptsize SD 0.11} & 10.95 \\
+\quad No scan-like augm. & 19.27 & {\scriptsize SD 0.08} & 19.04 \\
+\midrule
+\multicolumn{4}{@{}l}{Differences, percentage points, mean over seeds} \\
+No extra fonts & $+11.15^{\ast}$ & {\scriptsize [$+5.70$, $+17.55$]} & \\
+No syllable gaps & $+0.21^{\ast}$ & {\scriptsize [$+0.03$, $+0.38$]} & \\
+No standard spelling & $+0.95^{\ast}$ & {\scriptsize [$+0.79$, $+1.12$]} & \\
+No scan-like augm. & $+9.10^{\ast}$ & {\scriptsize [$+7.58$, $+10.82$]} & \\
+Attention minus CRNN & $+28.57^{\ast}$ & {\scriptsize [$+24.09$, $+33.85$]} & \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\columnwidth}\footnotesize
+1,859 lines, 44 pages from 22 issues, 68,832 characters; every model read the set once. Official model: 95\% page-bootstrap interval in brackets. Arms without a factor: CRNN, same design as Table~\ref{tab:seeds}. Differences: arm minus full recipe, or attention minus CRNN, with 95\% page-bootstrap interval; $^{\ast}$: all three seed differences share a sign and the interval excludes zero. With spaces counted, the arm without syllable gaps reaches 29.98\% against 12.22\% for the full recipe (spurious spaces between syllables).
+\end{minipage}
+\end{table}

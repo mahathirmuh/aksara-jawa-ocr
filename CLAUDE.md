@@ -136,6 +136,11 @@ cd web && php artisan aksara:methods                                            
 python scripts/method_matrix.py score; python scripts/method_matrix.py ablation; python scripts/method_matrix.py export   # matriks metode (lihat butir "Matriks perbandingan metode OCR")
 python scripts/matrix_latex.py                   # tabel LaTeX paper (IEEEtran, bahasa Inggris) dari out/results/matrix.json -> docs/paper/matrix/ (docs/ ikut git sejak 2026-11-06, keputusan user; teks label dan citra NusaAksara tetap tidak boleh masuk)
 cd web && php artisan aksara:matrix                                                   # halaman Matriks metode
+NVIDIA_TF32_OVERRIDE=0 python scripts/rep_seeds.py run                      # fase 12: rep_base + 5 lengan x 3 seed (server Linux, ~3 jam)
+python scripts/rep_seeds.py analyze                                         # fase 12: selisih lengan - full per seed -> out/rep_seeds/summary.*
+python scripts/run_fase12_attn.py                                           # fase 12: penyelaras align_s4 + attention (overfit, base, full x 3) + ringkasan
+python scripts/eval_kajawen.py predict RUN ...; python scripts/eval_kajawen.py analyze   # set uji segar Kajawen (label dibuat di /home/s2_giga/mahathir/kajawen)
+python scripts/fase12_latex.py                                              # tabel LaTeX fase 12 -> docs/paper_final/fase12_tables.tex (disalin ke main.tex)
 ```
 
 ---
@@ -613,6 +618,101 @@ Ini keputusan desain yang sudah diargumentasikan di PLAN.md §3, bukan preferens
   tanpa efek, dan 0,06 hanya terlihat membantu di data uji; (3) sisipan aksara langka tidak dipakai di model resmi (aturan
   fase 10), jadi model resmi tidak membaca murda dan adeg-adeg. Tuas berikutnya butuh data cetak nyata untuk latihan (43
   baris Commons menunggu pembaca aksara).
+- **Fase 12: replikasi 3 seed di server Linux (permintaan user 2026-11-07: "selesaikan" empat kelemahan reviewer:
+  set uji segar, data cetak sempit, satu run per lengan, tanpa recogniser lain dengan data sama).** Aturan ditetapkan
+  2026-11-07 SEBELUM ada angka. `scripts/rep_seeds.py`: `rep_base` = resep 4b (2 font inti, tanpa augmentasi, seed 0,
+  maks. 3.000 langkah, berhenti saat val < 0,5%), lalu 5 lengan x seed 1/2/3, masing-masing 3.000 langkah dari
+  `rep_base/best.pt` (lr 5e-4, 100.000 baris, OneCycle, 6 worker, TF32 mati): **full** = resep data `fase9_ctrl`
+  (`--extra-fonts`, augmentasi `fase5`, buang spasi 0,5, jarak 0,5/0,3, ejaan baku 0,5, `--font-fixes`); **nofonts** =
+  full tanpa font tambahan; **notrack** = jarak 0; **nostd** = ejaan baku 0; **noscan** = augmentasi `train` (tanpa
+  tight, stroke, binarize, speckle). Desain "tinggalkan satu faktor" dari titik awal yang sama, berbeda dari rantai
+  berurutan Tabel V paper. Titik akhir utama: CER 308 baris cetak (greedy, CPU, praproses `src.infer.predict`), selisih
+  lengan − full berpasangan per seed. Faktor disebut **terbukti** hanya bila ketiga selisih bertanda sama DAN SK 95%
+  bootstrap halaman (10.000 resampel, seed 0) atas rata-rata selisih tiga seed tidak memuat 0. Dilaporkan juga: SD dan
+  rentang CER cetak lengan full antar-seed (derau antar-run), tulisan tangan dan semua baris sebagai arah, val bersih
+  dari log. Tiap checkpoint membaca NusaAksara sekali (15 pembacaan tambahan, dicatat). Tidak ada yang dipilih dari
+  hasil ini untuk angka resmi.
+  **Hasil replikasi (2026-11-07 17:44; `out/rep_seeds/summary.{json,md}`; 15 pembacaan NusaAksara tambahan).** `rep_base`
+  berhenti di langkah 1.500 (val bersih 0,43%). CER 308 baris cetak seed 1/2/3: full 15,73 / 15,90 / 16,26% (**SD
+  antar-seed 0,27 poin**; tulisan tangan 33,10 / 32,84 / 31,95; semua 24,60 / 24,55 / 24,27); nofonts 29,57 / 28,16 /
+  28,70; notrack 33,81 / 31,80 / 32,92; nostd 16,65 / 16,00 / 16,26; noscan 51,58 / 48,81 / 46,29 (tulisan tangan 94,40 /
+  92,46 / 81,29). Selisih lengan − full (rata-rata tiga seed, SK 95% halaman): **augmentasi tiruan pindaian +32,93
+  [+27,48; +39,41], jarak antar suku kata +16,88 [+14,22; +19,26], font tambahan +12,84 [+10,41; +15,50]: ketiganya
+  terbukti** (tiga selisih searah, SK tidak memuat 0); ejaan baku +0,34 [−0,10; +0,78] (per seed +0,92 / +0,10 / 0,00):
+  tidak terbukti, sejalan dengan fase 8 (ejaan baku menolong bentuk ejaan baku, bukan CER keseluruhan). Val bersih
+  akhir full 0,33-0,37%. Resep full 3.000 langkah dari `rep_base` (15,9%) tidak sebanding langsung dengan model resmi
+  (12,34% sesudah rantai 9.298 langkah).
+  **Pembanding keluarga lain (poin 4), aturan ditetapkan 2026-11-07 sebelum ada angka:** `src/seq2seq.py` (CNN +
+  proyeksi CRNN, encoder Transformer 2 lapis + decoder Transformer autoregresif 2 lapis, d 256, 4 kepala, FF 768,
+  membaca urutan LOGIS langsung tanpa reorder) dan `src/train_seq2seq.py` (data identik lewat `src.train`:
+  dataset, font, augmentasi, urutan batch; cross-entropy dengan label smoothing 0,1; lr, jadwal, batch, dan langkah
+  SAMA dengan CRNN, tidak disetel). Sanity wajib: overfit 32 sampel < 1% dengan inferensi satu baris. Lalu `attn_base`
+  (resep `rep_base`) dan `attn_full_s1..3` (resep full, 3.000 langkah dari `attn_base/best.pt`, seed sama). Titik
+  akhir: CER 308 baris cetak `attn_full` − `rep_full` per seed, SK 95% bootstrap halaman atas rata-rata; "berbeda
+  nyata" hanya bila ketiga selisih bertanda sama DAN SK tidak memuat 0. Satu pembacaan NusaAksara per checkpoint.
+  **Set uji cetak segar Kajawen (poin 1-2), aturan ditetapkan 2026-11-07 SEBELUM ada angka model mana pun pada set ini.**
+  Sumber: majalah *Kajawen* (1927-1928) di Wikisource multibahasa: foto halaman di Commons (PDF asli, dirender pada ppi
+  pindaian, 344-503) + transkripsi Unicode manusia (449 dari 468 halaman berstatus "belum diproofread"; revisi tercatat
+  di manifest). Jenis huruf lain dari NusaAksara (huruf cetak tipis era kolonial, foto berlatar abu-abu). Pemilihan
+  halaman tanpa model: >= 1.500 karakter aksara, huruf Latin/angka Arab <= 2%, 2 halaman acak (seed 0) per terbitan, 22
+  terbitan = 44 halaman (berkas djvu 1927-02-10 dilewati: terbitan yang sama dengan PDF-nya). Pemotongan kolom/baris
+  (profil proyeksi) dan penyelarasan ada di LUAR repo (`/home/s2_giga/mahathir/kajawen/`, scope repo); potongan = kotak
+  tinta baris, rapat seperti NusaAksara. Label = transkripsi halaman dipecah per baris oleh penyelaras khusus `align_s4`
+  (resep `full`, seed 4, dari `rep_base/best.pt`; TIDAK dievaluasi): Levenshtein global bacaan-transkripsi, jangkar =
+  deret >= 3 karakter yang dibaca persis, batas dipilih Viterbi dengan skor log P_CTC(label | citra) di batas suku kata
+  yang sah (uji sintetis dengan bacaan dirusak, satu baris hilang, satu baris sampah: 141/144 label tepat). Saring
+  (tetap): label hanya karakter blok aksara Jawa; >= 5 karakter; kedua batas berjangkar (baris di ujung rantai dibuang);
+  tinggi potongan <= 1,6 x jarak baris halaman; CER penyelaras <= 50% (jaring pengaman; hasil tanpa saring ini
+  dilaporkan sebagai sensitivitas). Metrik utama: CER **tanpa spasi** (label tanpa spasi; transkripsi memakai ZWSP
+  konvensional, jadi spasi keluaran dibuang), NED di sampingnya, SK 95% bootstrap per halaman (10.000, seed 0). Yang
+  membaca set ini SEKALI: `fase9_ctrl` (resmi), 15 run replikasi, `attn_full_s1..3`; dibandingkan dengan aturan yang sama
+  seperti di NusaAksara (ketiga selisih bertanda sama DAN SK tidak memuat 0), sebagai titik akhir sekunder. Batasan yang
+  diketahui sebelumnya: transkripsi belum diproofread (derau label menaikkan CER semua model), batas baris dari model,
+  dan saringan penyelaras membuang baris yang sulit bagi penyelaras (bias ke baris mudah, sama untuk semua model).
+  Pengembangan penyelaras memakai `rep_full_s1` hanya untuk mencari galat kode; aturan tidak diubah sesudah melihat
+  bacaannya (perubahan karena galat kode dicatat di sini). **Perubahan dari uji pengembangan (6 halaman, lembar
+  potongan + label dirender Noto, diperiksa Claude):** (1) kata Latin di tepi baris tidak bisa dinilai CTC sehingga
+  terlempar ke label baris tetangga ("Rivai" ada di citra, tidak di label): baris dibuang juga bila JENDELA calon
+  batasnya memuat karakter non-aksara; (2) cetakan Kajawen memakai angka Latin ("1", "23") sedangkan transkripsi sering
+  menulis angka Jawa berpada pangkat: baris yang labelnya memuat angka Jawa dibuang. Kedua aturan hanya membaca teks
+  label, bukan bacaan model. Uji pengembangan: 384 potongan, 279 lolos (no_match 20, non-aksara 22, ujung rantai 45,
+  angka 18, CER penyelaras 0).
+  **Hasil Kajawen (2026-11-07 18:12; `out/kajawen/summary.{json,md}`; label dan manifest di `data/real/kajawen/`).**
+  2.670 potongan → **1.859 baris lolos** (tanpa jangkar 237, ujung rantai 379, non-aksara 162, angka Jawa 25, tinggi 2,
+  CER penyelaras 6), 44 halaman, 68.832 karakter. Pembacaan sekali (CPU, `src.infer.predict`): **resmi `fase9_ctrl` CER
+  tanpa spasi 8,50% [7,41; 9,68]**, NED 8,38%, literal 10,66%, dengan 6 baris saring penyelaras 8,61%; 13,0% baris persis;
+  terbitan 1927 6,70% / 1928 (format kecil) 10,69%; per halaman 3,2-17,0% (median 7,1). `rep_full` 10,30 / 10,01 / 10,18.
+  Selisih lengan − full (tanpa spasi, SK halaman), keempatnya terbukti: font tambahan +11,15 [+5,70; +17,55], augmentasi
+  pindaian +9,10 [+7,58; +10,82], ejaan baku +0,95 [+0,79; +1,12] (Kajawen memakai pa cerek 204 dan nga lelet 129 kali),
+  jarak +0,21 [+0,03; +0,38]; dengan spasi dihitung, tanpa jarak 29,8-30,2% lawan 12,1-12,3% (spasi palsu antar suku
+  kata, sama dengan NusaAksara). Diagnostik untuk batasan (dari pembacaan yang sama): suntingan per karakter di 2 karakter
+  tepi 0,161 lawan 0,076 di tengah (kelebihan tepi ≈ 0,9 poin CER = batas atas derau batas label plus tepi yang memang
+  sulit); aksara langka 1,33% karakter label, 9,9% suntingan (baris tanpa aksara langka 7,51%, dengan 10,31%).
+  **Sanity attention (2026-11-07):** 1.000 langkah (anggaran 4a CRNN) GAGAL: inferensi satu baris 116% (13/32 persis,
+  loss latih masih turun: 0,98); laju belajar 3e-4 lebih buruk (val batch 213% di langkah 1.000; run 1e-4 gagal OOM karena
+  GPU penuh, tidak diulang). 3.000 langkah dengan laju belajar sama: loss 0,80 (batas bawah label smoothing ≈ 0,77),
+  **inferensi satu baris 0,28% (31/32 persis) → lulus**. Val batch saat training 12,4% di run itu karena satu sampel
+  berpadding mengulang suku kata terakhir: untuk dekoder attention val batch menyesatkan, jadi `check_overfit` membaca
+  `last.pt` dengan inferensi satu baris. Kesimpulan: bukan bug struktural; dekoder attention menghafal ~3x lebih lambat.
+  Jalur attention dilanjutkan dengan resep yang sama; anggaran sanity yang diperpanjang dicatat, kriteria < 1% tetap.
+  **Hasil pembanding attention (2026-11-07 21:22; `out/rep_seeds/summary_attn.{json,md}`,
+  `out/rep_seeds/synthetic_single_line.json`, `out/kajawen/summary.md`).** `attn_base` 3.000 langkah tanpa mencapai val <
+  0,5% (val batch akhir 94,7%; inferensi satu baris 200 baris val 100,3%: 55 persis, 48 berulang; `rep_base` 0,30%).
+  308 baris cetak NusaAksara seed 1/2/3: attention 33,73 / 37,58 / 33,00% (NED 31,2 / 33,8 / 30,8; 2 baris persis per
+  seed; 6-10 baris berulang > 1,5x label, tanpa baris itu masih 31,3-33,6%) lawan CRNN `rep_full` 15,73 / 15,90 / 16,26%:
+  **attention − CRNN +18,80 [+16,29; +21,56], ketiga seed searah → berbeda nyata (CRNN lebih baik)**; semua 745 baris
+  80,0% lawan 24,5% (tulisan tangan 120-126%: banyak perulangan). Kajawen (titik akhir sekunder): attention 38,25 / 40,48
+  / 37,49% lawan 10,30 / 10,01 / 10,18%, +28,57 [+24,09; +33,85]. Val sintetis bersih 200 baris, inferensi satu baris:
+  attention 26,1 / 32,4 / 26,9% (78-85 persis, 11-15 berulang) lawan CRNN 0,31 / 0,20 / 0,23%: dengan anggaran yang sama
+  model attention belum terlatih bahkan di data sintetis, jadi selisihnya soal anggaran/optimisasi, bukan celah domain.
+  Berlaku untuk anggaran ini saja (laju belajar dan langkah CRNN, tanpa penyetelan); lebih lama tidak diuji.
+  Pembacaan NusaAksara bertambah 18 (15 replikasi + 3 attention): paling sedikit 76.
+  **Paper baru = `docs/paper_baru/main.tex`** (permintaan user 2026-11-07: "buat aja paper baru disini, dengan format
+  latex yang sudah tersedia"): satu berkas IEEEtran (format `docs/paper/main.tex`), ditulis ulang utuh dengan fase 12
+  terpadu (tabel hasil dua set uji, tabel replikasi 3 seed di NusaAksara + Kajawen, tabel keluarga recogniser); 8 tabel,
+  1 gambar, ±8.900 kata (perkiraan 9-10 halaman; belum dikompilasi: tidak ada TeX di server). 53 angka kunci dicocokkan
+  dengan `out/kajawen/summary.json`, `out/rep_seeds/summary*.json`, `synthetic_single_line.json`. `docs/paper_final/` =
+  draf tambalan sebelumnya (rata-rata CRNN Kajawen di sana tertulis 10,16%; yang benar 10,17%).
 - **Matriks perbandingan metode OCR (permintaan user 2026-10-18, untuk presentasi malam itu; keputusan user: GPT boleh
   dipakai dan citra NusaAksara boleh dikirim ke OpenAI, Sol dengan setelan bawaan pada 308 baris cetak, Transformer dicoba,
   keluaran slide + halaman web).** `scripts/method_matrix.py`: semua metode dinilai dengan aturan yang sama pada potongan
@@ -1378,7 +1478,7 @@ Detail lengkap di PLAN.md §7.
 | 3 | `src/dataset.py` + test shape | assert `model(dummy).shape[1] == W // DOWNSAMPLE` | **lolos**: 0/300 melanggar T≥1.5L |
 | 4 | `src/model.py`, `train.py`, `decode.py`, `infer.py` | 4a: CER<1% @32 → 4b: **CER<2% synthetic bersih** | 4a **lolos**: CER inference satu baris 0,07% (31/32 persis) dalam 375 langkah; 4b: berhenti di langkah 1500 karena val CER 0,376% < `--target-cer 0.005` (val = teks baru, font training); checkpoint tetap `out/checkpoints/base/best_4b_step1500.pt`; evaluasi test/G1–G3: `out/eval/base_*.json` |
 | 5 | `src/augment.py`, `scripts/ablation.py` | CER<5% synthetic augmentasi berat | tes cepat 100 baris (bukan angka resmi) `fase5_quick` langkah 500: G1 0,79%, G2 2,88%, G3 76,0% (spasi dibuang 57,5%); run 1500 langkah crash OOM di ~950; `fase5_fonts` (10 font: 2 inti + 8 tambahan) dilanjutkan dari langkah 500, berhenti di 1298 (batas 3 jam): G1 0,41%, G2 1,44%, **G3 39,1%** (margin 0,06: 35,2%; spasi dibuang 22,9%); **G3 resmi 745 baris: 37,2%** (margin 0,06: 34,9%; spasi dibuang 25,2% / 23,1%); pembanding font inti `fase5_core` (init, augmentasi, jadwal LR & langkah sama lewat `--steps 1500 --stop-step 1298`): G1 1,64%, G2 1,82%, G3 745 baris 66,6% (margin 0,06: 63,3%) → **font tambahan menurunkan G3 ~29 poin**, langkah tambahan saja ~8 poin (G3 q100 76,0% → 67,7%); **evaluasi resmi `fase5_fonts` 10.000 baris javatext: G1 0,34%, G2 2,01% → gerbang Fase 5 (G2 < 5%) LOLOS** (`out/eval/fonts_G1_10k.json`, `fonts_G2_10k.json`); **ablasi selesai 2026-09-15** (`out/ablation.md`; 12 run kumulatif dari 4b, 600 langkah, 10 font, drop-space 0,5, satu seed): val berat 65,1% → 12,0% lewat 7 op preset (blur −21, noise −10, rotate −7,5), lalu naik ke 19,3% dengan op pindaian; **G3 745 baris 75,1% → 44,1%** (tanpa spasi 69,8% → 30,0%): op preset hampir datar kecuali contrast −14,8; op pindaian **tight −14,6, stroke −10,5**, binarize −2,4, speckle −1,2; val bersih 0,34% → 0,43%. Batasan: G3 = test set (bias seleksi), satu seed (rotate +12,8 menunjukkan fluktuasi antar-run bisa besar), urutan kumulatif mencampur interaksi |
-| 6 | `src/real.py`, `--real-train` | CER<8% pada ≥200 baris nyata | test: `data/real/nusaaksara/labels.tsv` 745 baris (lisensi **non-komersial**, HANYA test); fine-tune: 43 baris papan Commons menunggu verifikasi pembaca aksara (`out/verifikasi_aksara.html` → `scripts/import_review.py`); **belum lolos**: terbaik sejauh ini `fase8_std` (masih sintetis saja; `fase7_track` + 1.500 langkah dengan ejaan baku di separuh baris) G3 **20,35%** (beam + LM berejaan baku 18,02%; kontrol `fase8_ctrl` 20,81%); sebelumnya `fase7_track` (`fase6_ctrl` + 1.500 langkah dengan jarak antar suku kata acak) G3 **21,46%** (pad 0,06: 19,99%; spasi dibuang 20,99%) dan `fase7_track_rare` 21,18% (tidak berbeda nyata); kontrol `fase7_ctrl` (langkah sama tanpa jarak) 30,75% → efek jarak −9,29 poin (SK halaman [−11,92; −6,83]); sebelumnya `fase6_ctrl` 32,17%, `fase6_rare` 34,06%, beam+LM atas `fase5_fonts` 33,83%. **Angka resmi sejak 2026-10-18 = `fase9_ctrl`** (keputusan user): G1 0,23%, G2 0,72% (10.000 baris javatext), G3 20,31% (baris cetak 12,34%), beam + LM 17,68%; sebelumnya `fase8_std` 0,24% / 0,98% / 20,35% (2026-10-16 sampai 2026-10-18), `fase7_track` 0,27% / 1,20% / 21,46% (2026-10-04 sampai 2026-10-16) dan `fase5_fonts` 0,34% / 2,01% / 37,25%. Fase 9 (render miring italic, `scripts/run_fase9.sh`) dijalankan 2026-10-16 malam; fase 10 (sisipan aksara langka di atas `fase9_ctrl`) 2026-10-17, tidak memenuhi aturan; fase 11 (pecahan baris tetangga) 2026-10-17/18, juga tidak memenuhi aturan; putaran sintetis dihentikan, calon angka resmi `fase9_ctrl` (cetak 12,34%, tidak berbeda nyata dari `fase8_std`) |
+| 6 | `src/real.py`, `--real-train` | CER<8% pada ≥200 baris nyata | test: `data/real/nusaaksara/labels.tsv` 745 baris (lisensi **non-komersial**, HANYA test); fine-tune: 43 baris papan Commons menunggu verifikasi pembaca aksara (`out/verifikasi_aksara.html` → `scripts/import_review.py`); **belum lolos**: terbaik sejauh ini `fase8_std` (masih sintetis saja; `fase7_track` + 1.500 langkah dengan ejaan baku di separuh baris) G3 **20,35%** (beam + LM berejaan baku 18,02%; kontrol `fase8_ctrl` 20,81%); sebelumnya `fase7_track` (`fase6_ctrl` + 1.500 langkah dengan jarak antar suku kata acak) G3 **21,46%** (pad 0,06: 19,99%; spasi dibuang 20,99%) dan `fase7_track_rare` 21,18% (tidak berbeda nyata); kontrol `fase7_ctrl` (langkah sama tanpa jarak) 30,75% → efek jarak −9,29 poin (SK halaman [−11,92; −6,83]); sebelumnya `fase6_ctrl` 32,17%, `fase6_rare` 34,06%, beam+LM atas `fase5_fonts` 33,83%. **Angka resmi sejak 2026-10-18 = `fase9_ctrl`** (keputusan user): G1 0,23%, G2 0,72% (10.000 baris javatext), G3 20,31% (baris cetak 12,34%), beam + LM 17,68%; sebelumnya `fase8_std` 0,24% / 0,98% / 20,35% (2026-10-16 sampai 2026-10-18), `fase7_track` 0,27% / 1,20% / 21,46% (2026-10-04 sampai 2026-10-16) dan `fase5_fonts` 0,34% / 2,01% / 37,25%. Fase 9 (render miring italic, `scripts/run_fase9.sh`) dijalankan 2026-10-16 malam; fase 10 (sisipan aksara langka di atas `fase9_ctrl`) 2026-10-17, tidak memenuhi aturan; fase 11 (pecahan baris tetangga) 2026-10-17/18, juga tidak memenuhi aturan; putaran sintetis dihentikan, calon angka resmi `fase9_ctrl` (cetak 12,34%, tidak berbeda nyata dari `fase8_std`). **Set uji cetak segar Kajawen (fase 12, 2026-11-07; 1.859 baris majalah 1927-1928, dibaca sekali, label dari transkripsi Wikisource yang belum diproofread): resmi `fase9_ctrl` 8,50% [7,41; 9,68]** (CER tanpa spasi; bukan gerbang resmi) |
 
 **Fase 0 tidak bisa diotomatiskan.** Render PNG-nya, lalu **minta user membuka dan
 memeriksa sendiri**. Jangan menyatakan Fase 0 lulus berdasarkan "tidak ada error".
