@@ -4,6 +4,9 @@
 # Lingkungan & cache Python
 .venv/
 .venv-xpu/
+.venv-aksara/
+# Alat lokal (Tectonic untuk PDF paper, cache paketnya) dan berkas sementara proyek ada di dalam repo, tidak disebar.
+.tools/
 __pycache__/
 *.py[cod]
 .pytest_cache/

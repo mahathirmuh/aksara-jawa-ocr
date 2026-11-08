@@ -90,6 +90,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--font-fixes", action="store_true",
                    help="keluarkan font yang pasangannya tidak menumpuk di interpreter ini, dan jangan merender baris "
                         "dengan font yang menggambar sebuah urutan sama dengan urutan lain (src.dataset)")
+    p.add_argument("--logical-order", action="store_true",
+                   help="ablasi fase 13: target CTC dalam urutan logis Unicode, tanpa reorder visual (bawaan: urutan visual)")
     p.add_argument("--real-train", default="", help="labels_train.tsv citra nyata (Fase 6)")
     p.add_argument("--real-val", default="", help="labels_val.tsv untuk memilih checkpoint (Fase 6)")
     p.add_argument("--real-repeat", type=int, default=10, help="berapa kali data nyata diulang per epoch")
@@ -228,6 +230,28 @@ def model_config(args, channels, tokenizer) -> dict:
     return config
 
 
+ORDER_NAMES = {"visual": "urutan visual", "logical": "urutan logis"}
+
+
+def run_tokenizer(args, tokenizer: Tokenizer) -> Tokenizer:
+    """Tokenizer run ini. --logical-order = tabel reorder kosong: to_visual/to_logical jadi identitas, dan checkpoint
+    menyimpan tabel kosong itu, jadi src.infer membaca keluarannya tanpa reorder."""
+    return Tokenizer(tokenizer.charset, {}) if args.logical_order else tokenizer
+
+
+def checkpoint_order(ckpt: dict) -> str:
+    """'logical' bila checkpoint dilatih tanpa reorder visual (tabel reorder kosong), selain itu 'visual'."""
+    tok = ckpt.get("tokenizer")
+    return "logical" if tok is not None and not tok.get("reorder") else "visual"
+
+
+def check_order(args, ckpt: dict, source: str) -> None:
+    """Bobot urutan visual tidak boleh dilanjutkan dengan target urutan logis, dan sebaliknya (CLAUDE.md invariant 7)."""
+    have, want = checkpoint_order(ckpt), "logical" if args.logical_order else "visual"
+    if have != want:
+        raise SystemExit(f"{source}: checkpoint dilatih dengan {ORDER_NAMES[have]}, run ini {ORDER_NAMES[want]}; jangan campur")
+
+
 def checkpoint_payload(model, opt, sched, step, best_cer, args, channels, tokenizer) -> dict:
     return {
         "model": model.state_dict(),
@@ -360,7 +384,7 @@ def main(argv=None) -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     log_path = run_dir / "log.jsonl"
 
-    tokenizer = Tokenizer.load(TOKENIZER_PATH)
+    tokenizer = run_tokenizer(args, Tokenizer.load(TOKENIZER_PATH))
     train_ds, val_ds = build_datasets(args, tokenizer)
     train_loader = make_loader(train_ds, args.batch_size, True, args.workers, args.seed)
     val_loader = make_loader(val_ds, args.batch_size, False, args.workers, args.seed)
@@ -378,13 +402,16 @@ def main(argv=None) -> None:
     step, best_cer = 0, float("inf")
     if args.resume and (run_dir / "last.pt").exists():
         ckpt = torch.load(run_dir / "last.pt", map_location=device, weights_only=False)
+        check_order(args, ckpt, "--resume")
         model.load_state_dict(ckpt["model"])
         opt.load_state_dict(ckpt["optimizer"])
         sched.load_state_dict(ckpt["scheduler"])
         step, best_cer = ckpt["step"], ckpt["best_cer"]
         print(f"lanjut dari langkah {step}, best CER {best_cer:.4f}")
     elif args.init:
-        model.load_state_dict(torch.load(args.init, map_location=device, weights_only=False)["model"])
+        init = torch.load(args.init, map_location=device, weights_only=False)
+        check_order(args, init, "--init")
+        model.load_state_dict(init["model"])
         print(f"bobot awal dari {args.init}")
 
     def log(record: dict) -> None:

@@ -42,3 +42,18 @@ riset non-komersial; file font tidak disebarkan. Semua lolos cek otomatis awal F
 | `Sehulbari.ttf` | `extra_review` | https://aksaradinusantara.com/fonta/sehulbari.font | tidak tercantum | MERAGUKAN: sapuan cakra/susun-3 sangat lebar |
 | `Istaka.ttf` | `extra_rejected` | https://aksaradinusantara.com/fonta/istaka.font | tidak tercantum | DITOLAK: wulu & layar tergeser ke kiri ka |
 | `Nawatura.ttf` | `extra_rejected` | https://aksaradinusantara.com/fonta/nawatura.font | tidak tercantum | DITOLAK: wulu & layar tergeser ke kiri ka |
+
+## SHA-256 berkas font latih (dihitung 2026-11-08 di server; dipakai paper untuk identifikasi versi)
+
+| File | SHA-256 |
+|---|---|
+| `fonts/NotoSansJavanese-Regular.ttf` | `8ca6f3ffc43510d84d74166517062ff8e41a4e5942cd86e4eb5da778beee38b6` |
+| `fonts/TuladhaJejegOT-Regular.ttf` | `fc4d4e75fadd93641900af5163b40a37fb47a18401db876b587b369d9d01ba61` |
+| `fonts/extra/abmAksaJawa-Regular.ttf` | `ad4d61c36bb729e777a089fe7bf1cbe5065a7be6137f69ec712bcc7c78b7207c` |
+| `fonts/extra/abmAksaJawa-Bold.ttf` | `cc11dda2ff79583df0c900eddbe22c3ea8719103a12664241f85c29f74cc787b` |
+| `fonts/extra/ARDemak-Regular.ttf` | `496ea9b13f24fff64a7246c8fd82f7473df265b3c7cdc29ee4af6e02256add73` |
+| `fonts/extra/BasaJan.ttf` | `e2dfa358a4b51945f2c7e0be4839d82b01c5e6e0e7686584e8ae35e1b0d8990f` |
+| `fonts/extra/CarakanJawa.otf` | `de400e07419f339977db4440fd1c6ee023bdfb969e75fee1e46604f415fc831f` |
+| `fonts/extra/GumregahNew.ttf` | `c0bf3a99064895113c60ef07f2554002afedfcfab33a2f835a027bec84ccb5c8` |
+| `fonts/extra/NewKramawirya.ttf` | `5923ba083cf5e184da86c21f2a6cd8fa00bb520fff09c7495fd22bad5e49faa7` |
+| `fonts/extra/nykNgayogyanJejeg.ttf` | `154e494af4ffd3efdd9f21c9513a5401e5cc16eca209d804a6dfae71d2d67777` |

@@ -1,20 +1,18 @@
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
+\usepackage{iftex}
+\ifXeTeX % hanya untuk kompilasi lokal dengan XeTeX/Tectonic; pdfLaTeX (Overleaf) memakai Times bawaan IEEEtran
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
-\usepackage{algorithmic}
 \usepackage{graphicx}
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{url}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.17}
-\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
-    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
 
 \title{Printed Javanese Script Recognition with a CRNN--CTC Model Trained Entirely on Synthetic Line Images}
@@ -35,270 +33,135 @@ Surabaya, Indonesia \\
 \maketitle
 
 \begin{abstract}
-Printed text in Javanese script is mostly available only as images, and very little labelled data exists to train a recognizer. We build a line-level optical character recognition (OCR) system that maps a line image to Unicode Javanese script, and we train it without a single real image. The model is a convolutional recurrent network with connectionist temporal classification (CRNN--CTC) of 4.6 million parameters. Training lines are rendered on the fly from one million lines of Javanese Wikipedia text with up to ten fonts and twelve image degradations. The 745 real lines of the NusaAksara benchmark are used only for testing; 308 of them are printed and, by our page-level inspection, 437 reproduce handwriting. The model reaches a character error rate (CER) of 0.23\% on clean and 0.72\% on heavily degraded synthetic lines, 12.34\% on the real printed lines and 20.31\% on all real lines, against a design target of 8\%; beam search with a character language model lowers the last two to 10.77\% and 17.68\%. Controlled runs show where the gap to real print closes: eight extra fonts lower the printed-line CER by 20.1 points and random spacing between syllables by a further 13.9 points. On the same printed lines, zero-shot vision-language models and Tesseract reach a normalised edit distance of 77\% to 100\%, against 12.2\% for our model, and replacing the BiLSTM by a Transformer encoder of the same size costs 1.8 points. We also report negative results and threats to validity.
+Printed Javanese script exists mostly as images, and little labelled data exists to train a recogniser. We train a line-level CRNN--CTC model of 4.6 million parameters without a single real training image: lines are rendered on the fly from machine-transliterated Javanese Wikipedia with up to ten fonts and twelve degradations. On all 745 real lines of the NusaAksara benchmark the character error rate (CER) is 20.31\%, short of our 8\% design target; on the 308 printed lines within our scope it is 12.34\% (95\% CI 10.3--14.4), and 10.77\% with a character language model. On a fresh set of 1,859 printed lines from the magazine \emph{Kajawen} (1927--1928), labelled by aligning volunteer transcriptions to line images and read once, the CER with spaces ignored is 8.50\% (95\% CI 7.1--10.0) on the lines the label aligner kept, and 18.5\% over whole pages without an aligner, a figure that also counts headings, captions and segmentation errors. A leave-one-factor-out design with three seeds per arm shows that scan-like degradations and extra fonts reduce the error on both test sets, whereas random spacing between syllables mainly removes spurious spaces, and that training on logical instead of visual Unicode order gives differences of $-0.37$ and $+0.26$ points whose 95\% CIs stay within one point. Zero-shot vision-language models and Tesseract reach normalised edit distances of 77--99.7\% on the printed lines, against 12.2\% for our model. We release the Kajawen test set and report negative results.
 \end{abstract}
 
 \begin{IEEEkeywords}
-optical character recognition, Javanese script, CRNN, CTC, synthetic data, low-resource script, vision-language models
+optical character recognition, Javanese script, CRNN, CTC, synthetic data, low-resource script, replication
 \end{IEEEkeywords}
 
 \section{Introduction}
-Javanese script (\textit{aksara Jawa}) is used in books, old magazines, signboards and manuscripts, but most of this material exists only as scanned images that cannot be searched, copied or transliterated automatically. Building a recogniser is hard for two reasons. First, labelled images are scarce: the largest public set of labelled Javanese-script lines we are aware of holds 745 lines \cite{nusaaksara}, and only 308 of them are printed. Second, the script is an abugida whose marks surround the base letter on four sides, so a single pixel column can contain several characters.
+Javanese script (\textit{aksara Jawa}) appears in books, magazines, signboards and manuscripts, but most of this material exists only as scanned images. Building a recogniser is hard for two reasons. Labelled images are scarce: before this work, the largest public set of labelled Javanese-script line images we knew of, in the NusaAksara benchmark~\cite{nusaaksara}, had 745 lines, and by our classification only 308 of them are printed. And the script is an abugida whose marks surround the base letter on four sides, so one pixel column can hold several characters.
 
-Printed text is itself produced by a typesetting process, which suggests a different route to data: render text with fonts and train on the result. Synthetic training data has worked well for scene text \cite{jaderberg2014,gupta2016}, but whether it transfers to a complex, low-resource script, and which factors control the transfer, is less clear. This paper asks two questions.
-\begin{enumerate}
-\item How accurately can a model trained \emph{only} on synthetic images read printed Javanese lines, both on synthetic and on real print?
-\item Which factors most reduce the gap between synthetic and real print?
-\end{enumerate}
-
-Our contributions are as follows.
+Printed text is itself produced by typesetting, which suggests rendering training data from fonts. Synthetic data has worked for scene text~\cite{jaderberg2014,gupta2016}, but it is less clear whether it transfers to a complex low-resource script, which factors of the synthetic recipe control the transfer, and whether such conclusions survive another test set and another training run. We therefore ask how well a model trained \emph{only} on rendered lines reads printed Javanese from two sources, which parts of the recipe matter and whether their effects replicate, and how it compares with other systems. Our contributions are:
 \begin{itemize}
-\item A line-level OCR pipeline for Javanese script that handles pre-base vowel signs by training on visual order and decoding back to logical Unicode order, with rules derived from a shaping engine instead of written by hand.
-\item An on-the-fly synthetic data generator with up to ten fonts, twelve degradations, a syllable-level spacing augmentation and a rewriting of the training text into standard spelling.
-\item Controlled experiments, with paired control runs and bootstrap confidence intervals over pages, that isolate the effect of font diversity, scan-like degradations, inter-syllable spacing and spelling, reported separately for printed and handwritten lines.
-\item A comparison on the same test lines with zero-shot vision-language models, an off-the-shelf OCR engine and a Transformer variant of our model, on a bounded error scale.
-\item An honest account of what did not work and of the limits of the evaluation.
+\item a line recogniser trained only on rendered lines, with an on-the-fly generator of fonts, scan-like degradations, inter-syllable spacing and standard spelling;
+\item a fresh, released test set of 1,859 printed lines from a 1927--1928 magazine, labelled by aligning volunteer transcriptions to line crops, with checks of the alignment;
+\item controlled experiments with three seeds per arm on two printed test sets, including a test, for Javanese, of whether CTC training needs pre-base vowel signs in visual order;
+\item comparisons with zero-shot vision-language models (VLMs), Tesseract and two other sequence models trained on our data, an error analysis and negative results.
 \end{itemize}
 
 \section{Related Work}
-\textbf{Segmentation-free text recognition.} The CRNN of Shi et al.\ \cite{shi2017} stacks a convolutional feature extractor, a bidirectional LSTM \cite{hochreiter1997} and a CTC output layer \cite{graves2006}, and reads a whole line without character segmentation. This is the family we adopt. Attention-based and transformer recognisers such as TrOCR \cite{li2023trocr} are strong but are generally trained with far more real data than exists for this script; Section~\ref{sec:arch} compares a Transformer encoder \cite{vaswani2017} with the BiLSTM inside our model.
+\textbf{Line recognition with CTC.} The CRNN~\cite{shi2017} combines a convolutional feature extractor, a bidirectional LSTM~\cite{hochreiter1997} and connectionist temporal classification (CTC)~\cite{graves2006}, and reads a whole line without character segmentation. LSTM--CTC recognisers read printed Latin and Fraktur~\cite{breuel2013}, Urdu Nastaleeq~\cite{ulhasan2013} and Devanagari~\cite{sankaran2012}, and toolkits such as Calamari~\cite{wick2020} and Tesseract's LSTM trainer~\cite{tesstrain} train them from real or rendered lines. For thirteen Indian languages, several of whose scripts draw some vowel signs to the left of the consonant they follow in Unicode, CRNN--CTC models are trained with Unicode code points as labels~\cite{mathew2024}. Attention-based recognisers such as TrOCR~\cite{li2023trocr} are strong but are usually pre-trained or trained on far more real data than exists for Javanese. Rendered text can replace manual labels for scene text~\cite{jaderberg2014,gupta2016}; print is closer to rendering, and we study which parts of the recipe matter.
 
-\textbf{Synthetic training data.} Jaderberg et al.\ \cite{jaderberg2014} and Gupta et al.\ \cite{gupta2016} showed that rendered text can replace manual labelling for scene text. We follow the same idea for print, where rendering from fonts is close to how the real material was produced, and we study which parts of the synthetic recipe matter.
+\textbf{Javanese script.} Javanese is encoded in U+A980--U+A9DF~\cite{unicode}. Earlier recognisers classify isolated handwritten characters into 20 basic letters~\cite{dewa2018} or 120 basic and compound classes~\cite{susanto2023}; a recent CRNN--CTC model reads synthetic word images of 128$\times$32 pixels and is evaluated on synthetic words~\cite{yuhri2026}. NusaAksara~\cite{nusaaksara} evaluates OCR on line images of several Indonesian scripts. It defines no OCR test split (its fine-tuned PP-OCRv3 baseline is evaluated by five-fold cross-validation), and every model it evaluates, including GPT-4o, has a CER above 100\% on Javanese. Tesseract~\cite{smith2007} ships no model for Javanese script.
 
-\textbf{Javanese script.} Javanese script is encoded in Unicode block U+A980--U+A9DF \cite{unicode}. To our knowledge, earlier recognition work for it has concentrated on isolated characters or on segmentation-based classifiers; the NusaAksara benchmark \cite{nusaaksara} is, to our knowledge, the first to evaluate line-level OCR on several Indonesian scripts and reports that general multimodal language models perform poorly on Javanese lines. Off-the-shelf engines such as Tesseract \cite{smith2007} do not ship a model for Javanese script.
-% TODO: tambahkan pustaka OCR aksara Jawa sebelumnya yang sudah Anda verifikasi sendiri.
-
-\section{Javanese Script and Its Consequences for CTC}
-Javanese script is an abugida, and four properties shape the design.
-
+\section{Javanese Script and CTC}\label{sec:script}
+Four properties of the abugida shape the design.
 \begin{itemize}
-\item \textbf{Stacked conjuncts.} A consonant, a virama (\textit{pangkon}, U+A9C0) and a second consonant form a \emph{pasangan} drawn below the first consonant; chains of up to three levels occur. The pasangan for ha, sa and pa are exceptions and are written beside the base letter.
-\item \textbf{Marks on four sides.} Vowel and other signs are placed above, below, to the right and to the lower right of the base letter.
-\item \textbf{Pre-base signs.} The vowel sign \textit{taling} (U+A9BA) is drawn to the \emph{left} of the base letter but stored \emph{after} it in Unicode. CTC requires the output order to follow the left-to-right order of the image, so logical order violates its monotonicity assumption.
-\item \textbf{Vertical extent.} Stacks need much more height than Latin text, so the usual 32-pixel line height used by CRNN tutorials is insufficient.
+\item \textbf{Stacked conjuncts.} A consonant, a virama (\textit{pangkon}, U+A9C0) and a second consonant form a \emph{pasangan} drawn below the first consonant, up to three levels deep; the pasangan of ha, sa and pa are written beside it.
+\item \textbf{Marks on four sides.} Vowel and other signs sit above (e.g., \textit{wulu} for i, \textit{pepet} for the schwa), below (\textit{suku} for u), to the right (\textit{tarung}, which with taling writes o) and to the lower right of the base letter.
+\item \textbf{Pre-base signs.} The vowel signs \textit{taling} (U+A9BA) and \textit{dirga mure} (U+A9BB) are drawn to the \emph{left} of the base letter but stored \emph{after} it; the Unicode Character Database lists exactly these two as left-positioned~\cite{ucd}. CTC aligns labels monotonically with image columns, so a model trained on logical order must emit such a sign after a base letter that lies to its right. A bidirectional network can learn this, so whether visual-order targets help is an empirical question; we find no consistent difference (Section~\ref{sec:order}).
+\item \textbf{Vertical extent.} Stacks need more height than Latin text; we use a line height of 96 pixels, a choice we did not ablate.
 \end{itemize}
-
-We therefore fix the image height at 96 pixels and let the network read the full line at once.
 
 \section{Method}
-
 \subsection{Text Corpus and Tokenizer}
-The text corpus is built from the Javanese Wikipedia (snapshot 2023-11-01 \cite{wikimedia}, 70,923 articles). Latin text is converted to Javanese script by a rule-based transliterator that we patched for systematic defects (e.g., final consonants without virama and split digraphs such as th, dh, ng, ny), and lines that do not survive a round trip through the tokenizer are discarded. The final corpus has 1,034,357 lines. It is split \emph{by article} into train, validation and test sets of 931,958, 51,756 and 50,643 lines (about 90/5/5), so no article appears in two parts.
+The text comes from the Javanese Wikipedia (snapshot 2023-11-01~\cite{wikimedia}, 70,923 articles), converted word by word to Javanese script with the rule-based transliterator honocoroko~\cite{honocoroko}, which we patched for systematic defects (e.g., final consonants without virama and split digraphs). Paragraphs are cut into lines of 20 to 80 characters. A line is kept if its transliteration, converted back to Latin, differs from the original by at most 5\% CER (95.8\% of 1,158,012 lines); duplicates are removed, and 5,280 synthetic lines make every character appear in at least 100 training lines. The training text is thus written in the script by a program, not by people. The 1,034,357 lines are split \emph{by article} into 931,958 training, 51,756 validation and 50,643 test lines.
 
-All strings are normalised to NFC. The character set has 92 symbols plus the CTC blank, giving 93 output classes with blank at index 0. To handle pre-base signs, the tokenizer converts logical order to \emph{visual order} before encoding: HarfBuzz \cite{harfbuzz} is run on every syllable in three fonts, and a sign is treated as pre-base if it is placed before the base letter in the majority of its occurrences. This yields exactly two signs, taling and \textit{dirga mure} (U+A9BB), both in 100\% of cases, and they are moved to the start of their syllable. Decoding reverses the mapping, and CER is always computed on logical order. The tokenizer round-trips all 1,034,357 corpus lines (the G4 check in Section~\ref{sec:setup}).
+All strings are normalised to NFC. The character set has 92 symbols plus the CTC blank at index 0. By default the tokenizer converts logical to \emph{visual} order before encoding, moving pre-base signs to the start of their syllable. Running HarfBuzz~\cite{harfbuzz} on every syllable in three fonts and taking the signs placed before the base letter in most occurrences yields exactly taling and dirga mure (in 100\% of occurrences each), the two signs listed as left-positioned in~\cite{ucd}. Decoding reverses the mapping, CER is always computed on logical order, and all 1,034,357 lines round-trip.
 
 \subsection{On-the-fly Synthetic Rendering}\label{sec:render}
-Training images are never stored. Each DataLoader worker renders a line with a randomly chosen font, size and degradation. Rendering requires the Raqm layout engine so that OpenType shaping (stacking, mark positioning) is applied; without it, Pillow still produces an image but silently skips shaping. The code asserts Raqm at start-up.
+Training images are never stored: each DataLoader worker renders a line with a random font, size and degradation (Fig.~\ref{fig:examples}). The code asserts the Raqm layout engine, without which Pillow silently skips stacking and mark positioning.
 
-\textbf{Fonts.} Ten fonts are used for training: Noto Sans Javanese, the OpenType conversion of Tuladha Jejeg, and eight additional fonts. The original Tuladha Jejeg font has only Graphite tables and no GSUB/GPOS, so it renders without error but without stacked conjuncts; only the OpenType version is used. Two defects of the extra fonts were found late. In the training environment one font (BasaJan) was rendered without OpenType shaping, so its conjuncts are not stacked, and another (NewKramawirya) draws the punctuation mark \textit{pada lungsi} after a virama with the glyph of \textit{pada lingsa}, so the same image has two possible labels. The final training stage leaves out the first font and renders the affected lines with another font, so it uses nine fonts. Test images use a separate font, Javanese Text (Microsoft), which was not used to render any training image.
+\textbf{Fonts.} We use ten fonts: Noto Sans Javanese, an OpenType conversion of Tuladha Jejeg (the original has only Graphite tables and renders without stacking), and eight fonts from a community archive (aksaradinusantara.com): abmAksaJawa Regular and Bold, ARDemak, BasaJan, CarakanJawa, GumregahNew, NewKramawirya and nykNgayogyanJejeg. Most of them state no licence; we use them for non-commercial research only and do not redistribute them (sources and SHA-256 hashes are listed in our repository). Every font passed automatic checks (OpenType tables, glyph coverage, stacking of a pasangan, placement of an upper vowel sign), run in the environment that built the corpus, and a visual check of 13 cases made with the help of an AI assistant, not by a reader of the script. Two defects were found late: in the training environment, whose HarfBuzz version is newer, one font (BasaJan) was rendered without OpenType shaping, and another (NewKramawirya) draws \textit{pada lungsi} after a virama with the glyph of \textit{pada lingsa}. The final training stage leaves out the first font and renders the affected lines with another one. The synthetic test font, Javanese Text (Microsoft), renders no training image but belongs to the type family of the training font CarakanJawa.
 
-\textbf{Degradations.} Twelve operations are applied with probability 0.5 each: blur, noise, rotation, contrast change, and scan-imitating operations including tight cropping (ink touching the crop edge), stroke thickening and thinning, binarisation and speckle. Real crops are black-and-white, thick-stroked, speckled and tightly cut, whereas the heavily blurred synthetic images look grey and smooth; scan-imitating operations were added for this reason.
+\textbf{Degradations.} Twelve operations are applied with probability 0.5 each: eight generic ones (margin, rotation, elastic distortion, contrast, texture, blur, noise and JPEG compression) and four that imitate scans, namely tight cropping, stroke thickening or thinning, binarisation and speckle, because real crops are black-and-white, thick-stroked, speckled and tightly cut.
 
-\textbf{Spacing.} Real print has wider and more variable gaps between syllables than a font produces, and 87\% of real lines have no spaces at all. We add two augmentations: (i) spaces are dropped from text and label with probability 0.5 (always, for fonts whose space glyph is nearly invisible), and (ii) \emph{syllable tracking}, in which a line is rendered syllable by syllable with a uniform extra gap of 0 to 0.3~em per line, with syllable positions taken from the layout of the full line so that rendering with zero gap is identical to normal rendering.
+\textbf{Spacing.} Real print has wider and more variable gaps between syllables than a font produces, and 87\% of the NusaAksara lines contain no space. Spaces are dropped from text and label with probability 0.5 (always for fonts whose space is nearly invisible), and \emph{syllable tracking} renders a line syllable by syllable with a uniform extra gap of 0 to 0.3~em.
 
-\textbf{Spelling.} The transliterator writes the corpus in a simplified spelling, whereas print uses standard spelling: for example \textit{nya} instead of \textit{na} before \textit{ca} and \textit{ja}, the letters \textit{pa cerek}, \textit{nga lelet} and \textit{keret}, and numbers enclosed in \textit{pada pangkat}. In the last two training stages, five rewrite rules convert half of the training lines to standard spelling before rendering; the rewritten lines still pass the tokenizer round trip.
-
-\subsection{Model}
-Figure~\ref{fig:arch} shows the architecture. A seven-layer CNN compresses the height from 96 to 3 pixels and the width by a factor of 4, followed by a projection to a feature sequence. Two bidirectional LSTM layers with 256 units per direction model context, and a linear layer outputs 93 class scores per frame. The network has 4,590,909 parameters. Sequences are packed before the LSTM using the original image width, not the padded width; without packing, padding frames are never supervised by CTC and the model emits spurious symbols there at inference time (in a 32-sample overfit test, CER at single-line inference was 1.12\% without packing and 0.07\% with a matching training condition). Contrast is normalised per image (background median to 0, 1st-percentile ink to 1), which prevented a drop from 0.9\% to 74.5\% CER on a grey-paper image in an early model.
-
-\textbf{Decoding.} The official figures use greedy decoding. As an option, prefix beam search of width 16 combines the CTC scores with a character 5-gram language model with Witten--Bell smoothing \cite{witten1991}, estimated from 300,000 training lines with standard spelling in half of them; its weight and length bonus are tuned on synthetic development lines rendered like the training data, not on the test lines.
-
-\begin{figure*}[t]
-\centering
-\resizebox{0.95\textwidth}{!}{%
-\begin{tikzpicture}[
-  node distance=7mm,
-  box/.style={draw, rounded corners=2pt, align=center, minimum height=11mm, inner sep=3pt, font=\small},
-  arr/.style={-{Latex[length=2mm]}, thick}]
-\node[box] (txt) {Wikipedia\\text line};
-\node[box, right=of txt] (tok) {NFC +\\visual order};
-\node[box, right=of tok] (rnd) {Font render\\(9--10 fonts)};
-\node[box, right=of rnd] (aug) {12 degradations\\+ spacing, spelling};
-\node[box, right=of aug] (cnn) {CNN\\7 conv, H\,96$\to$3};
-\node[box, right=of cnn] (rnn) {BiLSTM\\2$\times$256};
-\node[box, right=of rnn] (ctc) {CTC\\93 classes};
-\node[box, right=of ctc] (out) {Decode to\\logical order};
-\foreach \a/\b in {txt/tok, tok/rnd, rnd/aug, aug/cnn, cnn/rnn, rnn/ctc, ctc/out}
-  \draw[arr] (\a) -- (\b);
-\end{tikzpicture}}
-\caption{Training and decoding pipeline. Images are rendered on the fly and never stored.}
-\label{fig:arch}
-\end{figure*}
-
-\subsection{Training}\label{sec:training}
-The model is trained from scratch with AdamW \cite{loshchilov2019}, a one-cycle learning-rate schedule \cite{smith2017} (peak $10^{-3}$, then $3\times10^{-4}$ to $5\times10^{-4}$ in later stages), gradient clipping at 5 and batches of 32, using PyTorch \cite{paszke2019} on a laptop with no NVIDIA GPU (Intel integrated GPU through the XPU backend). Training is staged in seven runs, each continuing the previous one: a base run with two fonts and no degradation, then runs that add scan-imitating degradations, the eight extra fonts, further steps, syllable tracking, standard spelling and the font corrections (Table~\ref{tab:stages}). The chain has 9,298 steps, or 297,504 samples drawn from 64,595 distinct lines, which is only 6.9\% of the training split. Which treatment to keep was decided by analysis rules written down before each comparison was run. Several of these rules used the real test lines, for example the CER on the printed lines, so the test set has also guided model selection (Section~\ref{sec:limits}).
-
-\section{Experimental Setup}\label{sec:setup}
-
-\subsection{Data and Gates}
-We define four evaluation gates.
-\begin{itemize}
-\item \textbf{G1:} clean synthetic lines, 10,000 test-split lines in the held-out font; target CER below 2\%.
-\item \textbf{G2:} heavily degraded synthetic lines, same text and font; target below 5\%.
-\item \textbf{G3:} all 745 real lines of NusaAksara \cite{nusaaksara}; target below 8\%. The data licence is non-commercial and the lines are used for testing only.
-\item \textbf{G4:} tokenizer round trip text $\to$ codes $\to$ text on the whole corpus; target 100\%.
-\end{itemize}
-
-\textbf{Printed and handwritten lines.} A page-level visual inspection of the 92 NusaAksara pages showed that 20 pages, with 437 of the 745 lines (51.0\% of the characters), reproduce handwritten text or hand-drawn letter samples rather than print. Handwriting is outside our scope, but G3 is kept on all 745 lines so that the target is not loosened after the fact; the CER on the 308 printed lines (72 pages) is reported beside it as the measure within our scope, and the handwritten lines are reported separately. The classification has not been verified by a human.
-
-\textbf{Origin of the thresholds.} The thresholds are design targets that we fixed in our project plan before the first experiment. They are not taken from a standard, and we are not aware of an agreed standard for OCR error rates. Reporting on a national programme for digitising historic newspapers, Holley~\cite{holley2009} lists bands that were generally agreed there (good OCR: 98--99\% accurate; average: 90--98\%; poor: below 90\%), but also notes that no baseline for acceptable accuracy could be set, because the way of measuring it, including whether such figures refer to characters or to words, had not been agreed. Read as character error rates, the G1 threshold corresponds to the good band and the G2 and G3 thresholds to the average band. Two reference points come from the test data itself. When the NusaAksara annotations were validated, the transcriptions of the Javanese-script images by annotator and validator differed in 5.4\% of the characters, and every model in the NusaAksara OCR evaluation, including a fine-tuned PP-OCRv3 and GPT-4o, had a CER above 100\% on Javanese script~\cite{nusaaksara}. The G3 threshold of 8\% therefore lies 2.6 points above the disagreement between two human transcribers and far below the error rates published for these images; it is an ambitious target, not a level that a published system has reached.
-
-\subsection{Metric and Statistics}
-CER is the Levenshtein distance between hypothesis and reference, normalised by reference length:
-\begin{equation}
-\mathrm{CER}=\frac{S+D+I}{N},\label{eq:cer}
-\end{equation}
-where $S$, $D$ and $I$ are the numbers of substitutions, deletions and insertions and $N$ is the number of reference characters, summed over lines. Because insertions are not capped, CER exceeds 100\% when outputs are much longer than their references. For comparisons with other methods we therefore also report the corpus-level normalised edit distance
-\begin{equation}
-\mathrm{NED}=\frac{\sum_i D(r_i,h_i)}{\sum_i \max(|r_i|,|h_i|)},\label{eq:ned}
-\end{equation}
-where $D$ is the Levenshtein distance between reference $r_i$ and output $h_i$ of line $i$. NED is pooled over lines like CER and lies between 0 and 100\%; the line-averaged variant of this normalisation is used in the ICDAR 2019 robust reading competitions \cite{sun2019lsvt}. Because most real lines have no spaces, we also report CER with spaces removed from the output and a variant with a 6\% crop margin. Differences between models are reported with 95\% bootstrap confidence intervals \cite{efron1993} that resample real \emph{pages}, which is more conservative than resampling lines. Each treatment is compared with a control run that continues from the same checkpoint with the same number of steps and learning-rate schedule; one control recipe was trained twice to measure run-to-run variation.
-
-\section{Results}
-
-\subsection{Gate Results}
-Table~\ref{tab:gates} lists the results of the official model.
-
-\begin{table}[t]
-\caption{Results of the official model on the four gates}
-\label{tab:gates}
-\centering
-\begin{tabular}{llrrc}
-\toprule
-Gate & Data & Target & Result & Met \\
-\midrule
-G1 & 10,000 clean synthetic & $<2$\% & 0.23\% & yes \\
-G2 & 10,000 degraded synthetic & $<5$\% & 0.72\% & yes \\
-G3 & 745 real lines & $<8$\% & 20.31\% & no \\
- & \quad 308 printed & & 12.34\% & \\
- & \quad 437 handwritten & & 27.96\% & \\
-G4 & tokenizer round trip & 100\% & 100\% & yes \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-With greedy decoding, the official model reaches a CER of 20.31\% on all real lines: 12.34\% on the printed and 27.96\% on the handwritten lines. With a 6\% crop margin G3 is 18.85\%, and with spaces removed 19.82\%; 7.8\% of the lines are read exactly. Beam search with the language model lowers G3 to 17.68\% and the printed-line CER to 10.77\% (Section~\ref{sec:decoding}). The synthetic gates are met with a wide margin, yet G3 is not, and even on print alone the CER is about 1.5 times the target, which confirms that passing synthetic tests does not guarantee real-print performance.
-
-\subsection{Comparison with Other Methods}\label{sec:compare}
-We compared our model with three zero-shot vision-language models (VLMs) and an off-the-shelf OCR engine on the same line crops, scored by one rule: outputs were normalised to NFC, only trailing line breaks and tabs were removed, and no other cleaning was applied, so Latin letters or explanations in an output count as errors. All VLMs received one English prompt, fixed before any of them read a test line. GPT-4o, which the NusaAksara authors also evaluated \cite{nusaaksara}, and GPT-5.6 Sol, which reasons before answering, were queried through the OpenAI Responses API with default settings; Claude Opus 5.5 read randomly renamed copies of the crops through parallel agent sessions, some of which opened several images at once. Tesseract~5.4 \cite{smith2007} was run with its \texttt{jav} model, which is Javanese in Latin script, because its model collection has none for Javanese script; this row shows what an off-the-shelf engine returns, not a tuned baseline. Claude Opus 5.5 and GPT-5.6 Sol read only the printed lines. Each comparator read the test lines once.
-
-Table~\ref{tab:mx-methods} and Fig.~\ref{fig:mx-methods} give the results. On the printed lines our model reaches an NED of 12.22\% with greedy decoding and 10.68\% with beam search and the language model. The best comparator, Claude Opus 5.5, reaches 77.23\%, 65.01 points more (95\% CI [$+62.84$, $+66.95$]); GPT-5.6 Sol and GPT-4o reach 85.42\% and 85.99\%, and Tesseract 99.72\%. No comparator reads a single printed line exactly, against 11.69\% of the lines for our model. The CER of GPT-4o and Tesseract exceeds 100\% (111.97\% and 109.33\%), which is why NED is the main scale here. Table~\ref{tab:mx-practical} adds practical properties: our model runs offline and reads a line in 0.22~s on a CPU, whereas GPT-5.6 Sol needs on average 117~s and 7,226 output tokens per line.
-
-\begin{table*}[t]
-\caption{Comparison with other methods on the NusaAksara line crops (values in \%, lower is better)}
-\label{tab:mx-methods}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llrr@{\ }lrr@{\ }lrrr@{}}
-\toprule
- & & \multicolumn{6}{c}{Printed lines (308)} & Handwr. & All & Exact \\
-\cmidrule(lr){3-8}\cmidrule(lr){9-9}\cmidrule(lr){10-10}\cmidrule(l){11-11}
-Method & Type & NED & \multicolumn{2}{c}{$\Delta$NED [95\% CI]} & CER & \multicolumn{2}{c}{$\Delta$CER [95\% CI]} & (437) & (745) & (308) \\
-\midrule
-CRNN, beam + char.\ LM & ours & 10.68 & $-1.53$ & {\scriptsize[$-1.96$, $-1.11$]} & 10.77 & $-1.56$ & {\scriptsize[$-2.00$, $-1.13$]} & 24.31 & 17.68 & 14.94 \\
-\textbf{CRNN, greedy (official)} & \textbf{ours} & \textbf{12.22} & \multicolumn{2}{c}{\textbf{\textit{reference}}} & \textbf{12.34} & \multicolumn{2}{c}{\textbf{\textit{reference}}} & \textbf{27.96} & \textbf{20.31} & \textbf{11.69} \\
-\midrule
-Claude Opus 5.5 & VLM, zero-shot & 77.23 & $+65.01$ & {\scriptsize[$+62.84$, $+66.95$]} & 83.61 & $+71.27$ & {\scriptsize[$+69.25$, $+73.00$]} & -- & -- & 0.00 \\
-GPT-5.6 Sol & VLM, zero-shot & 85.42 & $+73.20$ & {\scriptsize[$+70.96$, $+75.27$]} & 94.13 & $+81.79$ & {\scriptsize[$+78.84$, $+84.45$]} & -- & -- & 0.00 \\
-GPT-4o & VLM, zero-shot & 85.99 & $+73.78$ & {\scriptsize[$+71.41$, $+75.75$]} & 111.97 & $+99.63$ & {\scriptsize[$+89.57$, $+112.06$]} & 98.59 & 105.14 & 0.00 \\
-\midrule
-Tesseract 5.4 (\texttt{jav}) & general OCR & 99.72 & $+87.50$ & {\scriptsize[$+85.46$, $+89.50$]} & 109.33 & $+96.99$ & {\scriptsize[$+93.74$, $+100.09$]} & 108.83 & 109.08 & 0.00 \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\begin{minipage}{\textwidth}\footnotesize
-NED $=\sum_i D(r_i,h_i)/\sum_i\max(|r_i|,|h_i|)$ is the corpus-level normalised edit distance between reference $r_i$ and output $h_i$ of line $i$, bounded 0--100\%; CER divides the same edits by $\sum_i|r_i|$ and has no upper bound, because insertions are not capped.
-$\Delta$: method minus the official model (bold) on the same lines, in percentage points, with a 95\% bootstrap CI over pages.
-Printed: 308 lines on 72 pages; Handwr.: CER on 437 handwritten lines on 20 pages; All: CER on all 745 lines (92 pages); Exact: share of printed lines read without error; --: lines not read. The print/handwriting split is a page-level visual classification that has not been verified by a human.
-The VLMs received one fixed English prompt, written before any VLM read a test line (SHA-256 prefix \texttt{6e50187e14c8}).
-Each comparator read the test lines once, whereas the real lines were evaluated at least 58 times during the development of our model, so our figures are slightly optimistic.
-Not shown as a row: an earlier blind test of a Claude model with another prompt (model version not recorded), on 50 of the 745 lines, gave NED 77.96\% (CER 90.99\%), against 22.63\% (22.99\%) for the official model on the same lines.
-\end{minipage}
-\end{table*}
+\textbf{Spelling.} The transliterator writes a simplified spelling, whereas print uses standard forms, e.g., \textit{nya} before \textit{ca} and \textit{ja}, the letters \textit{pa cerek} and \textit{nga lelet}, the sign \textit{keret} (rê), and numbers enclosed in \textit{pada pangkat}. In the last two training stages, five rewrite rules convert half of the lines to standard spelling before rendering.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  xbar, bar shift=0pt, scale only axis, width=0.5\columnwidth,
-  height=3.4cm, bar width=6pt,
-  xmin=0, xmax=100, xtick={0,20,40,60,80,100}, clip=false,
-  xlabel={NED on 308 printed lines (\%)},
-  ytick={0,...,5}, yticklabels={{CRNN, beam + LM},{CRNN, greedy (official)},{Claude Opus 5.5},{GPT-5.6 Sol},{GPT-4o},{Tesseract 5.4}},
-  y dir=reverse, enlarge y limits={abs=0.5},
-  axis x line*=bottom, axis y line*=left, xmajorgrids, major grid style={black!12},
-  point meta=explicit symbolic, nodes near coords, nodes near coords align={horizontal},
-  every node near coord/.append style={font=\scriptsize, anchor=west},
-  tick label style={font=\footnotesize}, label style={font=\footnotesize}]
-\addplot[fill=black!75, draw=none] coordinates {(10.68,0) [10.68] (12.22,1) [12.22]};
-\addplot[fill=black!25, draw=none] coordinates {(77.23,2) [77.23] (85.42,3) [85.42] (85.99,4) [85.99] (99.72,5) [99.72]};
-\end{axis}
-\end{tikzpicture}
-\caption{Corpus-level NED on the printed lines (Table~\ref{tab:mx-methods}). Dark: our model; light: zero-shot VLMs and general OCR.}
-\label{fig:mx-methods}
+\includegraphics[width=\columnwidth]{fig_examples}
+\caption{(a)--(c) A validation line rendered (a) in Noto Sans Javanese, (b) in Tuladha Jejeg with a 0.3~em syllable gap and (c) in an extra font with tight cropping, stroke thickening, binarisation and speckle. (d) A Kajawen crop (public domain), (e) its label and (f) the official model's reading. At the two differences (\textit{ya}/\textit{ha}, and \textit{taling}/\textit{pepet} in the last syllable) the scan appears to match the reading, so the label is probably wrong.}
+\label{fig:examples}
 \end{figure}
 
+\subsection{Model, Decoding and Training}\label{sec:training}
+Lines are rendered at 56--72~px font size and scaled to the line height. A seven-layer CNN (32 to 256 channels) reduces the height from 96 to 3 pixels and the width by a factor of 4, a projection forms a feature sequence, two bidirectional LSTM layers with 256 units per direction model context, and a linear layer gives 93 class scores per frame (4,590,909 parameters). Sequences are packed with the original image widths: without packing, padding frames are never supervised, and a model trained without it emitted spurious punctuation in former padding frames when lines were read one at a time (1.12\% CER on its 32 training lines, against 0.07\% when they were padded as in training). Each image is contrast-normalised (background median to 0, 1st-percentile ink to 1).
+
+The official figures use greedy decoding. Optionally, prefix beam search~\cite{hannun2014} of width 16 adds a character 5-gram language model with Witten--Bell smoothing~\cite{witten1991}, estimated from 300,000 training lines with standard spelling in half of them; its weight (0.25) and length bonus (0.5) were tuned on synthetic development lines, not on test lines.
+
+The official model is trained from scratch with AdamW~\cite{loshchilov2019} (weight decay $10^{-4}$), one-cycle schedules~\cite{smith2017} (peak $10^{-3}$, later $3$--$5\times10^{-4}$), gradient clipping at 5 and batches of 32 in PyTorch~\cite{paszke2019}, on a laptop with an integrated GPU. Training runs in seven stages, each continuing the previous one: a base stage with two fonts and no degradation, then the degradations, the eight extra fonts, more steps, syllable tracking, standard spelling and the font corrections (Section~\ref{sec:gap}). The chain has 9,298 steps, or 297,504 samples (some batches hold fewer than 32 lines) drawn from 64,595 distinct lines (6.9\% of the training split); the last three stages use the same seed and pool of lines and therefore see the same 48,000 lines, and the stage before them, which was restarted twice, a subset of 19,712 of them.
+
+\section{Experimental Setup}\label{sec:setup}
+\subsection{Test Sets and Gates}\label{sec:data}
+\textbf{Gates.} G1: 10,000 clean test-split lines rendered in the test font, target CER below 2\%. G2: the same lines heavily degraded, below 5\%. G3: all 745 NusaAksara lines, below 8\% (non-commercial licence; test use only). G4, a correctness check rather than a test set: tokenizer round trip on the corpus, 100\%. The targets are design values that we fixed in our project plan before the first experiment, not a standard; for comparison, the NusaAksara annotator and validator differed in 5.4\% of the characters of the Javanese transcriptions~\cite{nusaaksara}.
+
+\textbf{Printed and handwritten lines.} A page-level inspection, made with an AI assistant during an error analysis after the G3 results were known, and not verified by a human, found that 20 of the 92 NusaAksara pages, with 437 lines, reproduce handwriting. Handwriting is outside our scope, but G3 stays on all 745 lines so that the target is not loosened after the fact; the CER of the 308 printed lines (72 pages) is reported beside it.
+
+\textbf{A fresh printed test set.} We built a second test set from the magazine \emph{Kajawen} (1927--1928), whose page scans are in the public domain and whose pages volunteers transcribed in Unicode on Wikisource~\cite{wikisource}, mostly without proofreading. Its thin colonial-era type differs from that of the NusaAksara magazine. Without looking at any model output, we drew two random pages with at least 1,500 Javanese characters and at most 2\% Latin letters or digits from each of 22 issues (44 pages), rasterised the PDF pages at their scan resolution (344--503 ppi) and cut them into lines by projection profiles. Wikisource stores one transcription per page, so a dedicated \emph{aligner}, a fourth seed of the full recipe of Section~\ref{sec:exp} that is never evaluated, split each page text into line labels: its greedy reading was aligned to the transcription, runs of at least three identically read characters served as anchors, and the boundaries between anchors were chosen jointly at valid syllable boundaries by maximising the CTC likelihood of the labels (141 of 144 labels exact on a corrupted synthetic page). Of 2,670 crops, 1,859 lines with 68,832 characters were kept. The others had no anchor (237) or lay at an end of an anchored chain (379), contained Latin text or Javanese digits, which the print writes as Western digits (187), or failed the limits on crop height and aligner CER (8). The rules on Latin text and digits were added after inspecting six pages aligned with one replication checkpoint (full recipe, seed 1), which is also evaluated and so saw these pages twice. Because the filters keep lines that a CRNN of the full recipe could anchor, they may favour models similar to the aligner; Section~\ref{sec:seeds} therefore repeats the analysis with labels from two aligners of other recipes, and Section~\ref{sec:official} reports a page-level CER that needs no aligner. The transcriptions separate words only with zero-width spaces, which we remove, so the primary metric on this set also removes spaces from the output. Crops, labels (CC BY-SA 4.0, like the transcriptions) and code are released in the \texttt{kajawen-lines} folder of our repository (Section~\ref{sec:repro}).
+
+\subsection{Metrics and Statistics}
+CER is the Levenshtein distance between hypothesis and reference divided by the number of reference characters, $\mathrm{CER}=(S+D+I)/N$, summed over lines. Because insertions are not capped, CER exceeds 100\% for long outputs, so comparisons with other methods also use the corpus-level normalised edit distance
+\begin{equation}
+\mathrm{NED}=\frac{\sum_i D(r_i,h_i)}{\sum_i \max(|r_i|,|h_i|)},\label{eq:ned}
+\end{equation}
+where $D$ is the Levenshtein distance between reference $r_i$ and output $h_i$ of line $i$; NED lies between 0 and 100\%. Confidence intervals are 95\% percentile bootstraps~\cite{davison1997} over \emph{pages} with 10,000 resamples, paired across models; on Kajawen, whose pages come in pairs from 22 issues, we also resample issues. In the three-seed design a factor counts as \emph{established} if the three seed-wise differences share a sign and the page-bootstrap interval of their mean excludes zero. That interval treats the trained models as fixed, so we also report a hierarchical bootstrap that resamples seeds and pages, added after the replication results were known and coarse with three seeds. We do not correct for multiple comparisons, so effects near zero, such as $+0.21$ and $+0.26$ points in Section~\ref{sec:seeds}, are exploratory. From the rare-character experiments on, the endpoints of each comparison were written down before its results existed; the font comparison predates this practice, and the printed-line differences of the first five treatments of Section~\ref{sec:gap} were computed afterwards.
+
+\subsection{Experiments}\label{sec:exp}
+\textbf{Training chain with controls.} Each treatment of the chain is compared with a control run that continues from the same checkpoint with the same number of steps and schedule; one control recipe was trained twice.
+
+\textbf{Three seeds per arm.} All arms start from one base checkpoint (two core fonts, no degradation, trained until the clean validation CER fell below 0.5\%, after 1,500 steps) and train for 3,000 steps on 100,000 lines with a learning rate of $5\times10^{-4}$ and seeds 1--3. The \emph{full recipe} uses the extra fonts (seven of them, since the font corrections leave out BasaJan), the twelve degradations, dropped spaces, syllable tracking, standard spelling and the font corrections; four arms each leave out one factor. All arms share the base model, so the seed-to-seed spread excludes the variance of base training.
+
+\textbf{Logical order.} A further arm trains on logical Unicode order: a base model and three seeds with exactly the base and full recipes, but with targets encoded without reordering; with the same stopping rule, its base model needed 1,750 instead of 1,500 steps. Its analysis rules were written down before training.
+
+\textbf{Comparators.} Three zero-shot VLMs and Tesseract read the NusaAksara crops once each (Section~\ref{sec:compare}). A Transformer encoder with CTC (four pre-norm layers, four heads, feed-forward width 768; 4.57M parameters) replaced the BiLSTM through the same chain, one run per stage, and an attention encoder--decoder (the same CNN, two Transformer encoder and two autoregressive decoder layers~\cite{vaswani2017}; 5.12M parameters; logical order; label smoothing 0.1) followed the three-seed design. Both used the CRNN's learning rate and step budget without tuning.
+
+\subsection{Reproducibility}\label{sec:repro}
+All numbers come from our code (\url{https://github.com/mahathirmuh/aksara-jawa-ocr}). The training chain ran on the laptop; the three-seed design, the comparators and the Kajawen evaluation ran on a second machine (Linux, NVIDIA RTX 5090, FP32 kernels) with the same Pillow (12.3) and HarfBuzz (14.2.1) versions as training, where re-evaluating the official checkpoint reproduced G1, G2 and G3 to every reported digit. Training itself was not repeated across machines. Our current code drops pasangan chains longer than three, which the corpus of all experiments predates; disabling that filter, as documented in the repository, rebuilds the corpus and its splits exactly. Shaping depends on the HarfBuzz version: BasaJan stacks its conjuncts with older versions only. The NusaAksara images, the extra fonts and Javanese Text cannot be redistributed.
+
+\section{Results}
+
+\subsection{The Official Model on Both Test Sets}\label{sec:official}
+Table~\ref{tab:results} summarises the official model. With greedy decoding it reaches 20.31\% on all NusaAksara lines, 12.34\% on the printed and 27.96\% on the handwritten lines; ignoring spaces changes the printed-line CER only to 12.19\%. The synthetic gates are met with a wide margin, G3 is not, and even on print alone the CER is 1.5 times the target. Beam search with the language model lowers the printed-line CER to 10.77\% and G3 to 17.68\%, mostly through the language model (beam search alone: $-0.18$ points on print).
+
 \begin{table}[t]
-\caption{Practical properties of the compared methods}
-\label{tab:mx-practical}
+\caption{Results of the official model (greedy decoding)}
+\label{tab:results}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}lccrrrr@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrlc@{}}
 \toprule
-Method & Off. & Jav. & Params & s/line & Tok./line & USD/1k \\
+Test set & Lines & Target & CER & No sp. & 95\% CI & Met \\
 \midrule
-CRNN, beam + LM & yes & yes & 4.59M & 0.27 & -- & -- \\
-\textbf{CRNN, greedy} & \textbf{yes} & \textbf{yes} & \textbf{4.59M} & \textbf{0.22} & \textbf{--} & \textbf{--} \\
-\midrule
-Claude Opus 5.5 & no & no & -- & -- & -- & -- \\
-GPT-5.6 Sol & no & no & -- & 117 & 7,226 & -- \\
-GPT-4o & no & no & -- & 1.86 & 87 & 2.17 \\
-\midrule
-Tesseract 5.4 & yes & no & -- & 0.31 & -- & -- \\
+G1: clean synthetic & 10,000 & $<2$ & 0.23 & -- & -- & yes \\
+G2: degraded synthetic & 10,000 & $<5$ & 0.72 & -- & -- & yes \\
+G3: NusaAksara, all & 745 & $<8$ & 20.31 & 19.82 & [16.72, 23.92] & no \\
+\quad printed & 308 & & 12.34 & 12.19 & [10.25, 14.40] & \\
+\quad handwritten & 437 & & 27.96 & 27.13 & [22.50, 34.74] & \\
+Kajawen, fresh$^{\dagger}$ & 1,859 & -- & 10.66 & \textbf{8.50} & [7.41, 9.68] & -- \\
+G4: round trip & 1,034,357 & 100 & 100 & -- & -- & yes \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{\columnwidth}\footnotesize
-Bold: the official model. Off.: runs without a network connection. Jav.: trained on Javanese script. Params: --, not disclosed or not recorded.
-s/line: ours, mean CPU time per line through the demo service, measured while the integrated GPU was training another model; Claude Opus 5.5, not timed; GPT-5.6 Sol and GPT-4o, mean wall-clock time of one API request, including the remote model's reasoning and the network; Tesseract 5.4, mean wall-clock time of one process per line, start-up included, with several processes in parallel.
-Tok./line: output tokens per line as reported by the API, reasoning tokens included.
-USD/1k: cost of 1,000 lines from the token counts at the public list price, given only where a price is recorded.
-Model versions reported by the API: gpt-5.6-sol (GPT-5.6 Sol); gpt-4o-2024-08-06 (GPT-4o).
+CER in \%; No sp.: spaces removed from the output; G4 in \% of lines restored exactly. G1 and G2 use the test font Javanese Text. CI: 95\% bootstrap over pages, for CER except on Kajawen. The print/handwriting split is a page-level classification not verified by a human. $^{\dagger}$Printed lines of a 1927--1928 magazine, read once; the primary metric (bold) ignores spaces; not a gate.
 \end{minipage}
 \end{table}
 
-\subsection{What Closed the Gap}\label{sec:gap}
-Table~\ref{tab:stages} follows the real-line CER through the training chain, and Table~\ref{tab:mx-data} lists every controlled comparison.
+On Kajawen, read once, the official model reaches 8.50\% with spaces ignored (95\% CI [7.41, 9.68] over pages, [7.14, 9.98] over issues; 10.66\% counting spaces); 13.0\% of the lines are read exactly, the 1927 issues better than the smaller 1928 format (6.70\% against 10.69\%). Part of this error is label error, because the transcriptions were mostly not proofread (Fig.~\ref{fig:examples} shows a line where the label, not the reading, appears to be wrong), and the two outermost characters at each end of a line carry twice the error rate of the rest (0.161 against 0.076 edits per character); if misplaced boundaries affect only these characters, they cost at most about 0.9 points. Without any aligner, joining the readings of all 2,670 crops of each page and comparing them with the page transcription (Javanese letters and signs only, no digits or spaces) gives 18.49\% (95\% CI over issues [15.67, 21.30]). This also counts headings, captions, fragments of illustrations, text the segmentation missed and reading-order differences, so the CER of all printed lines of these pages probably lies between the two figures. The two printed sets differ in typeface and difficulty, so the lower Kajawen CER does not show that the NusaAksara figure is free of the optimism caused by its repeated use; it shows that the approach transfers to a second printed source.
+
+\textbf{Where the errors are.} On the printed NusaAksara lines, 29\% of the edits involve marks above the letter (21\% of these marks are misread), 24\% base letters (6\%), 19\% the 44 rare characters described in Section~\ref{sec:negative} (85\%), 10\% marks below the letter, 6\% taling and tarung, 6\% spaces, and the rest pangkon and punctuation. On Kajawen the shares are similar, except that punctuation (\textit{pada}) accounts for 18\% of the edits. No test line occurs in the training text, and only 2.6\% (NusaAksara print) and 10.6\% (Kajawen) of the character 12-grams of the test lines occur in it, against 36.6\% for validation lines: the test text is far from the training text, not copied from it.
+
+\subsection{What Closes the Gap}\label{sec:gap}
+Along the training chain the printed-line CER fell from 34.84\% after the font stage (54.98\% in its control without the extra fonts) to 27.55\% after 1,500 more steps, 13.80\% with syllable tracking, 12.63\% with standard spelling and 12.34\% after the font corrections; Table~\ref{tab:mx-data} lists the controlled comparisons.
 
 \begin{table}[t]
-\caption{CER (\%) on the real lines along the training chain}
-\label{tab:stages}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Stage (each continues the previous one) & Printed & Handwr. & All \\
-\midrule
-Two core fonts, degradations$^{\ast}$ & 54.98 & 77.74 & 66.59 \\
-Plus eight extra fonts & 34.84 & 39.55 & 37.25 \\
-Plus 1,500 steps & 27.55 & 36.60 & 32.17 \\
-Plus syllable tracking & 13.80 & 28.81 & 21.46 \\
-Plus standard spelling & 12.63 & 27.75 & 20.35 \\
-Plus font corrections (official) & \textbf{12.34} & \textbf{27.96} & \textbf{20.31} \\
-\quad with beam search and LM & 10.77 & 24.31 & 17.68 \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\begin{minipage}{\columnwidth}\footnotesize
-$^{\ast}$Control run of the fonts stage: same starting checkpoint, degradations and number of steps as the next row, but only the two core fonts. Printed: 308 lines; Handwr.: 437 lines; All: 745 lines. No real image is used in training at any stage.
-\end{minipage}
-\end{table}
-
-\begin{table}[t]
-\caption{Training-data ablation: CER difference, treatment minus control (percentage points)}
+\caption{Training-chain ablation: CER difference, treatment minus control (percentage points)}
 \label{tab:mx-data}
 \centering
 \footnotesize
@@ -309,11 +172,11 @@ $^{\ast}$Control run of the fonts stage: same starting checkpoint, degradations 
 \cmidrule(lr){2-3}
 Treatment & $\Delta$ & 95\% CI & (437) & (745) & Used \\
 \midrule
-8 extra fonts & $-20.13$ & {\scriptsize[$-22.53$, $-17.81$]} & $-38.19$ & $-29.35$ & yes \\
-Syllable tracking & $-13.88$ & {\scriptsize[$-15.97$, $-11.50$]} & $-4.89$ & $-9.29$ & yes \\
-Standard spelling & $-0.33$ & {\scriptsize[$-1.04$, $+0.42$]} & $-0.59$ & $-0.46$ & yes \\
-Rare v1 & $+4.20$ & {\scriptsize[$+3.36$, $+4.96$]} & $-0.33$ & $+1.89$ & no \\
-Rare v2 & $-0.80$ & {\scriptsize[$-1.32$, $-0.28$]} & $+0.23$ & $-0.27$ & no \\
+8 extra fonts$^{\S}$ & $-20.13$ & {\scriptsize[$-22.53$, $-17.81$]} & $-38.19$ & $-29.35$ & yes \\
+Syllable tracking$^{\S}$ & $-13.88$ & {\scriptsize[$-15.97$, $-11.50$]} & $-4.89$ & $-9.29$ & yes \\
+Standard spelling$^{\S}$ & $-0.33$ & {\scriptsize[$-1.04$, $+0.42$]} & $-0.59$ & $-0.46$ & yes \\
+Rare v1$^{\S}$ & $+4.20$ & {\scriptsize[$+3.36$, $+4.96$]} & $-0.33$ & $+1.89$ & no \\
+Rare v2$^{\S}$ & $-0.80$ & {\scriptsize[$-1.32$, $-0.28$]} & $+0.23$ & $-0.27$ & no \\
 Rare v2, rerun & $-0.44$ & {\scriptsize[$-1.00$, $+0.07$]} & $-3.09$ & $-1.80$ & no \\
 Italic rendering & $+0.75$ & {\scriptsize[$+0.15$, $+1.39$]} & $-8.10$ & $-3.77$ & no \\
 Neighbour lines & $+0.38$ & {\scriptsize[$-0.32$, $+1.15$]} & $+0.64$ & $+0.52$ & no \\
@@ -325,191 +188,181 @@ Same recipe again & $-0.04$ & {\scriptsize[$-0.59$, $+0.44$]} & $-2.89$ & $-1.50
 \end{tabular}
 \par\smallskip
 \begin{minipage}{\columnwidth}\footnotesize
-Each treatment is compared with a control run that has the same starting checkpoint, number of steps and learning-rate schedule; one run per arm. The 95\% CI is a bootstrap over pages (printed lines). Rare: insertion of rare characters into the training text. Used: part of the recipe of the official model.
-Reference pairs: the recipe of the control arm trained twice (only the random rendering differs), and 1,500 more steps without treatment; they show the size of run-to-run differences.
+Each treatment is compared with a control run with the same starting checkpoint, steps and schedule; one run per arm. 95\% CI: bootstrap over pages. Rare: insertion of rare characters into the training text. Used: part of the official recipe. $^{\S}$Printed-line difference computed after the comparison had been analysed on all lines. Reference pairs: the control recipe trained twice (only the random rendering differs), and the official model trained for 1,500 more steps without treatment.
 \end{minipage}
 \end{table}
 
-\textbf{Font diversity.} A pair of runs with identical initialisation, degradations, learning-rate schedule and step count differed only in the eight extra fonts. The extra fonts lowered the CER by 20.13 points on the printed lines (95\% CI [$-22.53$, $-17.81$]) and by 38.19 points on the handwritten lines. Font diversity is the largest single factor.
+\textbf{Extra fonts.} With identical initialisation, degradations, schedule and steps, the eight extra fonts lowered the CER by 20.13 points on the printed lines (95\% CI [$-22.53$, $-17.81$]) and by 38.19 points on the handwritten lines. They were added together, so this does not show whether their number or a few fonts close to the printed type matter.
 
-\textbf{Scan-imitating degradations.} In a cumulative ablation of 12 runs of 600 steps (single seed, Table~\ref{tab:mx-augment}), the generic operations (blur, noise, rotation, contrast, and so on) lowered heavy-degradation validation CER from 65.1\% to 12.0\% but left G3 nearly unchanged except for contrast ($-14.8$ points): together the seven generic operations changed G3 by $-2.4$ points and the four scan-imitating ones by $-28.6$ points, mostly through tight cropping ($-14.6$) and stroke variation ($-10.5$). This ablation was run before the printed and handwritten lines were separated, so it reports G3 on all 745 lines. Because it is cumulative and uses one seed, interactions and run-to-run variance (rotation alone moved G3 by $+12.8$ points) limit its precision.
+\textbf{Scan-imitating degradations.} In a cumulative ablation of 12 runs of 600 steps with one seed, seven of the eight generic operations (all but the margin) lowered the CER on heavily degraded validation lines from 65.1\% to 12.0\% but changed G3 by only $-2.4$ points, whereas the four scan-imitating operations changed it by $-28.6$ points, the largest single steps being tight cropping ($-14.6$) and stroke variation ($-10.5$). Single steps of this run are noisy (rotation alone moved G3 by $+12.8$ points), so the three-seed design tests the four operations again, as a group.
+
+\textbf{Inter-syllable spacing.} The control model of the tracking comparison emitted 2,201 spaces on the real lines, whose references contain 110, because wide gaps between letters were read as word spaces. Tracking reduced the output to 145 spaces and lowered the printed-line CER by 13.88 points, while the space-insensitive CER on all lines did not change ($-0.28$, [$-0.81$, $+0.21$]). On synthetic lines without spaces and with 0.3~em gaps, the control inserts 92.5 spurious spaces per 100 syllable boundaries and the tracking model none (67.5 at 0.6~em, outside the training range).
+
+\textbf{Standard spelling.} Five standard-spelling forms occur 212 times in the NusaAksara labels. The run with standard spelling read 159 of them instead of 64 ($+44.8$ points, [$+35.8$, $+53.1$]); of the standard forms it produced, 152 of 187 (81.3\%) matched the label (control: 61 of 68, 89.7\%), while the printed-line CER changed by only $-0.33$ points.
+
+\textbf{Font corrections.} The final stage, which removes the font defects of Section~\ref{sec:render}, is not a controlled comparison; it changed the printed-line CER by $-0.29$ points ([$-0.93$, $+0.28$]) and G2 by $-0.26$.
+
+\subsection{Replication over Seeds and Test Sets}\label{sec:seeds}
+Table~\ref{tab:seeds} repeats the factors with three seeds per arm and reads every checkpoint on both test sets. The full recipe varies little between seeds: 15.73\%, 15.90\% and 16.26\% on the NusaAksara print (standard deviation 0.27 points) and 10.01\% to 10.30\% on Kajawen. Leaving out the scan-imitating degradations or the extra fonts raises the CER by 32.93 and 12.84 points on the NusaAksara print and by 9.10 and 11.15 points on Kajawen; both effects are established on both sets, also with spaces ignored and under the hierarchical bootstrap. Leaving out syllable tracking raises the NusaAksara CER by 16.88 points, but only by 0.76 points with spaces ignored (not established) and by 0.21 points on Kajawen, where the effect meets our criterion but not the hierarchical bootstrap ([$-0.02$, $+0.46$]): tracking removes spurious spaces and does little for letters. Standard spelling has no measurable effect on the NusaAksara print ($+0.34$, [$-0.10$, $+0.78$]) but helps on Kajawen ($+0.95$, [$+0.79$, $+1.12$]; hierarchical [$+0.66$, $+1.22$]). Standard forms are about as frequent in both sets (1.0 per 100 characters), so why the effect differs remains open. The full recipe of this design (3,000 steps from a base model) does not reach the official model (9,298 steps); the table measures factors, not the best attainable CER.
+
+\textbf{Aligner sensitivity.} Two alternative aligners, trained like the main one but without the scan-like degradations or without the extra fonts, read Kajawen worse and therefore anchor fewer lines: they keep 1,548 and 1,521 lines, and 1,237 lines are kept with identical labels by all three. The lines they keep are easier: the official model reaches 7.31\% and 7.55\% on their label sets and 6.32\% on the common lines, against 8.50\% on the main set, so its CER on all printed lines of these pages is probably above 8.50\%. Every factor effect of the replication and the attention gap ($+28.57$ points on the main set, $+21.83$ on the common lines) keep their sign and meet our criterion on all label sets, the logical-order difference does not, and the sizes depend on the aligner: the extra fonts raise the CER by 11.15 points on the main set and by 4.55 points on the lines kept by the aligner trained without them, and the scan-like degradations by 9.10 and 7.64 points on the main set and on the lines of the aligner trained without them. Without any aligner, at the page level, the extra fonts ($+10.67$ points), the scan-like degradations ($+9.16$), standard spelling ($+0.93$) and the attention gap ($+31.13$) are established again, close to their size on the main set, whereas syllable tracking ($+0.14$) and logical order ($+0.16$) are not. Kajawen thus confirms these effects; the smaller sizes on the alternative label sets come from their filters.
 
 \begin{table}[t]
-\caption{Cumulative augmentation ablation (CER in \%)}
-\label{tab:mx-augment}
+\caption{Leave-one-factor-out replication with three seeds per arm: CER (\%) on the printed lines of both test sets}
+\label{tab:seeds}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}rlrrrr@{}}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lrrr@{\hspace{4pt}}rr@{}}
 \toprule
- & & \multicolumn{2}{c}{Synthetic val} & \multicolumn{2}{c}{G3, 745 real lines} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
-Step & Operation added & Clean & Heavy & CER & $\Delta$ \\
+ & \multicolumn{3}{c}{NusaAksara printed (308)} & \multicolumn{2}{c}{Kajawen (1,859)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Arm & Mean & $\Delta$ & $\Delta_{\mathrm{ns}}$ & Mean & $\Delta$ \\
 \midrule
-0 & none (control) & 0.34 & 65.08 & 75.07 & -- \\
-1 & rotation & 0.32 & 57.60 & 87.85 & $+12.79$ \\
-2 & noise & 0.32 & 47.34 & 83.08 & $-4.77$ \\
-3 & blur & 0.31 & 26.32 & 81.84 & $-1.24$ \\
-4 & elastic distortion & 0.29 & 22.82 & 86.04 & $+4.19$ \\
-5 & contrast & 0.31 & 17.62 & 71.21 & $-14.83$ \\
-6 & JPEG compression & 0.30 & 17.28 & 73.26 & $+2.05$ \\
-7 & paper texture & 0.30 & 12.03 & 72.69 & $-0.57$ \\
-8 & tight crop$^\ast$ & 0.31 & 16.12 & 58.09 & $-14.60$ \\
-9 & stroke width$^\ast$ & 0.34 & 15.82 & 47.63 & $-10.46$ \\
-10 & binarisation$^\ast$ & 0.39 & 18.52 & 45.25 & $-2.37$ \\
-11 & speckle$^\ast$ & 0.43 & 19.27 & 44.06 & $-1.19$ \\
+Full recipe & 15.97 & -- & -- & 10.17 & -- \\
+No extra fonts & 28.81 & $+12.84^{\ast}$ & $+12.53^{\ast}$ & 21.32 & $+11.15^{\ast}$ \\
+ & & {\scriptsize[$+10.41$, $+15.50$]} & & & {\scriptsize[$+5.70$, $+17.55$]} \\[1pt]
+No syllable gaps & 32.84 & $+16.88^{\ast}$ & $+0.76$ & 10.38 & $+0.21^{\ast\dagger}$ \\
+ & & {\scriptsize[$+14.22$, $+19.26$]} & & & {\scriptsize[$+0.03$, $+0.38$]} \\[1pt]
+No std.\ spelling & 16.31 & $+0.34$ & $+0.35$ & 11.11 & $+0.95^{\ast}$ \\
+ & & {\scriptsize[$-0.10$, $+0.78$]} & & & {\scriptsize[$+0.79$, $+1.12$]} \\[1pt]
+No scan-like deg. & 48.89 & $+32.93^{\ast}$ & $+31.90^{\ast}$ & 19.27 & $+9.10^{\ast}$ \\
+ & & {\scriptsize[$+27.48$, $+39.41$]} & & & {\scriptsize[$+7.58$, $+10.82$]} \\[1pt]
+\midrule
+Logical order$^{a}$ & 15.60 & $-0.37$ & $-0.35$ & 10.43 & $+0.26^{\ast\dagger\ddagger}$ \\
+ & & {\scriptsize[$-0.89$, $+0.10$]} & & & {\scriptsize[$+0.07$, $+0.46$]} \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{\columnwidth}\footnotesize
-Each run starts from the base model and adds one operation to those of the previous run; 600 training steps per run and one seed, so interactions and run-to-run variance are mixed into each step. $^\ast$Scan-imitating operation. Synthetic val: validation lines without (clean) and with heavy degradation. G3: all 745 real lines, print and handwriting; $\Delta$: change from the previous step in percentage points.
+Mean over three seeds (standard deviation of the full recipe: 0.27 and 0.15). $\Delta$: arm minus full recipe, mean of the seed-wise differences (points), 95\% page-bootstrap CI below; $\Delta_{\mathrm{ns}}$: the same with spaces removed from the output. Kajawen ignores spaces (counting them, the arm without gaps reaches 29.98\% against 12.22\%). $^{\ast}$Established: the three differences share a sign and the CI excludes zero. $^{\dagger}$The hierarchical bootstrap includes zero. $^{\ddagger}$Not established with one alternative aligner. $^{a}$Own base model trained on logical order (Section~\ref{sec:order}).
 \end{minipage}
 \end{table}
 
-\textbf{Inter-syllable spacing.} After the font stage, the dominant error was spurious spaces: a model trained without spacing augmentation emitted 2,201 spaces on the real lines, while the references contain only 110, because wide gaps between letters in print were read as word spaces. Training with a random extra gap per line (tracking) reduced the output to 145 spaces. Against its control (same steps and schedule, no tracking), CER fell by 13.88 points on the printed lines (95\% CI [$-15.97$, $-11.50$]) and by 9.29 points on all lines ([$-11.92$, $-6.83$]), while CER without spaces on all lines was unchanged ($-0.28$, CI [$-0.81$, $+0.21$]), so the gain comes from spaces and not from letter shapes. The same effect appears in a dose--response test on synthetic lines without spaces (Table~\ref{tab:spacing}): the control model inserts spurious spaces at 92.5 per 100 syllable boundaries at a 0.3~em gap, the tracking model at none. Outside the training range (0.6~em) the failure returns (67.5), so wider print would need a larger range.
+\subsection{Visual versus Logical Order}\label{sec:order}
+The differences between the two orders are small (Table~\ref{tab:seeds}). The three logical-order seeds read clean synthetic validation lines with 0.26\% CER on average (visual: 0.25\%). On the NusaAksara print all three seeds are slightly better than their visual-order counterparts ($-0.37$ points, [$-0.89$, $+0.10$]); on Kajawen they are slightly worse ($+0.26$, [$+0.07$, $+0.46$]), a difference that meets our criterion but neither the hierarchical bootstrap nor the labels of one alternative aligner. On the pre-base signs, logical order trades recall for precision in every seed: on print, taling is recalled in 88--91\% of cases with logical and 92--93\% with visual order, at a precision of 95--97\% against 88--91\%. A bidirectional LSTM thus learns to emit a pre-base sign after its base letter; for this model and budget, visual-order targets are a design choice, not a requirement of CTC, in line with CTC models for Indic scripts that use code-point labels~\cite{mathew2024}.
+
+\subsection{Appearance versus Language}\label{sec:appearance}
+The remaining error on real print can come from how the text looks or from what it says. To separate the two, we rendered the reference transcriptions of the NusaAksara lines with three fonts, without degradation, and read them with the official model (Table~\ref{tab:render}). This diagnostic uses only the text of the test lines and selects nothing.
 
 \begin{table}[t]
-\caption{Spurious spaces per 100 syllable boundaries versus added gap}
-\label{tab:spacing}
+\caption{CER (\%) of the official model on the scanned NusaAksara lines and on their transcriptions rendered with a font}
+\label{tab:render}
 \centering
-\begin{tabular}{lrrrrrr}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Gap (em) & 0 & 0.1 & 0.2 & 0.3 & 0.45 & 0.6 \\
+ & \multicolumn{3}{c}{Printed} & All \\
+\cmidrule(lr){2-4}
+Input & (308) & no rare (133) & rare (175) & (745) \\
 \midrule
-Control & 0 & 15.3 & 84.3 & 92.5 & 94.2 & 87.6 \\
-Tracking & 0 & 0 & 0 & 0 & 4.1 & 67.5 \\
+Scanned crops & 12.34 & 9.82 & 14.03 & 20.31 \\
+Rendered, Javanese Text & 2.77 & 0.35 & 4.40 & 2.62 \\
+Rendered, Noto & 2.89 & -- & -- & 2.73 \\
+Rendered, Tuladha Jejeg & 2.77 & -- & -- & 2.58 \\
 \bottomrule
 \end{tabular}
+\par\smallskip
+\begin{minipage}{\columnwidth}\footnotesize
+Rendered: the reference transcription of each line, rendered cleanly at 64~px with an 8~px margin and read with greedy decoding. Rare: lines with at least one of the 44 rare characters. Noto Sans Javanese and Tuladha Jejeg are training fonts; Javanese Text is the test font of G1/G2.
+\end{minipage}
 \end{table}
 
-\textbf{Standard spelling.} Five standard-spelling forms (\textit{nya} before \textit{ca} and \textit{ja}, \textit{pa cerek}, \textit{nga lelet}, \textit{keret} and \textit{pada pangkat}) occur 212 times in the real labels. Against its control, the run with standard spelling read 159 of them correctly instead of 64 ($+44.8$ points, 95\% CI [$+35.8$, $+53.1$]), with a precision of 81.3\% for these forms (control: 89.7\%). The CER changed by $-0.33$ points on the printed lines (CI [$-1.04$, $+0.42$]) and was not worse on the 575 lines without such forms.
+With the same text, the printed-line CER falls from 12.34\% on the scans to 2.77--2.89\% on the rendered lines. This rendering changes more than the typeface: it removes degradation and tight cropping, and it removes any mismatch between label and image, because the image is drawn from the label. Since the NusaAksara annotators disagreed on 5.4\% of the characters, label errors may account for part of the gap; without an audit by a reader of the script we cannot separate the two. The diagnostic does show that, apart from rare characters, the language of the test lines costs little: on the 133 printed lines without rare characters the rendered CER is 0.35\%, close to G1, while rare characters, which the training text almost lacks, make up 2.7\% of the printed reference characters but 81\% of the edits on the rendered printed lines.
 
-\textbf{Font corrections.} The final stage continues for 1,500 steps with the two font defects of Section~\ref{sec:render} removed. It is not a controlled comparison: against the previous stage the printed-line CER changed by $-0.29$ points (CI [$-0.93$, $+0.28$]), and G2 improved from 0.98\% to 0.72\%.
-
-\subsection{Decoding}\label{sec:decoding}
-Beam search with the character language model lowers the CER of the official model by 1.56 points on the printed lines and by 2.63 points on all lines (Table~\ref{tab:mx-decoding}); 329 of the 745 lines improve and 84 get worse. Beam search without the language model gains only 0.18 points on print, and a language model in the spelling of the corpus 1.43 points, so most of the gain comes from the language model, and a little more from giving it standard spelling. The official figures remain those of greedy decoding.
+\subsection{Comparison with Other Methods}\label{sec:compare}
+We compared our model with three zero-shot VLMs and Tesseract on the same NusaAksara crops, scored by one rule: outputs were normalised to NFC, only trailing line breaks and tabs were removed, so Latin letters or explanations in an output count as errors. All VLMs received one English prompt, fixed before any of them read a test line and published in our repository. GPT-4o, which the NusaAksara authors also evaluated, and GPT-5.6 Sol, which reasons before answering, were queried through the OpenAI Responses API with default settings in October 2026; Claude Opus 5.5 read randomly renamed copies of the crops through parallel Claude Code agent sessions that opened the images with a file tool, some of them several images at once; we did not log any other tool use, and the protocol differs from single API calls. NusaAksara has a non-commercial licence; its crops were sent to these services only for this evaluation. Tesseract~5.4 ran with its \texttt{jav} model, which is Javanese in Latin script, because it has no Javanese-script model. Claude Opus 5.5 and GPT-5.6 Sol read only the printed lines.
 
 \begin{table}[t]
-\caption{Decoding ablation on the official model: CER difference to greedy decoding (percentage points)}
-\label{tab:mx-decoding}
+\caption{Comparison with other methods on the 308 printed NusaAksara line crops (\%)}
+\label{tab:mx-methods}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
- & Printed & Handwr. & All \\
-Decoding & (308) & (437) & (745) \\
+Method & Type & NED & CER & Exact \\
 \midrule
-Beam, no LM & $-0.18$ & $-0.34$ & $-0.26$ \\
- & {\scriptsize [$-0.39$, $-0.01$]} & {\scriptsize [$-0.55$, $-0.12$]} & {\scriptsize [$-0.40$, $-0.12$]} \\[1pt]
-Beam + corpus LM & $-1.43$ & $-3.42$ & $-2.45$ \\
- & {\scriptsize [$-1.87$, $-1.00$]} & {\scriptsize [$-4.36$, $-2.63$]} & {\scriptsize [$-2.98$, $-1.91$]} \\[1pt]
-Beam + standard LM & $-1.56$ & $-3.65$ & $-2.63$ \\
- & {\scriptsize [$-1.99$, $-1.13$]} & {\scriptsize [$-4.58$, $-2.88$]} & {\scriptsize [$-3.15$, $-2.10$]} \\[1pt]
+CRNN, beam + char.\ LM & ours & 10.68 & 10.77 & 14.94 \\
+\textbf{CRNN, greedy (official)} & \textbf{ours} & \textbf{12.22} & \textbf{12.34} & \textbf{11.69} \\
+\midrule
+Claude Opus 5.5 & VLM, zero-shot & 77.23 & 83.61 & 0.00 \\
+GPT-5.6 Sol & VLM, zero-shot & 85.42 & 94.13 & 0.00 \\
+GPT-4o & VLM, zero-shot & 85.99 & 111.97 & 0.00 \\
+Tesseract 5.4 (\texttt{jav}) & general OCR & 99.72 & 109.33 & 0.00 \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{\columnwidth}\footnotesize
-Beam: beam search of width 16. Corpus / standard LM: character 5-gram language model built from the training text in the spelling of the corpus / with standard spelling on half of the lines; the LM weights were tuned on synthetic development lines. Below each difference: 95\% bootstrap CI over pages.
-Greedy CER: printed 12.34, handwritten 27.96, all 20.31.
-Beam + standard LM: available in the demo; the official figures use greedy decoding.
-The CIs come from a separate bootstrap run from Table~\ref{tab:mx-methods} and can differ from it in the last digit.
+NED: corpus-level normalised edit distance (Eq.~\ref{eq:ned}), bounded by 100\%; CER divides the same edits by the reference length and has no upper bound. Exact: share of lines read without error. Each comparator read the lines once, whereas our models were evaluated on them at least 76 times during development, so our figures may be optimistic.
 \end{minipage}
 \end{table}
 
-\subsection{Architecture}\label{sec:arch}
-To test the recurrent layer, we replaced the two BiLSTM layers by a four-layer pre-norm Transformer encoder \cite{vaswani2017,xiong2020} (four heads, feed-forward width 768, sinusoidal positions, padding mask) on the same CNN and projection, with 4.57M parameters against 4.59M, and trained it through the same chain of stages, one run per architecture and stage (Table~\ref{tab:mx-arch}). After the base stage the two cannot be distinguished on the printed lines ($-2.00$ points, 95\% CI [$-4.97$, $+1.03$]), but the BiLSTM is better at every later stage, by 1.58 to 9.75 points, and by 1.77 points (CI [$+1.14$, $+2.35$]) at the end of the chain; the gap narrows after syllable tracking. On the synthetic gates (2,000 lines) the final models reach G1 0.41\% and G2 1.26\% (Transformer) against 0.27\% and 0.74\% (BiLSTM). With this training budget the BiLSTM is the better choice; a Transformer may profit more from longer training, which we did not test.
+Table~\ref{tab:mx-methods} gives the results. Our model reaches an NED of 12.22\% with greedy decoding and 10.68\% with beam search and the language model. The best comparator, Claude Opus 5.5, reaches 77.23\%, 65.01 points more (95\% CI [$+62.84$, $+66.95$]); no comparator reads a single line exactly, and the CER of GPT-4o and Tesseract exceeds 100\%. Our model reads a line offline in 0.22~s on a CPU; GPT-5.6 Sol needed 117~s per line.
 
-\begin{table}[t]
-\caption{Transformer encoder (T) versus BiLSTM (B) on the same CNN, by training stage (\%)}
-\label{tab:mx-arch}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}lrrrrrrc@{}}
-\toprule
- & \multicolumn{2}{c}{Val CER} & \multicolumn{2}{c}{Print NED} & \multicolumn{2}{c}{Print CER} & $\Delta$CER \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-8}
-Stage & T & B & T & B & T & B & T$-$B \\
-\midrule
-Base & 5.84 & 0.38 & 74.47 & 64.56 & 80.18 & 82.18 & $-2.00$ \\ % stage: base
- &  &  &  &  &  &  & {\scriptsize [$-4.97$, $+1.03$]} \\[1pt]
-+ fonts & 0.60 & 0.24 & 33.40 & 29.45 & 40.74 & 34.84 & $+5.89$ \\ % stage: fase5_fonts
- &  &  &  &  &  &  & {\scriptsize [$+3.97$, $+7.96$]} \\[1pt]
-+ steps & 0.41 & 0.22 & 30.93 & 24.35 & 37.30 & 27.55 & $+9.75$ \\ % stage: fase6_ctrl
- &  &  &  &  &  &  & {\scriptsize [$+7.82$, $+11.59$]} \\[1pt]
-+ tracking & 0.37 & 0.23 & 16.00 & 13.69 & 16.19 & 13.80 & $+2.40$ \\ % stage: fase7_track
- &  &  &  &  &  &  & {\scriptsize [$+1.55$, $+3.18$]} \\[1pt]
-+ spelling & 0.35 & 0.17 & 13.97 & 12.51 & 14.21 & 12.63 & $+1.58$ \\ % stage: fase8_std
- &  &  &  &  &  &  & {\scriptsize [$+0.55$, $+2.55$]} \\[1pt]
-+ font fixes & 0.28 & 0.17 & 13.87 & 12.22 & 14.11 & 12.34 & $+1.77$ \\ % stage: fase9_ctrl
- &  &  &  &  &  &  & {\scriptsize [$+1.14$, $+2.35$]} \\[1pt]
-\bottomrule
-\end{tabular}
-\par\smallskip
-\begin{minipage}{\columnwidth}\footnotesize
-T: Transformer encoder (4.57M parameters); B: BiLSTM, the official architecture (4.59M). One run per architecture and stage; the Transformer chain repeats the recipe of each BiLSTM stage with the current rendering code. Val: last clean synthetic validation CER of the training run. Print: the 308 printed real lines. $\Delta$: T minus B in percentage points, 95\% bootstrap CI over pages below; positive means the BiLSTM is better.
-Stages, each continuing the previous one: Base: two core fonts, no degradations, trained from scratch; + fonts: scan-imitating degradations, then eight extra fonts; + steps: more training with the same recipe; + tracking: syllable tracking; + spelling: standard spelling on half of the lines; + font fixes: a font that the training environment rendered without shaping is dropped and one glyph conflict is avoided (official model).
-Synthetic gates G1 (clean) / G2 (heavy degradation) on 2,000 test lines in the held-out font: base stage T 6.56 / 72.67, B 0.87 / 54.36; end of the chain T 0.41 / 1.26, B 0.27 / 0.74.
-\end{minipage}
-\end{table}
+\subsection{Other Sequence Models}\label{sec:families}
+\textbf{Transformer encoder with CTC.} Trained through the same chain, one run per stage, the Transformer encoder matches the BiLSTM after the base stage ($-2.00$ points on print, [$-4.97$, $+1.03$]) and is worse at every later stage, by 1.77 points at the end ([$+1.14$, $+2.35$]; 14.11\% against 12.34\% on print, 0.41\% against 0.27\% on a 2,000-line subset of the G1 lines). With single runs and untuned hyperparameters, this holds only for our training budget.
 
-\subsection{Mixed and Negative Results}\label{sec:negative}
-\textbf{Rare characters.} Forty-four characters (capital-style consonants, aspirated letters, independent vowels and punctuation) each appear in only 100 training lines, and before treatment no model read any of them on real print. Inserting rare characters and line-opening punctuation into the training text works on synthetic text but not reliably on print (Table~\ref{tab:mx-data}). A first version raised the printed-line CER by 4.20 points. A filtered version lowered it by 0.80 points (CI [$-1.32$, $-0.28$]), but repeated on the official model the change was $-0.44$ points (CI [$-1.00$, $+0.07$]), while the CER of printed lines without rare characters rose by 1.52 points (CI [$+0.68$, $+2.33$]) and only 48.1\% of the rare characters it produced were correct. The official model therefore does not use this augmentation and does not read rare characters.
+\textbf{Attention encoder--decoder.} Within the CRNN's budget the attention model did not learn the synthetic task (base model: 94.7\% validation CER after 3,000 steps, CRNN: 0.43\% after 1,500; full recipe: 28.5\% on clean synthetic lines, CRNN: 0.25\%), although it can memorise 32 training lines. Its 34.77\% on the NusaAksara print (CRNN: 15.97\%) and 38.74\% on Kajawen (CRNN: 10.17\%) therefore reflect an optimisation failure within our budget, not attention-based recognition, which usually relies on pre-training or longer schedules~\cite{li2023trocr}.
 
-\textbf{Italic rendering.} Slanting half of the rendered training lines lowered the CER of the handwritten lines by 8.10 points but raised that of the printed lines by 0.75 points (CI [$+0.15$, $+1.39$]); it is not used.
+\subsection{Negative Results and Run-to-run Variation}\label{sec:negative}
+\textbf{Rare characters.} Forty-four characters (capital-style and aspirated consonants, independent vowels, rare punctuation) each occur in about 100 training lines and make up 2.7\% of the printed NusaAksara reference. The official model reads only the three of them that standard spelling introduces (\textit{pa cerek}, \textit{nga lelet}, \textit{keret}): 14.9\% of the 268 rare characters on print, with a precision of 85.1\%. Inserting rare characters into the training text teaches the model to read them, at a cost: repeated on the official model, it raised the recall from 14.2\% in its control run to 72.8\%, but only 48.1\% of the produced rare characters were correct and the CER of the printed lines without rare characters rose by 1.52 points ([$+0.68$, $+2.33$]); the printed-line CER changed by $-0.44$ points ([$-1.00$, $+0.07$]). The official model is chosen for CER, although users may value these characters more.
 
-\textbf{Fragments of neighbouring lines.} Pasting the edges of other lines above and below the training lines, to imitate the ink of adjacent lines in real crops, changed the printed-line CER by $+0.38$ points (CI [$-0.32$, $+1.15$]); it is not used.
+\textbf{Italic rendering and neighbouring lines.} Slanting half of the training lines lowered the handwritten CER by 8.10 points and changed the printed CER by $+0.75$ ([$+0.15$, $+1.39$]); pasting fragments of neighbouring lines changed it by $+0.38$ ([$-0.32$, $+1.15$]). Neither is used.
 
-\textbf{Run-to-run variation.} Training the same recipe twice from the same checkpoint, with only the random rendering differing, moved the CER by $-0.04$ points on the printed lines (CI [$-0.59$, $+0.44$]) but by $-2.89$ points on the handwritten lines and $-1.50$ points on all lines. Differences below about one point on print, or two to three points on all lines, should therefore be read as noise.
-
-\subsection{Downstream Stages}
-The recogniser feeds a web application with three further stages. A rule-based transliterator converts script to Latin with a CER of 7.1\% against human transliteration on the 745 lines. An NLLB-200 600M model \cite{nllb2022} translates to Indonesian with chrF \cite{popovic2015} 38.6 and BLEU 11.6 from the human transliteration, after removing the \textit{pepet} mark that the model does not know; from the greedy output of the official OCR model the score drops to chrF 19.1 and BLEU 0.5. A lexicon-based classifier labels the speech level (\textit{ngoko}, \textit{madya}, \textit{krama}). Each stage is reported from both the human labels and the OCR output so that OCR errors are not confused with errors of later stages.
+\textbf{Run-to-run variation.} Training a control recipe twice changed the printed CER by $-0.04$ points ([$-0.59$, $+0.44$]) but the handwritten CER by $-2.89$ points, and the seed-to-seed standard deviation on print was 0.27 points. We therefore treat single-run differences below about one point on print as inconclusive; by this rule, the italic result and the first filtered rare-character result ($-0.80$, which did not replicate) are inconclusive as well.
 
 \section{Discussion and Limitations}\label{sec:limits}
-The experiments suggest that the gap between synthetic and real print is mostly a gap in the \emph{appearance} of text (fonts, stroke weight, tight crops, spacing), which synthetic rendering can partly close, and not a gap in language. On print, the remaining error is dominated by letter shapes and marks above the base letter that none of the training fonts reproduces, and by rare characters that the official model does not read. Handwriting, which makes up more than half of the real lines, is far from solved and outside our scope.
+On both printed test sets and with every seed, the extra fonts and the scan-imitating degradations reduce the error; syllable tracking mainly removes spurious spaces; standard spelling helps on Kajawen but not measurably on NusaAksara; and the order of the targets shows no consistent effect. The rendering diagnostic suggests that the appearance of print (and possibly label noise) and the rare characters that the training text lacks, rather than the rest of its language, limit accuracy. Closing the gap needs fonts or real images closer to the printed material, and a treatment of rare characters that does not create false outputs.
 
-Several limitations apply and the reported numbers should be read with them in mind.
+Several limitations apply.
 \begin{itemize}
-\item \textbf{No real validation set.} The real lines are test-only, but they were evaluated at least 58 times during development, and several selection rules used them (Section~\ref{sec:training}). Our figures are therefore somewhat optimistic, whereas each comparator in Table~\ref{tab:mx-methods} read the lines once.
-\item \textbf{Narrow and mixed real data.} Most printed lines come from a single magazine, so they share one typography, and 94\% of the crops are cut tightly. 437 of the 745 lines reproduce handwriting; this page-level classification has not been verified by a human.
-\item \textbf{Test font in the training family.} The test font Javanese Text and one training font (CarakanJawa) share nearly all advance widths and have nearly identical shapes, so G1 and G2 partly measure generalisation inside a font family.
-\item \textbf{Training data defects.} Before the final stage, one extra font (BasaJan) was rendered without OpenType shaping in the training environment (about 10\% of synthetic lines show unstacked conjuncts), and another (NewKramawirya) draws one character combination with the glyph of another. The labels still match the images, but the typography of some training samples is wrong. Both defects were kept in all comparisons before the final stage so that runs remain comparable; the final stage removes them.
-\item \textbf{One run per arm.} Each comparison uses one run per arm. The single repeated recipe (Section~\ref{sec:negative}) suggests that differences below about one point on printed lines and two to three points on all lines cannot be distinguished from noise; the font and tracking effects are far above this.
-\item \textbf{Comparators.} The VLMs were used zero-shot with one prompt and may have seen the NusaAksara images during pre-training, and Tesseract had no Javanese-script model. Their numbers show what these tools return without adaptation, not the best they could reach.
+\item \textbf{Test-set reuse.} NusaAksara was evaluated at least 76 times during development, its statistics (missing spaces, tight crops) shaped the augmentations, and several selection rules used it, so figures on it are optimistic. Kajawen was read once per model (one checkpoint saw six of its pages earlier), but its labels come from unproofread transcriptions split by a CRNN aligner, and its filters keep lines that the aligner reads well, which lowers the CER and changes the size of effects measured on it.
+\item \textbf{No human audit.} No reader of Javanese script checked the font rendering, the print/handwriting split or the labels, and the NusaAksara annotator disagreement of 5.4\% suggests that its labels are not error-free either.
+\item \textbf{Narrow data.} The printed test lines come from two magazines; books, newspapers and signboards are not covered, and we did not measure how close the Kajawen type is to our training fonts; the test font of G1 and G2 shares nearly all advance widths with the training font CarakanJawa. The training text is machine-transliterated Wikipedia, of which the official model saw 6.9\%, and the official model reads only 3 of the 44 rare characters.
+\item \textbf{Comparators.} The VLMs were used zero-shot with one prompt and may have seen NusaAksara during pre-training; Tesseract had no Javanese-script model; no established OCR toolkit was trained on our data: Tesseract's training tools could not be installed on our machines, and Calamari was not attempted; the Transformer and attention models were not tuned.
 \item \textbf{Scope.} Only printed single lines are handled; layout analysis, handwriting and palm-leaf manuscripts are out of scope.
 \end{itemize}
 
 \section{Conclusion}
-A 4.6M-parameter CRNN--CTC model trained only on rendered text reads synthetic Javanese script with a CER below 1\% and real printed lines with 12.34\% (10.77\% with beam search and a character language model); on all 745 real lines, including handwriting, the CER is 20.31\%, short of our 8\% design target. Using controlled runs, we showed that font diversity (20.1 points on print), scan-imitating degradations and randomised inter-syllable spacing (13.9 points on print) were the largest contributors to closing the gap, that standard spelling made the model read standard-spelling forms without changing the overall CER, and that rare-character insertion and italic rendering did not help print. On the same printed lines, zero-shot vision-language models and Tesseract are far behind (NED 77\% to 100\% against 12.2\%), and a Transformer encoder of the same size is 1.8 points worse than the BiLSTM. Future work includes real printed lines from several sources for training and validation, fonts closer to real print, a separate treatment of handwriting, and a different treatment of rare characters.
+A 4.6M-parameter CRNN--CTC model trained only on rendered text reads the NusaAksara lines with a CER of 20.31\%, short of our 8\% design target, and the printed lines among them with 12.34\% (10.77\% with a character language model). On 1,859 printed lines from a 1927--1928 magazine, labelled by aligning volunteer transcriptions and read once, the CER with spaces ignored is 8.50\% on the lines the aligner kept and 18.5\% over whole pages. Replicated with three seeds per arm on both test sets, scan-imitating degradations and the extra fonts are the main levers, randomised inter-syllable spacing mainly prevents spurious spaces, standard spelling helps on one of the two sets, and training on logical instead of visual order gives differences below half a point. Zero-shot vision-language models and Tesseract are far behind (NED 77\% to 99.7\% against 12.2\%). Future work: real printed lines from more sources, labels audited by readers of the script, fonts closer to real print and a better treatment of rare characters.
 
 \section*{Acknowledgment}
 % TODO: isi ucapan terima kasih (dosen pembimbing, pendanaan). Hapus bila tidak ada.
-The authors thank the NusaAksara authors for the benchmark and the maintainers of the fonts used in this study.
+The authors thank the NusaAksara authors for the benchmark, the Wikisource volunteers who transcribed \emph{Kajawen}, and the maintainers of the fonts used in this study. An AI assistant (Claude, Anthropic) was used for software development, data analysis, the page-level print/handwriting classification, the visual checks of font rendering and of the Kajawen labels, and drafting and editing of this text; the authors are responsible for the content.
 
 \begin{thebibliography}{00}
-\bibitem{nusaaksara} M. F. Adilazuarda \emph{et al.}, ``NusaAksara: A multimodal and multilingual benchmark for preserving Indonesian indigenous scripts,'' in \emph{Proc. 63rd Annu. Meeting Assoc. Comput. Linguistics (ACL)}, 2025.
-\bibitem{shi2017} B. Shi, X. Bai, and C. Yao, ``An end-to-end trainable neural network for image-based sequence recognition and its application to scene text recognition,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 39, no. 11, pp. 2298--2304, 2017.
-\bibitem{graves2006} A. Graves, S. Fern\'andez, F. Gomez, and J. Schmidhuber, ``Connectionist temporal classification: Labelling unsegmented sequence data with recurrent neural networks,'' in \emph{Proc. 23rd Int. Conf. Mach. Learn. (ICML)}, 2006, pp. 369--376.
-\bibitem{hochreiter1997} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \emph{Neural Comput.}, vol. 9, no. 8, pp. 1735--1780, 1997.
+\bibitem{nusaaksara} M. F. Adilazuarda \emph{et al.}, ``NusaAksara: A multimodal and multilingual benchmark for preserving Indonesian indigenous scripts,'' in \emph{Proc. 63rd Annu. Meeting Assoc. Comput. Linguistics (ACL)}, 2025, pp. 28371--28401, doi: 10.18653/v1/2025.acl-long.1377.
 \bibitem{jaderberg2014} M. Jaderberg, K. Simonyan, A. Vedaldi, and A. Zisserman, ``Synthetic data and artificial neural networks for natural scene text recognition,'' arXiv:1406.2227, 2014.
 \bibitem{gupta2016} A. Gupta, A. Vedaldi, and A. Zisserman, ``Synthetic data for text localisation in natural images,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2016, pp. 2315--2324.
+\bibitem{shi2017} B. Shi, X. Bai, and C. Yao, ``An end-to-end trainable neural network for image-based sequence recognition and its application to scene text recognition,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 39, no. 11, pp. 2298--2304, 2017.
+\bibitem{hochreiter1997} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \emph{Neural Comput.}, vol. 9, no. 8, pp. 1735--1780, 1997.
+\bibitem{graves2006} A. Graves, S. Fern\'andez, F. Gomez, and J. Schmidhuber, ``Connectionist temporal classification: Labelling unsegmented sequence data with recurrent neural networks,'' in \emph{Proc. 23rd Int. Conf. Mach. Learn. (ICML)}, 2006, pp. 369--376.
+\bibitem{breuel2013} T. M. Breuel, A. Ul-Hasan, M. A. Al-Azawi, and F. Shafait, ``High-performance OCR for printed English and Fraktur using LSTM networks,'' in \emph{Proc. 12th Int. Conf. Document Anal. Recognit. (ICDAR)}, 2013, pp. 683--687, doi: 10.1109/ICDAR.2013.140.
+\bibitem{ulhasan2013} A. Ul-Hasan, S. B. Ahmed, S. F. Rashid, F. Shafait, and T. M. Breuel, ``Offline printed Urdu Nastaleeq script recognition with bidirectional LSTM networks,'' in \emph{Proc. 12th Int. Conf. Document Anal. Recognit. (ICDAR)}, 2013, pp. 1061--1065, doi: 10.1109/ICDAR.2013.212.
+\bibitem{sankaran2012} N. Sankaran and C. V. Jawahar, ``Recognition of printed Devanagari text using BLSTM neural network,'' in \emph{Proc. 21st Int. Conf. Pattern Recognit. (ICPR)}, 2012, pp. 322--325.
+\bibitem{wick2020} C. Wick, C. Reul, and F. Puppe, ``Calamari -- A high-performance Tensorflow-based deep learning package for optical character recognition,'' \emph{Digital Humanities Quarterly}, vol. 14, no. 1, 2020.
+\bibitem{tesstrain} ``tesstrain: Training workflow for Tesseract 5.'' [Online]. Available: \url{https://github.com/tesseract-ocr/tesstrain}
+\bibitem{mathew2024} M. Mathew, A. Mondal, and C. V. Jawahar, ``Towards deployable OCR models for Indic languages,'' in \emph{Proc. Int. Conf. Pattern Recognit. (ICPR)}, 2024, pp. 167--182.
 \bibitem{li2023trocr} M. Li \emph{et al.}, ``TrOCR: Transformer-based optical character recognition with pre-trained models,'' in \emph{Proc. AAAI Conf. Artif. Intell.}, vol. 37, no. 11, 2023, pp. 13094--13102.
-\bibitem{vaswani2017} A. Vaswani \emph{et al.}, ``Attention is all you need,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017, pp. 5998--6008.
 \bibitem{unicode} The Unicode Consortium, \emph{The Unicode Standard}, Javanese block (U+A980--U+A9DF). [Online]. Available: \url{https://www.unicode.org}
+\bibitem{dewa2018} C. K. Dewa, A. L. Fadhilah, and A. Afiahayati, ``Convolutional neural networks for handwritten Javanese character recognition,'' \emph{Indonesian J. Comput. Cybern. Syst. (IJCCS)}, vol. 12, no. 1, pp. 83--94, 2018, doi: 10.22146/ijccs.31144.
+\bibitem{susanto2023} A. Susanto, I. U. W. Mulyono, C. A. Sari, E. H. Rachmawanto, D. R. I. M. Setiadi, and M. K. Sarker, ``Improved Javanese script recognition using custom model of convolution neural network,'' \emph{Int. J. Electr. Comput. Eng. (IJECE)}, vol. 13, no. 6, pp. 6629--6636, 2023, doi: 10.11591/ijece.v13i6.pp6629-6636.
+\bibitem{yuhri2026} M. S. Yuhri, A. B. Setiawan, and I. N. Faridha, ``Pengenalan sekuens kata aksara Jawa tanpa segmentasi menggunakan arsitektur CRNN dan CTC,'' in \emph{Prosiding Seminar Nasional Inovasi Teknologi (INOTEK)}, vol. 10, 2026, pp. 2975--2981.
 \bibitem{smith2007} R. Smith, ``An overview of the Tesseract OCR engine,'' in \emph{Proc. 9th Int. Conf. Document Anal. Recognit. (ICDAR)}, 2007, pp. 629--633.
+\bibitem{ucd} The Unicode Consortium, ``Unicode Character Database: IndicPositionalCategory.txt.'' [Online]. Available: \url{https://www.unicode.org/Public/UCD/latest/ucd/IndicPositionalCategory.txt} (accessed Nov. 8, 2026).
 \bibitem{wikimedia} Wikimedia Foundation, ``Wikimedia Wikipedia dataset, snapshot 20231101 (Javanese),'' Hugging Face. [Online]. Available: \url{https://huggingface.co/datasets/wikimedia/wikipedia}
+\bibitem{honocoroko} ``honocoroko,'' Latin--Javanese script transliterator, npm package \texttt{@naandalist/honocoroko} 1.4. [Online]. Available: \url{https://www.npmjs.com/package/@naandalist/honocoroko}
 \bibitem{harfbuzz} ``HarfBuzz text shaping engine.'' [Online]. Available: \url{https://harfbuzz.github.io}
+\bibitem{hannun2014} A. Y. Hannun, A. L. Maas, D. Jurafsky, and A. Y. Ng, ``First-pass large vocabulary continuous speech recognition using bi-directional recurrent DNNs,'' arXiv:1408.2873, 2014.
 \bibitem{witten1991} I. H. Witten and T. C. Bell, ``The zero-frequency problem: Estimating the probabilities of novel events in adaptive text compression,'' \emph{IEEE Trans. Inf. Theory}, vol. 37, no. 4, pp. 1085--1094, 1991.
 \bibitem{loshchilov2019} I. Loshchilov and F. Hutter, ``Decoupled weight decay regularization,'' in \emph{Proc. Int. Conf. Learn. Representations (ICLR)}, 2019.
 \bibitem{smith2017} L. N. Smith and N. Topin, ``Super-convergence: Very fast training of neural networks using large learning rates,'' arXiv:1708.07120, 2017.
 \bibitem{paszke2019} A. Paszke \emph{et al.}, ``PyTorch: An imperative style, high-performance deep learning library,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2019, pp. 8024--8035.
-\bibitem{holley2009} R. Holley, ``How good can it get? Analysing and improving OCR accuracy in large scale historic newspaper digitisation programs,'' \emph{D-Lib Mag.}, vol. 15, no. 3/4, Mar./Apr. 2009, doi: 10.1045/march2009-holley.
-\bibitem{sun2019lsvt} Y. Sun \emph{et al.}, ``ICDAR 2019 competition on large-scale street view text with partial labeling -- RRC-LSVT,'' in \emph{Proc. Int. Conf. Document Anal. Recognit. (ICDAR)}, 2019, arXiv:1909.07741.
-\bibitem{efron1993} B. Efron and R. J. Tibshirani, \emph{An Introduction to the Bootstrap}. New York: Chapman \& Hall, 1993.
-\bibitem{xiong2020} R. Xiong \emph{et al.}, ``On layer normalization in the Transformer architecture,'' in \emph{Proc. 37th Int. Conf. Mach. Learn. (ICML)}, 2020, pp. 10524--10533.
-\bibitem{nllb2022} NLLB Team, ``No language left behind: Scaling human-centered machine translation,'' arXiv:2207.04672, 2022.
-\bibitem{popovic2015} M. Popovi\'c, ``chrF: Character n-gram F-score for automatic MT evaluation,'' in \emph{Proc. 10th Workshop Stat. Mach. Transl.}, 2015, pp. 392--395.
+\bibitem{wikisource} ``Category:Kajawen,'' page scans (Wikimedia Commons, public domain; credit Yayasan Sastra Lestari) and Unicode transcriptions (CC BY-SA 4.0) of the magazine \emph{Kajawen}, multilingual Wikisource. [Online]. Available: \url{https://wikisource.org/wiki/Category:Kajawen}
+\bibitem{davison1997} A. C. Davison and D. V. Hinkley, \emph{Bootstrap Methods and Their Application}. Cambridge, U.K.: Cambridge Univ. Press, 1997.
+\bibitem{vaswani2017} A. Vaswani \emph{et al.}, ``Attention is all you need,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017, pp. 5998--6008.
 \end{thebibliography}
 
 \end{document}

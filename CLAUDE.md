@@ -33,12 +33,12 @@ melindungi dari environment lain dan dari regresi saat upgrade.
 ### Server Linux `giga-rtx5090` (terverifikasi 2026-11-06)
 
 Mesin kedua untuk training dan evaluasi. Perintah di "Cara menjalankan" memakai jalur Windows; di server ini pakai
-`/home/s2_giga/mahathir/.venv-aksara/bin/python`.
+`.venv-aksara/bin/python` (venv di akar repo, diabaikan git; sampai 2026-11-08 di `/home/s2_giga/mahathir/.venv-aksara`).
 
 | Item | Status | Konsekuensi |
 |---|---|---|
 | Mesin | Ubuntu 24.04, i7-12700 (20 thread), 31 GB RAM, **RTX 5090 32 GB** (CUDA 13.2) | akun `s2_giga` **dipakai bersama** beberapa mahasiswa: jangan ubah venv/kernel orang lain; GPU bisa sedang dipakai orang lain, cek `nvidia-smi` dulu |
-| venv | `/home/s2_giga/mahathir/.venv-aksara`: torch 2.15.0+cu132, **Pillow 12.3.0 / HarfBuzz 14.2.1 (sama dengan `.venv-xpu`)**, `requirements.txt`, scipy, `nodejs-wheel-binaries` (Node 24) | kernel Jupyter `mahathir-aksara-ocr`; `bin/npm` di wheel itu rusak: `node <site-packages>/nodejs_wheel/lib/node_modules/npm/bin/npm-cli.js ci` |
+| venv | `.venv-aksara/` di akar repo: torch 2.15.0+cu132, **Pillow 12.3.0 / HarfBuzz 14.2.1 (sama dengan `.venv-xpu`)**, `requirements.txt`, scipy, `nodejs-wheel-binaries` (Node 24) | kernel Jupyter `mahathir-aksara-ocr`; `bin/npm` di wheel itu rusak: `node <site-packages>/nodejs_wheel/lib/node_modules/npm/bin/npm-cli.js ci` |
 | TF32 | cuDNN memakai TF32 untuk konvolusi DAN LSTM secara bawaan | set `NVIDIA_TF32_OVERRIDE=0` (FP32 seperti XPU laptop). Overfit 32 pada 32 baris pertama korpus: TF32 lulus 2 dari 4 run (gagal mentok 1,75–2,24%), FP32 2 dari 2 (0,84–0,98%) |
 | Kecepatan | resep `fase9_ctrl` 1.500 langkah 3,8 menit (~240 sampel/dtk, render CPU 8 worker = bottleneck); run seperti `base` dari nol berhenti di langkah 1.500 (val 0,47%) dalam 2 menit | ±30x laptop; evaluasi CLI 10.000 baris tetap di CPU, ±9 menit per gerbang per font |
 | Data | korpus dibangun ulang identik (lihat butir "Korpus"); disalin dari laptop lewat `scp`: `out/checkpoints/fase9_ctrl/{last_snapshot.pt,log.jsonl}`, `data/real/nusaaksara/`, `fonts/extra/`, javatext di **`fonts/heldout/javatext.ttf`** (diabaikan git; JANGAN di `fonts/` langsung, karena semua font di situ jadi font training) | — |
@@ -138,9 +138,17 @@ python scripts/matrix_latex.py                   # tabel LaTeX paper (IEEEtran, 
 cd web && php artisan aksara:matrix                                                   # halaman Matriks metode
 NVIDIA_TF32_OVERRIDE=0 python scripts/rep_seeds.py run                      # fase 12: rep_base + 5 lengan x 3 seed (server Linux, ~3 jam)
 python scripts/rep_seeds.py analyze                                         # fase 12: selisih lengan - full per seed -> out/rep_seeds/summary.*
+NVIDIA_TF32_OVERRIDE=0 python scripts/rep_seeds.py fase13                   # fase 13: urutan logis (base + 3 seed) dan 2 penyelaras alternatif, satu per satu
+python scripts/rep_seeds.py logical; python scripts/rep_seeds.py hier       # fase 13: logical - full (+ taling) dan bootstrap hierarkis -> out/rep_seeds/
+python scripts/eval_kajawen.py sensitivity                                  # fase 13: Kajawen di set label penyelaras alternatif -> out/kajawen/sensitivity.*
+python scripts/kajawen_checks.py read; python scripts/kajawen_checks.py page; python scripts/kajawen_checks.py issue   # Kajawen tanpa penyelaras (CER halaman) + SK per terbitan
 python scripts/run_fase12_attn.py                                           # fase 12: penyelaras align_s4 + attention (overfit, base, full x 3) + ringkasan
-python scripts/eval_kajawen.py predict RUN ...; python scripts/eval_kajawen.py analyze   # set uji segar Kajawen (label dibuat di /home/s2_giga/mahathir/kajawen)
+python scripts/eval_kajawen.py predict RUN ...; python scripts/eval_kajawen.py analyze   # set uji segar Kajawen (label dibuat dengan tooling di kajawen-lines/code/)
 python scripts/fase12_latex.py                                              # tabel LaTeX fase 12 -> docs/paper_final/fase12_tables.tex (disalin ke main.tex)
+XDG_CACHE_HOME=.tools/cache .tools/tectonic/tectonic --outdir docs/paper docs/paper/main.tex   # PDF paper di server (Tectonic 0.17.0, dipasang user; .tools/ diabaikan git)
+python scripts/fig_examples.py; python scripts/error_breakdown.py; python scripts/paper_analysis.py   # gambar contoh, rincian galat + tumpang-tindih teks, SK absolut + diagnostik render (angka paper)
+python scripts/panduan_warna.py                                             # panduan warna Fase 0 -> out/shaping/panduan_warna.png
+cd kajawen-lines/code && python test_align2.py                             # uji penyelaras Kajawen pada halaman sintetis rusak (paper: 141/144 label tepat)
 ```
 
 ---
@@ -656,7 +664,8 @@ Ini keputusan desain yang sudah diargumentasikan di PLAN.md §3, bukan preferens
   di manifest). Jenis huruf lain dari NusaAksara (huruf cetak tipis era kolonial, foto berlatar abu-abu). Pemilihan
   halaman tanpa model: >= 1.500 karakter aksara, huruf Latin/angka Arab <= 2%, 2 halaman acak (seed 0) per terbitan, 22
   terbitan = 44 halaman (berkas djvu 1927-02-10 dilewati: terbitan yang sama dengan PDF-nya). Pemotongan kolom/baris
-  (profil proyeksi) dan penyelarasan ada di LUAR repo (`/home/s2_giga/mahathir/kajawen/`, scope repo); potongan = kotak
+  (profil proyeksi) dan penyelarasan dulu di luar repo (`/home/s2_giga/mahathir/kajawen/`), sejak 2026-11-08 di
+  `kajawen-lines/code/` (pengecualian scope, keputusan user); potongan = kotak
   tinta baris, rapat seperti NusaAksara. Label = transkripsi halaman dipecah per baris oleh penyelaras khusus `align_s4`
   (resep `full`, seed 4, dari `rep_base/best.pt`; TIDAK dievaluasi): Levenshtein global bacaan-transkripsi, jangkar =
   deret >= 3 karakter yang dibaca persis, batas dipilih Viterbi dengan skor log P_CTC(label | citra) di batas suku kata
@@ -713,6 +722,107 @@ Ini keputusan desain yang sudah diargumentasikan di PLAN.md §3, bukan preferens
   1 gambar, ±8.900 kata (perkiraan 9-10 halaman; belum dikompilasi: tidak ada TeX di server). 53 angka kunci dicocokkan
   dengan `out/kajawen/summary.json`, `out/rep_seeds/summary*.json`, `synthetic_single_line.json`. `docs/paper_final/` =
   draf tambalan sebelumnya (rata-rata CRNN Kajawen di sana tertulis 10,16%; yang benar 10,17%).
+  **2026-11-08 (user: "update paper"): paper utama `docs/paper/main.tex` = versi baru ini** (salinan identik
+  `docs/paper_baru/main.tex`), versi 8 halaman 19 Oktober dicadangkan di `docs/paper/main.tex.bak-20261108`. Tiga kalimat
+  dikoreksi sebelum dipindah: angka 0,07% / 1,12% milik model yang dilatih TANPA packing; pemeriksaan visual font dibantu
+  asisten AI; dua aturan saring Kajawen ditambahkan sesudah uji pengembangan dengan `rep_full_s1` (yang ikut dievaluasi).
+  `docs/PENJELASAN-PAPER.md`, `PRESENTASI-PAPER.md`, dan `TANYA-JAWAB.md` masih menjelaskan versi 19 Oktober (tanpa fase 12).
+  **PDF (2026-11-08, user: "buatkan pdfnya"):** `docs/paper/main.pdf` dibangun di server dengan Tectonic 0.17.0 (XeTeX), yang
+  DIPASANG USER sendiri (unduhan program dari internet oleh Claude diblokir sistem izin "Code from External"; jangan
+  diakali); sejak 2026-11-08 dipindah ke `.tools/tectonic/` di repo, cache paket di `.tools/cache` (bukan `~/.cache` akun
+  bersama; `.tools/` diabaikan git). Di XeTeX huruf Times IEEEtran tidak ada (teks jatuh ke Computer Modern, 11 halaman), jadi preamble memuat blok
+  `\ifXeTeX` + fontspec TeX Gyre Termes; di pdfLaTeX/Overleaf blok itu tidak aktif. Hasil: **10 halaman**, tanpa overfull
+  (tabel keluarga recogniser dirapatkan, nama baris disingkat), kolom halaman terakhir diseimbangkan `\IEEEtriggeratref{17}`;
+  diperiksa visual per halaman.
+- **Fase 13: revisi paper sesudah review skeptis (2026-11-08; user: "mau, mari kita revisi").** Keputusan user: eksperimen
+  baru HANYA ablasi urutan logis dan sensitivitas penyelaras Kajawen (bukan attention sampai konvergen, bukan fine-tune
+  Kajawen, bukan baseline Tesseract terlatih: server tanpa Tesseract dan alat training-nya, memasangnya butuh sudo); target =
+  **konferensi IEEE** (template conference, dipadatkan ke <= 8 halaman); set Kajawen dirilis sebagai folder **`kajawen-lines/` di repo ini**
+  (awalnya dipilih repo GitHub terpisah; diubah user 2026-11-08: "mestinya didalam sini aja lah"); tidak ada pembaca aksara untuk audit -> keterbatasan, klaim yang
+  bergantung pada mutu label dilunakkan. Temuan review yang dicek di repo: `attn_base` tidak pernah lulus kriteria dasar (val
+  batch 94,7% di langkah 3.000; `rep_base` 0,43% di 1.500), jadi "exactly the steps" di paper keliru; titik akhir baris
+  cetak lahir 2026-10-16 sesudah fase 5-8 dianalisis (kolom cetak Tabel IV untuk fase itu post hoc); set Kajawen dan kodenya
+  tidak ikut git; run resmi dan tahap sebelumnya memakai seed 0 dan kumpulan 100.000 baris yang sama (baris berbeda rantai
+  tetap 64.595 sesudah `fase7_track`); `IndicPositionalCategory.txt` Unicode sudah mencatat A9BA..A9BB = Left.
+  `scripts/synth_single_line.py` kini menghitung referensi dengan tokenizer yang mengodekan targetnya, bukan tokenizer
+  checkpoint (angka lama tidak berubah; checkpoint urutan logis akan salah tanpa itu).
+  **Aturan analisis fase 13, ditetapkan 2026-11-08 SEBELUM ada angka.** (1) *Urutan logis* (`src.train --logical-order`:
+  tabel reorder kosong, target CTC urutan logis Unicode, checkpoint menyimpan tabel kosong sehingga `src.infer` membaca tanpa
+  reorder; bawaan tetap visual; melanjutkan checkpoint berurutan lain ditolak; `tests/test_logical_order.py`):
+  `rep_base_logical` = resep `rep_base` + urutan logis (seed 0, maks. 3.000 langkah, berhenti saat val < 0,5%), lalu
+  `rep_logical_s1..3` = resep full + urutan logis, 3.000 langkah dari `rep_base_logical/best.pt`; pembandingnya
+  `rep_full_s1..3` yang sudah ada. Titik akhir utama: CER 308 baris cetak NusaAksara, logical − full berpasangan per seed,
+  "berbeda nyata" dengan kriteria fase 12 (ketiga selisih bertanda sama DAN SK 95% bootstrap halaman tidak memuat 0);
+  bootstrap hierarkis (seed dan halaman diresampel, 10.000, seed 0) dilaporkan di sampingnya. Sekunder: Kajawen (CER tanpa
+  spasi, kriteria sama), CER satu baris 200 baris val sintetis bersih, langkah tahap dasar sampai val < 0,5% (atau val di
+  langkah terakhir), dan mekanisme: recall dan presisi taling (U+A9BA), tarung (U+A9B4) dan dirga mure (U+A9BB) di baris
+  cetak NusaAksara dan di Kajawen. Bila urutan logis TIDAK lebih buruk secara nyata, klaim "logical order violates CTC
+  monotonicity" dicabut dan urutan visual ditulis sebagai pilihan yang dibandingkan, bukan keharusan; bila lebih buruk nyata,
+  klaimnya didukung angka ini. Pembacaan tambahan: NusaAksara +3, Kajawen +3 (sekali per checkpoint). (2) *Sensitivitas
+  penyelaras Kajawen*: dua penyelaras alternatif `align_noscan_s4` (resep noscan) dan `align_nofonts_s4` (resep nofonts),
+  seed 4, 3.000 langkah dari `rep_base/best.pt`, TIDAK dievaluasi; `kajawen_align.py` dijalankan dengan masing-masing ke
+  `data/real/kajawen_alt_noscan` dan `data/real/kajawen_alt_nofonts` (set utama tidak berubah). Untuk tiap set label: CER
+  tanpa spasi semua checkpoint yang membaca Kajawen, dengan bacaan yang sudah ada per potongan (bacaan tidak bergantung label;
+  potongan yang baru berlabel dibaca sekali per model), selisih lengan − full dan attention − CRNN dengan kriteria fase 12,
+  CER model resmi di ketiga set (rentangnya = ketidakpastian penyelaras), jumlah baris lolos, dan irisan ketiga set (baris
+  yang lolos di ketiganya dengan label sama). Kesimpulan Kajawen sebuah faktor "kokoh" bila di kedua set alternatif tandanya
+  sama dan kriterianya tetap terpenuhi; selain itu disebut bergantung penyelaras. (3) *Post hoc dari data yang sudah ada,
+  ditandai post hoc di paper*: bootstrap hierarkis untuk tabel replikasi fase 12, CER tanpa spasi di samping CER literal,
+  dan tumpang-tindih label uji dengan split train korpus. Tidak ada yang dipilih dari hasil ini untuk angka resmi.
+  **Hasil fase 13 (2026-11-08 11:49; `out/rep_seeds/summary_logical.*`, `summary_hier.*`, `out/kajawen/sensitivity.*`;
+  pembacaan NusaAksara +3, Kajawen +3).** (1) Urutan logis: `rep_base_logical` lulus val < 0,5% di langkah 1.750 (0,28%;
+  visual 1.500, 0,43%); CER cetak NusaAksara 14,92 / 15,71 / 16,16% lawan full 15,73 / 15,90 / 16,26%, logical − full
+  **−0,37 [−0,89; +0,10]** (ketiga seed negatif, tidak berbeda nyata; hierarkis [−1,03; +0,29]); Kajawen 10,43% lawan 10,17%,
+  **+0,26 [+0,07; +0,46]** (memenuhi kriteria, tetapi hierarkis [−0,06; +0,61] dan tidak terpenuhi di set label `nofonts`);
+  sintetis satu baris 0,26% lawan 0,25%; taling di cetak: recall 88–91% lawan 92–93%, presisi 95–97% lawan 88–91%; tarung
+  recall 87–93% lawan 82–84%; dirga mure tidak ada di baris cetak. Menurut aturan: klaim "logical order violates CTC
+  monotonicity" DICABUT; urutan visual = pilihan desain, bukan keharusan (perbedaan < 0,5 poin, arah tidak konsisten).
+  (2) Penyelaras alternatif: `align_noscan_s4` meloloskan 1.548 baris, `align_nofonts_s4` 1.521 (lebih banyak ujung rantai),
+  irisan berlabel sama 1.237. CER model resmi 8,50% (utama) / 7,31% / 7,55% / 6,32% (irisan): penyelaras lemah memilih baris
+  yang lebih mudah, jadi CER seluruh baris cetak halaman itu kemungkinan > 8,50%. Semua efek (font, pindaian, jarak, ejaan,
+  attention) sama tanda dan memenuhi kriteria di ketiga set ("kokoh"), tetapi besarnya bergantung penyelaras: font tambahan
+  +11,15 (utama) / +10,43 / **+4,55** (penyelaras tanpa font tambahan), pindaian +9,10 / +7,64 / +7,91, attention +28,57 /
+  +26,84 / +23,45; urutan logis TIDAK kokoh. 15 dan 9 potongan baru dibaca sekali per model (`out/kajawen/pred_extra/`).
+  (3) Post hoc: bootstrap hierarkis mempertahankan font, pindaian, ejaan di Kajawen, dan attention; jarak di Kajawen
+  (+0,21) jadi [−0,02; +0,46]; jarak di NusaAksara tanpa spasi hanya +0,76 (tidak terbukti), jadi efek jarak = spasi. Model
+  resmi di 308 baris cetak: CER tanpa spasi 12,19%; suntingan tanda atas 29%, aksara 24%, aksara langka 19% (recall 14,9% dari
+  268, hanya pa cerek, nga lelet, keret; presisi 85,1%), tanda bawah 10%, taling/tarung 6%, spasi 6%; Kajawen: pada 18%
+  suntingan. 12-gram label uji di teks latih: NusaAksara cetak 2,6%, Kajawen 10,6%, baris val 36,6%; tidak ada baris uji
+  yang sama dengan baris latih. Bacaan per baris model resmi di NusaAksara dihitung ulang (identik: 20,3110%) ke
+  `out/rep_seeds/pred/fase9_ctrl.jsonl`. NusaAksara tidak punya split uji OCR resmi (makalahnya: PP-OCRv3 dinilai 5-fold CV).
+  **Paper direvisi untuk konferensi IEEE (2026-11-08): `docs/paper/main.tex`, 8 halaman, tanpa overfull**; versi 10 halaman
+  sebelum revisi tetap di `docs/paper_baru/main.tex`. Perubahan: abstrak memuat G3 dan metrik Kajawen, attention keluar dari
+  abstrak dan kegagalan tahap dasarnya diungkap, klaim monotonisitas dicabut dan H=96 disebut tanpa ablasi, diagnostik render
+  = tampilan + ketidakcocokan label–citra, pernyataan pra-registrasi dikoreksi, kolom Δ tanpa spasi + bootstrap hierarkis di
+  Tabel IV, rincian galat, tumpang-tindih teks, gambar contoh `docs/paper/fig_examples.png` (render sintetis + satu baris
+  Kajawen domain publik; TANPA citra NusaAksara), bagian Downstream dan tabel keluarga/decoding diganti teks, related work +
+  Calamari, tesstrain, Mathew dkk. (ICPR 2024), Yuhri dkk. (INOTEK 2026), UCD, Hannun 2014, Davison & Hinkley 1997 (semua
+  diverifikasi). Rilis Kajawen = folder `kajawen-lines/` di repo ini (README, `data/` 2.670 potongan + label + label alternatif,
+  `source/` transkripsi Wikisource, `code/` tooling tanpa jalur server; ±150 MB ikut git; lisensi kode MIT = usulan Claude,
+  data CC BY-SA 4.0 / domain publik); paper menyebut folder itu. Folder kerja tooling (PDF, citra halaman, potongan, log;
+  ±1,4 GB) ada di `kajawen-lines/code/` dan diabaikan git lewat `kajawen-lines/code/.gitignore`.
+  **Review skeptis kedua atas paper revisi (2026-11-08; reviewer independen tanpa catatan proyek + Claude; user: "mau"
+  untuk perbaikan tanpa GPU).** Temuan yang diverifikasi dan diperbaiki di paper: (1) Gambar 1: pada dua "galat model"
+  (ha/ya, pepet/taling) potongan Kajawen tampak mendukung BACAAN MODEL, jadi labelnya kemungkinan salah (dibandingkan bentuk
+  glyph, belum oleh pembaca aksara; zoom di `out/tmp/review/fig/`); keterangan gambar kini menyebutnya contoh derau label.
+  (2) Abstrak menyebut CER penyelaras alternatif "lebih rendah" seolah menenangkan; diganti dengan CER halaman tanpa
+  penyelaras. (3) Fakta salah dari revisi pertama: "empat tahap terakhir melihat 48.000 baris yang sama" (benar: tiga tahap
+  terakhir; `fase6_ctrl` = subset 19.712); recall aksara langka 14,2% adalah run kontrol `fase10_ctrl`, model resmi 14,9%;
+  presisi ejaan baku dihitung atas keluaran (152/187, 61/68), bukan 159/64; ablasi kumulatif tanpa *margin* (7 dari 8 op
+  generik); resep full memakai 7 font tambahan (BasaJan dibuang perbaikan font); cek font berjalan di `.venv` (HarfBuzz lama).
+  (4) Penjelasan "ejaan baku membantu Kajawen karena bentuk bakunya banyak" GUGUR: kepadatan lima bentuk baku NusaAksara 1,04
+  vs Kajawen 0,98 per 100 karakter. (5) "Font diversity" -> "extra fonts" (8 font ditambah sekaligus); atribusi tight/stroke
+  dilunakkan; klaim "< 0,5 poin" jadi selisih dengan SK dalam 1 poin; trade-off taling (recall turun, presisi naik) disebut.
+  Analisis baru (post hoc, `scripts/kajawen_checks.py`): ke-22 model membaca 781 potongan Kajawen tak berlabel (sekali per
+  model, `out/kajawen/pred_extra/`); **CER halaman tanpa penyelaras model resmi 18,49% [SK terbitan 15,67; 21,30]** (44 halaman,
+  94.691 karakter; ikut menghitung judul, keterangan, potongan bukan teks, segmentasi) -> CER semua baris cetak kemungkinan di
+  antara 8,50% dan 18,49%; efek tanpa penyelaras: font +10,67, pindaian +9,16, ejaan baku +0,93, attention +31,13 terbukti;
+  jarak +0,14 dan urutan logis +0,16 tidak. SK baris Kajawen per terbitan: resmi [7,14; 9,98] (per halaman [7,41; 9,68]);
+  semua efek fase 12 tetap terbukti. Hash SHA-256 10 font latih di `fonts/extra/SOURCES.md`. Paper tetap 8 halaman: Tabel II
+  (tahap rantai) diganti satu kalimat, subbagian Decoding digabung ke VI-A, rujukan Holley, Kesiman, Sun (ICDAR 2019), Xiong,
+  dan Efron dibuang (30 rujukan). Belum dikerjakan (butuh orang/keputusan user): klasifikasi 92 halaman cetak/tulisan tangan
+  oleh dua orang secara buta; audit label Kajawen oleh pembaca aksara; baseline Calamari/kraken; rilis checkpoint; status
+  double-blind venue.
 - **Matriks perbandingan metode OCR (permintaan user 2026-10-18, untuk presentasi malam itu; keputusan user: GPT boleh
   dipakai dan citra NusaAksara boleh dikirim ke OpenAI, Sol dengan setelan bawaan pada 308 baris cetak, Transformer dicoba,
   keluaran slide + halaman web).** `scripts/method_matrix.py`: semua metode dinilai dengan aturan yang sama pada potongan
@@ -1448,11 +1558,20 @@ keluaran OCR: tampilkan juga hasilnya dari label, supaya sumber error tetap terp
 
 > Pengecualian yang sah: transliterator Latin→Aksara **dipakai sebagai alat**
 > untuk membuat korpus di Fase 2. Itu bukan produk repo ini, itu tooling.
+>
+> Pengecualian kedua (keputusan user 2026-11-08): folder `kajawen-lines/` berisi set uji Kajawen yang dirilis
+> BESERTA tooling pembuatnya (`code/`: pemilihan halaman, rasterisasi PDF, potongan baris dari profil proyeksi,
+> penyelaras label). Itu tooling data uji, bukan produk OCR: `src/` tetap tanpa analisis tata letak atau deteksi baris.
 
 ---
 
 ## Aturan kerja
 
+- **Semua yang dibuat untuk proyek ini ada DI DALAM folder repo** (keputusan user 2026-11-08: "pokoknya jangan ada yang
+  sifatnya project ini bikinnya diluar"): venv `.venv-aksara/`, alat lokal `.tools/` (Tectonic + cache), tooling data uji
+  `kajawen-lines/code/`, skrip analisis di `scripts/`, notebook dan generatornya di `notebooks/`, berkas sementara di
+  `out/tmp/` (BUKAN scratchpad sesi). Yang tidak boleh atau tidak perlu disebar diabaikan git. Satu-satunya penunjuk di
+  luar: spesifikasi kernel Jupyter `~/.local/share/jupyter/kernels/mahathir-aksara-ocr` (Jupyter hanya mencari di sana).
 - Tulis test **dulu** untuk tokenizer dan collate, sebelum menulis model.
 - Sebelum training penuh: **overfit 32 sampel** sampai CER mendekati 0.
   Kalau tidak bisa overfit 32 sampel, ada bug struktural — **laporkan dan
@@ -1478,7 +1597,7 @@ Detail lengkap di PLAN.md §7.
 | 3 | `src/dataset.py` + test shape | assert `model(dummy).shape[1] == W // DOWNSAMPLE` | **lolos**: 0/300 melanggar T≥1.5L |
 | 4 | `src/model.py`, `train.py`, `decode.py`, `infer.py` | 4a: CER<1% @32 → 4b: **CER<2% synthetic bersih** | 4a **lolos**: CER inference satu baris 0,07% (31/32 persis) dalam 375 langkah; 4b: berhenti di langkah 1500 karena val CER 0,376% < `--target-cer 0.005` (val = teks baru, font training); checkpoint tetap `out/checkpoints/base/best_4b_step1500.pt`; evaluasi test/G1–G3: `out/eval/base_*.json` |
 | 5 | `src/augment.py`, `scripts/ablation.py` | CER<5% synthetic augmentasi berat | tes cepat 100 baris (bukan angka resmi) `fase5_quick` langkah 500: G1 0,79%, G2 2,88%, G3 76,0% (spasi dibuang 57,5%); run 1500 langkah crash OOM di ~950; `fase5_fonts` (10 font: 2 inti + 8 tambahan) dilanjutkan dari langkah 500, berhenti di 1298 (batas 3 jam): G1 0,41%, G2 1,44%, **G3 39,1%** (margin 0,06: 35,2%; spasi dibuang 22,9%); **G3 resmi 745 baris: 37,2%** (margin 0,06: 34,9%; spasi dibuang 25,2% / 23,1%); pembanding font inti `fase5_core` (init, augmentasi, jadwal LR & langkah sama lewat `--steps 1500 --stop-step 1298`): G1 1,64%, G2 1,82%, G3 745 baris 66,6% (margin 0,06: 63,3%) → **font tambahan menurunkan G3 ~29 poin**, langkah tambahan saja ~8 poin (G3 q100 76,0% → 67,7%); **evaluasi resmi `fase5_fonts` 10.000 baris javatext: G1 0,34%, G2 2,01% → gerbang Fase 5 (G2 < 5%) LOLOS** (`out/eval/fonts_G1_10k.json`, `fonts_G2_10k.json`); **ablasi selesai 2026-09-15** (`out/ablation.md`; 12 run kumulatif dari 4b, 600 langkah, 10 font, drop-space 0,5, satu seed): val berat 65,1% → 12,0% lewat 7 op preset (blur −21, noise −10, rotate −7,5), lalu naik ke 19,3% dengan op pindaian; **G3 745 baris 75,1% → 44,1%** (tanpa spasi 69,8% → 30,0%): op preset hampir datar kecuali contrast −14,8; op pindaian **tight −14,6, stroke −10,5**, binarize −2,4, speckle −1,2; val bersih 0,34% → 0,43%. Batasan: G3 = test set (bias seleksi), satu seed (rotate +12,8 menunjukkan fluktuasi antar-run bisa besar), urutan kumulatif mencampur interaksi |
-| 6 | `src/real.py`, `--real-train` | CER<8% pada ≥200 baris nyata | test: `data/real/nusaaksara/labels.tsv` 745 baris (lisensi **non-komersial**, HANYA test); fine-tune: 43 baris papan Commons menunggu verifikasi pembaca aksara (`out/verifikasi_aksara.html` → `scripts/import_review.py`); **belum lolos**: terbaik sejauh ini `fase8_std` (masih sintetis saja; `fase7_track` + 1.500 langkah dengan ejaan baku di separuh baris) G3 **20,35%** (beam + LM berejaan baku 18,02%; kontrol `fase8_ctrl` 20,81%); sebelumnya `fase7_track` (`fase6_ctrl` + 1.500 langkah dengan jarak antar suku kata acak) G3 **21,46%** (pad 0,06: 19,99%; spasi dibuang 20,99%) dan `fase7_track_rare` 21,18% (tidak berbeda nyata); kontrol `fase7_ctrl` (langkah sama tanpa jarak) 30,75% → efek jarak −9,29 poin (SK halaman [−11,92; −6,83]); sebelumnya `fase6_ctrl` 32,17%, `fase6_rare` 34,06%, beam+LM atas `fase5_fonts` 33,83%. **Angka resmi sejak 2026-10-18 = `fase9_ctrl`** (keputusan user): G1 0,23%, G2 0,72% (10.000 baris javatext), G3 20,31% (baris cetak 12,34%), beam + LM 17,68%; sebelumnya `fase8_std` 0,24% / 0,98% / 20,35% (2026-10-16 sampai 2026-10-18), `fase7_track` 0,27% / 1,20% / 21,46% (2026-10-04 sampai 2026-10-16) dan `fase5_fonts` 0,34% / 2,01% / 37,25%. Fase 9 (render miring italic, `scripts/run_fase9.sh`) dijalankan 2026-10-16 malam; fase 10 (sisipan aksara langka di atas `fase9_ctrl`) 2026-10-17, tidak memenuhi aturan; fase 11 (pecahan baris tetangga) 2026-10-17/18, juga tidak memenuhi aturan; putaran sintetis dihentikan, calon angka resmi `fase9_ctrl` (cetak 12,34%, tidak berbeda nyata dari `fase8_std`). **Set uji cetak segar Kajawen (fase 12, 2026-11-07; 1.859 baris majalah 1927-1928, dibaca sekali, label dari transkripsi Wikisource yang belum diproofread): resmi `fase9_ctrl` 8,50% [7,41; 9,68]** (CER tanpa spasi; bukan gerbang resmi) |
+| 6 | `src/real.py`, `--real-train` | CER<8% pada ≥200 baris nyata | test: `data/real/nusaaksara/labels.tsv` 745 baris (lisensi **non-komersial**, HANYA test); fine-tune: 43 baris papan Commons menunggu verifikasi pembaca aksara (`out/verifikasi_aksara.html` → `scripts/import_review.py`); **belum lolos**: terbaik sejauh ini `fase8_std` (masih sintetis saja; `fase7_track` + 1.500 langkah dengan ejaan baku di separuh baris) G3 **20,35%** (beam + LM berejaan baku 18,02%; kontrol `fase8_ctrl` 20,81%); sebelumnya `fase7_track` (`fase6_ctrl` + 1.500 langkah dengan jarak antar suku kata acak) G3 **21,46%** (pad 0,06: 19,99%; spasi dibuang 20,99%) dan `fase7_track_rare` 21,18% (tidak berbeda nyata); kontrol `fase7_ctrl` (langkah sama tanpa jarak) 30,75% → efek jarak −9,29 poin (SK halaman [−11,92; −6,83]); sebelumnya `fase6_ctrl` 32,17%, `fase6_rare` 34,06%, beam+LM atas `fase5_fonts` 33,83%. **Angka resmi sejak 2026-10-18 = `fase9_ctrl`** (keputusan user): G1 0,23%, G2 0,72% (10.000 baris javatext), G3 20,31% (baris cetak 12,34%), beam + LM 17,68%; sebelumnya `fase8_std` 0,24% / 0,98% / 20,35% (2026-10-16 sampai 2026-10-18), `fase7_track` 0,27% / 1,20% / 21,46% (2026-10-04 sampai 2026-10-16) dan `fase5_fonts` 0,34% / 2,01% / 37,25%. Fase 9 (render miring italic, `scripts/run_fase9.sh`) dijalankan 2026-10-16 malam; fase 10 (sisipan aksara langka di atas `fase9_ctrl`) 2026-10-17, tidak memenuhi aturan; fase 11 (pecahan baris tetangga) 2026-10-17/18, juga tidak memenuhi aturan; putaran sintetis dihentikan, calon angka resmi `fase9_ctrl` (cetak 12,34%, tidak berbeda nyata dari `fase8_std`). **Set uji cetak segar Kajawen (fase 12, 2026-11-07; 1.859 baris majalah 1927-1928, dibaca sekali, label dari transkripsi Wikisource yang belum diproofread): resmi `fase9_ctrl` 8,50% [7,41; 9,68]** (CER tanpa spasi; bukan gerbang resmi; 6,3-7,6% pada baris yang dipilih penyelaras lain, fase 13) |
 
 **Fase 0 tidak bisa diotomatiskan.** Render PNG-nya, lalu **minta user membuka dan
 memeriksa sendiri**. Jangan menyatakan Fase 0 lulus berdasarkan "tidak ada error".

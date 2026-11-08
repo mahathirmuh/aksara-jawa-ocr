@@ -26,22 +26,27 @@ OUT = ROOT / "out" / "rep_seeds" / "synthetic_single_line.json"
 
 
 @torch.no_grad()
-def read_all(run: str, items) -> tuple[list[str], list[str]]:
+def read_all(run: str, items) -> list[str]:
+    """Bacaan greedy tiap citra. Referensi TIDAK dihitung dengan tokenizer checkpoint: checkpoint urutan logis (fase 13)
+    membawa tabel reorder kosong, sedangkan target `items` dikodekan dengan tokenizer bawaan (urutan visual)."""
     path = ROOT / "out" / "checkpoints" / run / "last.pt"
     config = torch.load(path, map_location="cpu", weights_only=False)["model_config"]
-    refs, hyps = [], []
+    hyps = []
     if config.get("arch") == "attn":
         model, tok = load_attn(path, "cpu")
-        for x, y in items:
+        for x, _ in items:
             hyps.append(nfc(tok.decode(strip(model.greedy(x.unsqueeze(0))[0].tolist(), model.eos, model.n_chars))))
-            refs.append(nfc(tok.to_logical(tok.decode(y.tolist()))))
     else:
         model, tok = load_checkpoint(path, "cpu")
-        for x, y in items:
+        for x, _ in items:
             logits = model(x.unsqueeze(0))
             hyps.append(greedy_decode(logits, torch.tensor([logits.shape[1]]), tok)[0])
-            refs.append(nfc(tok.to_logical(tok.decode(y.tolist()))))
-    return refs, hyps
+    return hyps
+
+
+def references(items, tok: Tokenizer) -> list[str]:
+    """Teks logis tiap target, dengan tokenizer yang mengodekannya."""
+    return [nfc(tok.to_logical(tok.decode(y.tolist()))) for _, y in items]
 
 
 def main(argv=None) -> None:
@@ -50,11 +55,13 @@ def main(argv=None) -> None:
     ap.add_argument("--lines", type=int, default=200)
     a = ap.parse_args(argv)
     torch.set_num_threads(4)
-    _, val = T.build_datasets(T.parse_args(["--val-lines", str(a.lines)]), Tokenizer.load(TOKENIZER_PATH))
+    tok = Tokenizer.load(TOKENIZER_PATH)
+    _, val = T.build_datasets(T.parse_args(["--val-lines", str(a.lines)]), tok)
     items = [it for it in (val[i] for i in range(len(val))) if it is not None]
+    refs = references(items, tok)
     report = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     for run in a.runs:
-        refs, hyps = read_all(run, items)
+        hyps = read_all(run, items)
         report[run] = {"lines": len(refs), "cer": cer(refs, hyps), "exact": sum(r == h for r, h in zip(refs, hyps)),
                        "runaway": sum(len(h) > 1.5 * len(r) for r, h in zip(refs, hyps))}
         print(run, report[run], flush=True)

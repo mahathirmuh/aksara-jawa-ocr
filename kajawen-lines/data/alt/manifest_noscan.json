@@ -1,0 +1,32 @@
+{
+ "aligner": {
+  "checkpoint": "align_noscan_s4 (noscan recipe of the paper, seed 4; never evaluated)",
+  "sha1": "53669e88a6e8"
+ },
+ "rules": {
+  "javanese_only": "label DAN jendela calon kedua batasnya hanya karakter blok aksara Jawa U+A980-U+A9DF (tanpa huruf Latin, angka Arab, tanda baca Latin); jendela ditambahkan sesudah uji pengembangan: kata Latin di tepi baris tidak bisa dinilai CTC dan terlempar ke baris tetangga",
+  "no_javanese_digits": "label tanpa angka Jawa: cetakan Kajawen memakai angka Latin, transkripsi sering menggantinya dengan angka Jawa berpada pangkat (ditambahkan sesudah uji pengembangan)",
+  "min_len": 5,
+  "max_height_pitch": 1.6,
+  "max_aligner_cer": 0.5,
+  "max_window": 12,
+  "min_anchor_run": 3,
+  "anchor_reach": 4,
+  "free_boundary": "baris di ujung rantai (batas hanya berjangkar satu sisi: awal halaman, sesudah baris sampah/hilang) dibuang"
+ },
+ "counts": {
+  "lines": 2670,
+  "no_match": 295,
+  "non_javanese": 136,
+  "short": 0,
+  "tall": 2,
+  "aligner_cer": 28,
+  "free_boundary": 641,
+  "digits": 20,
+  "kept": 1548
+ },
+ "pages": 44,
+ "kept_pages": 44,
+ "chars": 57760,
+ "labels_sha1": "0a4b8260f351"
+}
