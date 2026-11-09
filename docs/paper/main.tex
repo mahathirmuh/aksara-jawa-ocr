@@ -1,0 +1,424 @@
+% IEEE Access template (ieeeaccess.cls). Figures in figures/.
+\PassOptionsToPackage{table}{xcolor}
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{array}
+\usepackage{xcolor}
+
+\definecolor{rowgreen}{HTML}{D9F2D0}
+\definecolor{rowyellow}{HTML}{FFF2CC}
+\definecolor{rowpink}{HTML}{FAD4D9}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\begin{document}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2024.Doi Number}
+
+\title{Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data}
+
+\author{Dhayu Intan Nareswari\authorrefmark{1},
+Mahathir Muhammad\authorrefmark{1},
+Dwi Sunaryono\authorrefmark{1}, and
+Bilqis Amaliah\authorrefmark{1}}
+\address[1]{Department of Informatics Engineering, Institut Teknologi Sepuluh Nopember, Surabaya 60111, Indonesia}
+
+\markboth
+{Nareswari \headeretal: Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines}
+{Nareswari \headeretal: Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines}
+
+\corresp{Corresponding author: Dhayu Intan Nareswari (e-mail: 6025252005@student.its.ac.id).}
+
+\begin{abstract}
+Printed Javanese script exists in digital form mainly as images, and turning a line image into Latin text is difficult because vowel signs and stacked consonants sit above, below, left and right of the base letter, while labeled line images are scarce. Earlier studies classify isolated characters or cut each line into characters before classification, so their errors begin at segmentation, and none has reported both the recognition error and the Latin error of a segmentation-free recognizer on real line images. This research proposes a line-to-Latin pipeline in which a convolutional recurrent network trained with connectionist temporal classification on lines rendered from Javanese Wikipedia text reads each line in visual order, restores Unicode logical order and passes the result to a rule-based transliterator that maps every syllable to Latin letters. On 308 printed lines of the NusaAksara benchmark, the pipeline reached a character error rate of 12.34\% in Javanese script and 19.30\% in Latin letters, against 7.09\% when the same transliterator read the correct script, and it lowered the Latin error of a baseline trained on two fonts without degradations from 61.48\% to 19.30\% ($p < 0.001$, paired permutation test over pages). These results show that a recognizer trained only on synthetic lines can turn real printed Javanese script into Latin text, and that the recognizer, not the transliteration rules, causes most of the remaining Latin error.
+\end{abstract}
+
+\begin{keywords}
+Character recognition, Connectionist temporal classification, Javanese script, Optical character recognition, Recurrent neural networks, Synthetic data, Transliteration.
+\end{keywords}
+
+\titlepgskip=-21pt
+
+\maketitle
+
+\section{Introduction}
+\label{sec:introduction}
+Javanese script, or \textit{aksara Jawa}, is the traditional writing system of the Javanese language and has been used for literature, historical records, official documents and letters \cite{fateah2026,naufal2024}. Its daily use has declined, and in digital contexts most speakers now write in Latin letters \cite{nusaaksara}. Printed material in Javanese script therefore exists mainly as images that a search system, a translation system or a reader who does not know the script cannot use. Reading such material takes two steps. A recognizer converts the line image into Unicode Javanese script, and a transliterator converts the script into Latin letters.
+
+Fig.~\ref{fig:signs} shows why both steps are difficult for this script. Javanese script is an abugida in which a base letter carries a vowel that other marks can change \cite{widiarti2026}. Vowel signs and final consonant signs attach above, below, to the right and to the left of the base letter, and a consonant without a vowel is usually written as a \textit{pasangan} below the previous letter \cite{unicode15}. Each sign decides a Latin letter. \textit{Wulu} gives \textit{i}, \textit{suku} gives \textit{u}, \textit{pepet} gives \textit{\^e} and \textit{taling} gives \textit{\'e}. The script separates the two \textit{e} sounds of \textit{pepet} and \textit{taling}, while the standard Indonesian Latin spelling writes both with one letter \cite{nusaaksara}. A recognizer that misreads one small sign above a letter therefore produces a wrong Latin vowel.
+
+Most earlier studies on Javanese script recognition classify one character per image. Fateah et al. fine-tuned ResNet-18 on 1,562 handwritten character images and reached 91\% accuracy on a test split of the same dataset \cite{fateah2026}. Susanto et al. trained a 12-layer convolutional neural network (CNN) on 120 handwritten classes, made of 20 basic letters and 100 combinations of letters and vowels, and reported 99.65\% accuracy \cite{susanto2023}. Kesaulya et al. built an optical character recognition (OCR) application that segments an image of Javanese text and classifies each piece with a pre-trained ResNeXt model, and they reported a character error rate (CER) of 38.09\% on 11 images taken from a Javanese language book \cite{kesaulya2022}. A character classifier needs the page or the line to be cut into characters first.
+
+Studies that go from an image to Latin text cut each line with projection profiles and then classify every piece. Naufal et al. classified 46 classes of basic letters and vowel signs with transfer learning, reached a Levenshtein-based similarity of 90.78\% to the Latin reference and identified segmentation errors as a primary source of transliteration errors \cite{naufal2024}. Widiarti et al. applied projection-profile segmentation and a k-nearest neighbor classifier to one printed page, where 63.38\% of the characters were cut correctly and 42.25\% were read correctly from the image to the Latin output \cite{widiarti2026}. Other studies work on the output of recognition. They join transliterated syllables into words \cite{widiarti2020,nevin2024} or translate recognized characters into Indonesian \cite{pradana2025}.
+
+A line can also be read without cutting it. The convolutional recurrent neural network (CRNN) combines a CNN, a bidirectional long short-term memory (BiLSTM) network \cite{lstm} and connectionist temporal classification (CTC) \cite{ctc}, and maps a whole line image to a sequence of characters \cite{crnn}. Surveys of text recognition in natural scenes divide the segmentation-free recognizers into CTC-based and attention-based methods \cite{long2021,chen2022}. Such models need many labeled lines, and synthetic text images are widely used to train or pre-train them \cite{long2021,synthtiger}. For the Balinese script, Kesiman et al. trained segmentation-free long short-term memory models on synthetic data to transliterate palm-leaf text lines into Latin script \cite{kesiman2018}.
+
+\Figure[t!](topskip=0pt, botskip=0pt, midskip=0pt){figures/fig1_signs.png}
+{\textbf{Positions of Javanese signs around a base letter and the Latin letters that the transliterator writes for them. The pre-base sign \textit{taling} is drawn on the left but stored after the letter in Unicode.}\label{fig:signs}}
+
+This situation reveals a research gap. No earlier study has measured how well a segmentation-free recognizer for Javanese script, followed by a transliterator, turns real line images into Latin text. The NusaAksara benchmark evaluated general models on Javanese script images, and every model had a CER above 100\% both for recognition and for transliteration directly from the image \cite{nusaaksara}. Large multimodal models are also weak on multilingual and non-semantic text \cite{ocrbench}.
+
+CTC adds a second difficulty. It assumes that the output order follows the left-to-right order of the image \cite{ctc}, but Unicode stores \textit{taling} after its base letter although the sign is drawn on the left \cite{unicode15}. In Unicode order the labels do not follow the pixels.
+
+Therefore, this research proposes a line-to-Latin pipeline for printed Javanese script, entitled ``Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data.'' The recognizer is trained only on rendered lines in visual order, and its output is transliterated syllable by syllable, so that the error of each stage can be measured on the same real lines.
+
+The contributions of this research are as follows:
+\begin{enumerate}
+\item A segmentation-free pipeline from a Javanese script line image to Latin text, with a tokenizer whose visual order comes from HarfBuzz shaping \cite{harfbuzz} and a syllable-based transliterator.
+\item An evaluation that scores the same real lines in Javanese script and in Latin letters, from the recognizer output and from the correct script, so that recognition errors and transliteration errors are separated.
+\item A comparison with zero-shot vision-language models (VLMs) and a general OCR engine on the same printed lines, with confidence intervals over pages and a paired permutation test.
+\end{enumerate}
+
+\section{Related Work}
+\subsection{Javanese Script and Its Signs}
+Unicode encodes Javanese script in the block U+A980 to U+A9DF \cite{unicode15}. A syllable consists of a base letter, or a chain of letters joined by the \textit{pangkon} sign, followed by its signs in Unicode order:
+\begin{equation}
+s = (b, m_1, m_2, \ldots, m_n)
+\label{eq:syllable}
+\end{equation}
+where $b$ is the base letter or letter chain and $m_1$ to $m_n$ are the signs attached to it. The signs sit on four sides of $b$ (Fig.~\ref{fig:signs}), and several of them can share one pixel column. The Latin form of a syllable is not fixed across studies. Naufal et al. wrote \textit{taling} as \textit{e} and \textit{pepet} as \textit{\'e} \cite{naufal2024}, and the NusaAksara annotators differed on forms such as \textit{dha} and \textit{da} and on doubled letters \cite{nusaaksara}. Our transliterator writes \textit{taling} as \textit{\'e} and \textit{pepet} as \textit{\^e}, so that the two sounds stay apart in the Latin output.
+
+\subsection{Segmentation-Free Recognition with CTC}
+CTC trains a sequence model without labels for each character position \cite{ctc}. The network outputs, for each of $T$ frames, a probability over the characters and a blank symbol, and the probability of a label sequence $l$ given the image $x$ is
+\begin{equation}
+P(l \mid x) = \sum_{\pi \in \mathcal{B}^{-1}(l)} \prod_{t=1}^{T} y_t(\pi_t)
+\label{eq:ctc}
+\end{equation}
+where the sum runs over all frame-level paths $\pi$, the product runs over the frames $t = 1, \ldots, T$, $y_t(\pi_t)$ is the output probability of symbol $\pi_t$ at frame $t$, and $\mathcal{B}$ removes repeated symbols and then blanks. Every path keeps the order of $l$, so CTC assumes that the characters appear in the image in label order. The CRNN extracts frame features with a CNN and models context in both directions with a BiLSTM before the CTC layer \cite{lstm,crnn}. A review of handwritten Devanagari recognition, another abugida, reports that CNN and recurrent models replaced earlier template-matching and feature-extraction methods \cite{arora2025}. Transformer-based recognizers such as TrOCR \cite{trocr}, built on the Transformer \cite{transformer}, use pre-trained image and text models.
+
+\subsection{Synthetic Training Data}
+Most human-labeled text datasets are small, so synthetic text images are widely used to train or pre-train text models \cite{long2021}. Gupta et al. placed rendered text into natural images according to the local 3D scene geometry and trained a text detector on these images \cite{gupta2016}. SynthTIGER combines rendering techniques in one generator and reduces the long tail of the length and character distributions of the synthetic lines \cite{synthtiger}. Kesiman et al. used a synthetic dataset to train Balinese transliteration at word and line level \cite{kesiman2018}. For printed text, rendering a font reproduces how the real material was made, so the remaining gap lies in the typefaces, the letter spacing and the degradation from paper, ink and scanning.
+
+\subsection{Transliteration and Post-OCR Correction}
+Transliteration of Javanese script into Latin follows rules per syllable, but Javanese text is usually written without spaces between words, a problem known as \textit{scriptio continua} \cite{widiarti2020}. Widiarti and Pulungan joined 17,687 transliterated syllables into words with a backtracking search over a 49,801-word dictionary and reached 81.64\% accuracy \cite{widiarti2020}, and Nevin et al. found that a BiLSTM segments transliterated manuscript text into words with 98.62\% accuracy \cite{nevin2024}. Noisy OCR output can also be corrected after recognition, and Nguyen et al. reviewed the approaches and language resources for this post-OCR step \cite{nguyen2022}. A character n-gram model needs a probability for unseen events, which Witten-Bell smoothing estimates from the number of distinct continuations of a context \cite{wittenbell}.
+
+\subsection{Evaluation of OCR Output}
+OCR output is usually scored with the CER, but Neudecker et al. showed that evaluation tools implement error rates differently, so rates from different studies are often not comparable \cite{neudecker2021}. For the digitization of historic newspapers, Holley reported that good OCR was generally taken as 98\% to 99\% accurate and poor OCR as below 90\%, but there was no agreement on whether these figures counted characters or words, and no baseline for acceptable accuracy could be set until the way of measuring it was agreed \cite{holley2009}. For Javanese script, the NusaAksara annotator and validator differed in 5.4\% of the characters of the script transcriptions and in 1.0\% of the characters of the Latin transliterations \cite{nusaaksara}. Dror et al. surveyed natural language processing papers from 2017 and found that significance testing was often ignored or misused \cite{dror2018}. This research therefore reports bootstrap confidence intervals \cite{efron1994} and a paired permutation test.
+
+\section{Material and Methods}
+\subsection{Dataset}
+In this research, we used text from the Javanese Wikipedia \cite{wikipedia} for training and the NusaAksara benchmark \cite{nusaaksara} for testing. Table~\ref{tab:data} provides the data, their size and their use, and Figs.~\ref{fig:traindata} and~\ref{fig:testdata} show examples of the training data and the test data.
+
+\begin{table}[!t]
+\caption{Data Used in This Research}
+\label{tab:data}
+\setlength{\tabcolsep}{3pt}
+\centering
+\begin{tabular}{P{68pt}P{58pt}C{40pt}P{62pt}}
+\hline
+\textbf{Data} & \textbf{Source} & \textbf{Lines} & \textbf{Use}\\
+\hline
+\rowcolor{rowgreen} Training text & Javanese Wikipedia \cite{wikipedia} & 931,958 & Rendered for training\\
+\rowcolor{rowgreen} Synthetic test lines & Test split, held-out font & 10,000 & Gates G1 and G2\\
+\rowcolor{rowyellow} Real printed lines & NusaAksara \cite{nusaaksara} & 308 & Test only\\
+\rowcolor{rowpink} Real handwritten lines & NusaAksara \cite{nusaaksara} & 437 & Test only, reported separately\\
+\rowcolor{rowyellow} Human Latin transliterations & NusaAksara \cite{nusaaksara} & 745 & Reference for the Latin CER\\
+\hline
+\end{tabular}
+\par\vspace{2pt}
+{\footnotesize Green: synthetic data. Yellow: real data used for the main results. Pink: real data outside the scope.}
+\end{table}
+
+\subsubsection{Training Data}
+The training data contain no real image. The training text is built from 70,923 articles of the Javanese Wikipedia snapshot of 1 November 2023 \cite{wikipedia}. The rule-based transliterator honocoroko \cite{honocoroko}, with fixes for word-final consonants and digraphs, converts the Latin text into Javanese script word by word, and lines of 20 to 80 code points that survive a round trip back to Latin with at most 5\% character error are kept. The corpus has 1,034,357 lines, split by article into training, validation and test parts of 931,958, 51,756 and 50,643 lines, so that no article appears in two parts.
+
+The training fonts are Noto Sans Javanese \cite{noto}, the OpenType version of Tuladha Jejeg \cite{tuladha} and additional fonts from the Aksara di Nusantara catalog \cite{fonta} whose licenses are not stated. The training images of the proposed recognizer are rendered with nine fonts. Every training image is rendered from a line of the training part while the model trains, following the steps in Section~\ref{sec:method}, and is never stored on disk. One corpus line therefore gives a different image each time it is drawn. Fig.~\ref{fig:traindata}(a)--(f) shows such images: clean lines, lines without word spaces, lines in standard spelling with wide syllable spacing, and lines degraded like a scanned page.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_train_data.png}
+\caption{Examples of the synthetic data, rendered with the fonts, shaping and degradation code of the training pipeline from sentences of the Javanese Wikipedia snapshot \cite{wikipedia}. (a)--(f) Training lines in the two core fonts; the other seven training fonts are rendered in the same way. (g), (h) Synthetic test lines in the held-out font Javanese Text \cite{javatext}, clean (gate G1) and with the eight degradations of gate G2. Every line is shown at the model input height of 96 pixels, and the Latin source text is on the right.}
+\label{fig:traindata}
+\end{figure*}
+
+\subsubsection{Test Data}
+Two kinds of test data are used. The synthetic test lines are the first 10,000 lines of the test split, rendered in the font Javanese Text \cite{javatext}, which renders no training image (Fig.~\ref{fig:traindata}(g), (h)). They form gates G1 and G2 (Section~\ref{sec:measure}).
+
+The real test data are the Javanese part of the NusaAksara benchmark \cite{nusaaksara}: line crops of scanned pages, each annotated with a Unicode transcription and a human Latin transliteration. The annotators drew a polygon around every line of a page, and each crop is cut from its polygon (Fig.~\ref{fig:testdata}(a)). Most real lines are written without word spaces and cut so tightly that the ink touches the edge of the crop, which a clean rendered line never does. Pages 0 to 86 come from issues of one Javanese-language magazine, which prints typeset Javanese script and also reproduces handwritten script. The 745 real lines were divided by page into two categories under the following conditions:
+\begin{enumerate}
+\item Printed pages, with 308 lines on 72 pages, set in a typeface (Fig.~\ref{fig:testdata}(a)--(c)). These pages are the scope of this research.
+\item Handwritten pages, with 437 lines on 20 pages, that reproduce handwritten manuscripts or hand-drawn letter samples (Fig.~\ref{fig:testdata}(d)--(f)). They are outside the scope but remain in the overall test result.
+\end{enumerate}
+The pages were sorted by Claude, an artificial-intelligence assistant, which viewed one line of every page and four more lines of each unclear page, and the sorting has not yet been checked by a human annotator. No real image is used for training. NusaAksara is released under a non-commercial license \cite{nusaaksara}; the crops in Fig.~\ref{fig:testdata} are reproduced from it with attribution for non-commercial research, and the dataset itself is not redistributed.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_test_data.png}
+\caption{Examples of the real test data from the NusaAksara benchmark \cite{nusaaksara}. (a) Part of printed page 0 with the annotated line polygons. (b), (c) Printed line crops, the scope of this research. (d)--(f) Handwritten line crops, outside the scope but included in gate G3. Crops are scaled to the model input height of 96 pixels. Reproduced from NusaAksara under its non-commercial license.}
+\label{fig:testdata}
+\end{figure*}
+
+\subsection{Visual Order Tokenization}
+Visual order is the key to training CTC on this script. The tokenizer converts every syllable from Unicode order to the order in which its parts are drawn:
+\begin{equation}
+v(s) = (s_k : s_k \in Q) \mathbin{+\!\!+} (s_k : s_k \notin Q)
+\label{eq:visual}
+\end{equation}
+where $Q$ is the set of pre-base signs, $\mathbin{+\!\!+}$ joins two sequences and both parts keep the order of $k$. The set $Q$ is not written by hand. HarfBuzz \cite{harfbuzz} shapes every syllable of the corpus in three fonts, and a sign belongs to $Q$ when it is placed before its base letter in most of its occurrences. The result is $Q = \{\text{U+A9BA}, \text{U+A9BB}\}$, the signs \textit{taling} and \textit{dirga mure}. The model is trained on $v(s)$, and decoding applies the inverse permutation, so the CER is always computed in Unicode logical order after normalization form C (NFC) \cite{unicode15}. The character set has 93 output classes including the CTC blank, and the round trip from text to codes and back is exact on all 1,034,357 corpus lines (gate G4 in Section~\ref{sec:measure}).
+
+\subsection{Methodology}
+\label{sec:method}
+The methodology of this research is illustrated in Fig.~\ref{fig:pipeline}. Training images are rendered from corpus text while the model trains and are never stored. The recognizer reads a real line image, and the transliterator converts its output into Latin text.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_pipeline.png}
+\caption{Pipeline of this research. Green: generation of synthetic training lines. Yellow: recognition of a line image in Javanese script. Pink: transliteration of the recognized script into Latin text.}
+\label{fig:pipeline}
+\end{figure*}
+
+Each training sample is produced in the following steps:
+\begin{enumerate}
+\item Choose a training font and a size from 56 to 72 pixels; a font that draws two different sequences with the same glyphs is replaced for that line.
+\item With probability 0.5, rewrite the line in standard spelling (\textit{nya} before \textit{ca} and \textit{ja}, \textit{pa cerek}, \textit{nga lelet}, \textit{keret}, and digits enclosed in \textit{pada pangkat}), because the corpus transliterator writes a simplified spelling. A rule is skipped when the chosen font has no glyph for its result.
+\item Remove all spaces from the line with probability 0.5, because Javanese text is usually written without spaces \cite{widiarti2020}; fonts whose space is almost invisible always drop them.
+\item Render the line with Pillow \cite{pillow} and the Raqm layout engine \cite{raqm}, which applies the OpenType shaping that stacks \textit{pasangan} and places the signs; the code stops when Raqm is not active. With probability 0.5, draw every syllable with an extra gap chosen uniformly from 0 to 0.3~em, so that wide letter spacing in print is not read as a word space.
+\item Apply twelve degradations in physical order, each with probability 0.5: margin, tight crop, rotation, elastic distortion, stroke width, contrast, paper texture, blur, sensor noise, binarization, speckle and Joint Photographic Experts Group (JPEG) compression.
+\item Scale the image to a height of 96 pixels and normalize its contrast (median to background, first percentile to ink). The label is the visual order $v(s)$, and a sample is skipped when the image gives fewer than 1.5 frames per label symbol.
+\end{enumerate}
+
+The recognizer is a CRNN. Seven convolutional layers with batch normalization reduce the height from 96 to 3 pixels and the width by a factor of 4, a linear layer projects each frame to 256 features, two BiLSTM layers with 256 units per direction model the context, and a linear layer gives the class scores. The model has 4,590,909 parameters and is trained from scratch with the CTC loss, AdamW, a one-cycle learning-rate schedule, gradient clipping at 5 and batches of 32 lines in PyTorch \cite{pytorch}. Training runs in seven stages, each continuing from the previous one, with 9,298 steps and 297,504 samples drawn from 64,595 distinct lines.
+
+Greedy decoding takes the most probable symbol in every frame, collapses the path and restores logical order. As an option, prefix beam search of width 16 combines the CTC probability \eqref{eq:ctc} with a character 5-gram language model (LM) with Witten-Bell smoothing \cite{wittenbell}, built in visual order from 300,000 training lines with standard spelling on half of the lines:
+\begin{equation}
+S(l) = \ln P(l \mid x) + \alpha \ln Q(l) + \beta |l|
+\label{eq:beam}
+\end{equation}
+where $S$ is the score of a candidate $l$, $Q(l)$ is the LM probability of $l$, $\alpha$ weights the LM and $\beta$ rewards length. The weights $\alpha = 0.25$ and $\beta = 0.5$ were tuned on synthetic development lines rendered like the training data, not on the test lines. The official results use greedy decoding.
+
+The transliterator converts the recognized script into Latin letters syllable by syllable. Table~\ref{tab:rules} lists its rules. The Latin form of a syllable is
+\begin{equation}
+L(s) = o(b) \cdot r(s) \cdot u(s) \cdot f(s)
+\label{eq:latin}
+\end{equation}
+where $o$ is the onset of the base letter, $r$ the medial consonant from \textit{cakra}, \textit{pengkal} or \textit{keret}, $u$ the vowel, which is \textit{a} unless a vowel sign or \textit{pangkon} changes it, and $f$ the final consonants from \textit{cecak}, \textit{layar} and \textit{wignyan}. The letter \textit{ha} at the start of a word is read as a vowel. In a line without spaces, only the start of the line and a punctuation sign mark the start of a word.
+
+\begin{table}[!t]
+\caption{Transliteration Rules From Javanese Script to Latin Letters}
+\label{tab:rules}
+\setlength{\tabcolsep}{3pt}
+\centering
+\begin{tabular}{P{62pt}P{86pt}P{80pt}}
+\hline
+\textbf{Unit} & \textbf{Javanese sign} & \textbf{Latin}\\
+\hline
+\rowcolor{rowgreen} Base letter & consonant letters, e.g. \textit{ka, nga, tha, dha} & \textit{k, ng, th, dh} + \textit{a}\\
+\rowcolor{rowgreen} Independent letter & vowel letters; \textit{pa cerek}, \textit{nga lelet} & \textit{a, i, u, \'e, o}; \textit{r\^e, l\^e}\\
+\rowcolor{rowyellow} Vowel above or below & \textit{wulu, suku, pepet} & \textit{i, u, \^e}\\
+\rowcolor{rowyellow} Vowel left and right & \textit{taling}; \textit{taling} with \textit{tarung} & \textit{\'e}; \textit{o}\\
+\rowcolor{rowyellow} Final consonant & \textit{cecak, layar, wignyan} & \textit{ng, r, h}\\
+\rowcolor{rowyellow} Medial consonant & \textit{cakra, pengkal, keret} & \textit{r, y, r\^e}\\
+\rowcolor{rowyellow} Vowel killer & \textit{pangkon} & removes \textit{a}\\
+\rowcolor{rowpink} Foreign sounds & \textit{cecak telu} on \textit{pa, wa, ja, ka, ga} & \textit{f, v, z, kh, gh}\\
+\rowcolor{rowpink} Special case & \textit{nya} with \textit{pangkon} before \textit{ca} or \textit{ja} & \textit{n} (\textit{panci}, \textit{panj\^en\^engan})\\
+\rowcolor{rowpink} Digits and punctuation & digits, \textit{pada lingsa}, \textit{pada lungsi} & 0--9, comma, full stop\\
+\hline
+\end{tabular}
+\par\vspace{2pt}
+{\footnotesize Green: letters. Yellow: signs attached to a letter. Pink: special rules.}
+\end{table}
+
+\subsection{Performance Measurement}
+\label{sec:measure}
+The performance of the pipeline is measured in Javanese script and in Latin letters. We define four gates for the recognizer. G1 contains the first 10,000 lines of the test split, rendered without degradation in the held-out font, with a target CER below 2\%. G2 contains the same lines with eight degradations applied to every line, with a target below 5\%. G3 contains all real lines, with a target below 8\%, and G4 is the tokenizer round trip on the corpus, with a target of 100\%. The targets were fixed in the project plan before the first experiment and are not taken from a standard. Differences between systems are reported with confidence intervals (CIs) and a significance test.
+
+\subsubsection{Character Error Rate (CER)}
+The CER divides the edits needed to turn the output into the label by the length of the label:
+\begin{equation}
+\mathrm{CER} = \frac{\sum_i d(r_i, h_i)}{\sum_i |r_i|}
+\label{eq:cer}
+\end{equation}
+where $d$ is the Levenshtein distance, $r_i$ the label and $h_i$ the output of line $i$, both in NFC and in logical order, and $|r_i|$ the number of characters of the label. The sums run over all lines, so long lines weigh more than short ones.
+
+\subsubsection{Normalized Edit Distance (NED)}
+The normalized edit distance (NED) divides the same edits by the length of the longer of the label and the output:
+\begin{equation}
+\mathrm{NED} = \frac{\sum_i d(r_i, h_i)}{\sum_i \max(|r_i|, |h_i|)}
+\label{eq:ned}
+\end{equation}
+where the symbols are those of \eqref{eq:cer}. Insertions are not capped in the CER, so an output much longer than its label gives a CER above 100\%, whereas the NED stays between 0 and 100\%. The NED is used to compare methods whose outputs can be much longer than the label.
+
+\subsubsection{Latin Character Error Rate}
+The Latin CER applies \eqref{eq:cer} to $r_i = \lambda(R_i)$ and $h_i = \lambda(T(s_i))$, where $R_i$ is the human Latin transliteration of line $i$, $T$ the transliterator, $s_i$ the script that enters the transliterator and $\lambda$ a function that lowercases the text and keeps letters only. The metric ignores spaces and punctuation, because most real lines have no word spaces, and it keeps the diacritics of \textit{\'e} and \textit{\^e}. Replacing $s_i$ with the correct label measures the transliterator alone, and the difference to the value from the recognizer output is the part of the Latin error that recognition adds.
+
+\subsubsection{Bootstrap Confidence Interval}
+Lines from the same page share typography and are not independent. The 95\% CI of a difference between two systems is therefore computed by resampling pages with replacement 10,000 times \cite{efron1994} and taking the 2.5th and 97.5th percentiles of the difference in pooled CER.
+
+\subsubsection{Paired Permutation Test}
+The paired permutation test asks how often a random swap of the two systems within pages gives a difference at least as large as the observed one. Its $p$-value is
+\begin{equation}
+p = \frac{1 + N_e}{1 + B}
+\label{eq:perm}
+\end{equation}
+where $B = 10{,}000$ random permutations and $N_e$ is the number of permutations whose absolute sum $\lvert \sum_j \sigma_j D_j \rvert$ reaches the observed $\lvert \sum_j D_j \rvert$. $D_j$ is the difference in edits between the two systems on page $j$, and $\sigma_j$ is a random sign that swaps the two systems on that page under the null hypothesis of no difference. The test is two-sided and paired on the same lines \cite{dror2018}.
+
+\section{Result and Discussion}
+\subsection{Experiment Setup}
+The experiments in this research used Python 3.12 with PyTorch 2.14 \cite{pytorch} for training on the integrated graphics processing unit (GPU) and PyTorch 2.10 for evaluation on the central processing unit (CPU) of a laptop with an Intel Core Ultra 7 165U processor and 32 GB of memory. Rendering used Pillow \cite{pillow} with the Raqm layout engine \cite{raqm}, the tokenizer used HarfBuzz \cite{harfbuzz} through uharfbuzz, NumPy \cite{numpy} computed the degradations and the paired permutation test, and the transliterator ran in PHP. This research was divided into three experimental scenarios. The first scenario is the baseline. The second scenario is the proposed pipeline. The third scenario compares the proposed recognizer with other methods.
+
+\subsection{First Experimental Scenario}
+In the baseline, the recognizer has the same architecture and tokenizer but is trained from scratch for 1,500 steps on the two core fonts only, without degradations, space removal, syllable spacing or standard spelling. Its greedy output passes through the same transliterator, so the comparison with the second scenario shows the effect of the synthetic training recipe and of the longer training on the Latin output.
+
+\subsection{Second Experimental Scenario}
+The proposed recognizer continues from the baseline through the remaining training stages. Its final recipe renders the training lines with nine fonts, applies the degradations of step 5, removes spaces with probability 0.5, adds syllable spacing with probability 0.5 and standard spelling with probability 0.5, and leaves out the fonts that the training environment renders without stacked \textit{pasangan}. Its output is read with greedy decoding and, as an option, with beam search and the LM, and both outputs pass through the transliterator.
+
+\subsection{Third Experimental Scenario}
+This experiment compares the proposed recognizer with three zero-shot VLMs, Claude Opus 5.5, GPT-5.6 Sol and GPT-4o (snapshot 2024-08-06), and with the general OCR engine Tesseract 5.4 \cite{tesseract} on the same printed line crops. All VLMs received one English prompt that was fixed before any of them read a test line; the first 12 hexadecimal digits of its Secure Hash Algorithm 256 (SHA-256) hash are 6e50187e14c8. Tesseract has no model for Javanese script, so its model for Javanese in Latin script was used in single-line mode. All outputs were normalized to NFC, line breaks and tabs at their ends were removed, and no other cleaning was applied.
+
+\subsection{Experimental Results}
+\subsubsection{Result on the Evaluation Gates}
+Table~\ref{tab:gates} presents the results of the proposed recognizer on the gates. The synthetic gates are met, with a CER of 0.23\% on G1 and 0.72\% on G2. On all real lines the CER is 20.31\%, so G3 is not met; on the printed lines it is 12.34\% and on the handwritten lines 27.96\%.
+
+\begin{table}[!t]
+\caption{Results of the Proposed Recognizer on the Evaluation Gates}
+\label{tab:gates}
+\setlength{\tabcolsep}{3pt}
+\centering
+\begin{tabular}{C{28pt}P{78pt}C{44pt}C{38pt}C{36pt}}
+\hline
+\textbf{Gate} & \textbf{Data} & \textbf{Lines} & \textbf{Result} & \textbf{Target}\\
+\hline
+\rowcolor{rowgreen} G1 & Synthetic, clean, held-out font & 10,000 & 0.23\% & $<$ 2\%\\
+\rowcolor{rowgreen} G2 & Synthetic, heavy degradation, held-out font & 10,000 & 0.72\% & $<$ 5\%\\
+\rowcolor{rowpink} G3 & Real lines (NusaAksara) & 745 & 20.31\% & $<$ 8\%\\
+\rowcolor{rowyellow} & \quad printed lines & 308 & 12.34\% & \\
+\rowcolor{rowpink} & \quad handwritten lines & 437 & 27.96\% & \\
+\rowcolor{rowgreen} G4 & Tokenizer round trip & 1,034,357 & 100.00\% & 100\%\\
+\hline
+\end{tabular}
+\par\vspace{2pt}
+{\footnotesize Result: CER for G1 to G3, and for G4 the share of corpus lines whose round trip is exact. Green: target met. Pink: target not met. Yellow: printed lines, the scope of this research.}
+\end{table}
+
+\subsubsection{Result in Latin Letters}
+Table~\ref{tab:latin} and Fig.~\ref{fig:cer} show the CER in Javanese script and in Latin letters. On the printed lines, the transliterator alone reaches a Latin CER of 7.09\% when it reads the correct script. With the output of the proposed recognizer, the Latin CER is 19.30\% with greedy decoding and 16.62\% with beam search and the LM. Recognition therefore adds 63.2\% of the Latin error on the printed lines. Against the baseline, whose Latin CER is 61.48\%, the proposed recognizer changes the Latin CER by $-42.19$ points, 95\% CI $[-44.40, -39.73]$, $p < 0.001$, 72 pages. In Javanese script the change is $-69.85$ points, 95\% CI $[-73.98, -65.48]$, $p < 0.001$, 72 pages.
+
+\begin{table}[!t]
+\caption{Character Error Rate in Javanese Script and in Latin Letters on the Real Lines}
+\label{tab:latin}
+\setlength{\tabcolsep}{3pt}
+\centering
+\begin{tabular}{P{70pt}C{36pt}C{36pt}C{44pt}C{34pt}}
+\hline
+\textbf{Input to the transliterator} & \textbf{Script CER, printed} & \textbf{Latin CER, printed} & \textbf{Latin CER, handwritten} & \textbf{Latin CER, all}\\
+\hline
+\rowcolor{rowgreen} Correct script (transliterator only) & -- & 7.09\% & 7.16\% & 7.13\%\\
+\rowcolor{rowpink} Baseline recognizer, greedy & 82.18\% & 61.48\% & 97.57\% & 80.19\%\\
+\rowcolor{rowyellow} Proposed recognizer, greedy & 12.34\% & 19.30\% & 33.34\% & 26.58\%\\
+\rowcolor{rowyellow} Proposed recognizer, beam search + LM & 10.77\% & 16.62\% & 29.41\% & 23.25\%\\
+\hline
+\end{tabular}
+\par\vspace{2pt}
+{\footnotesize Latin CER compares lower-case letters only (spaces and punctuation removed) with the human transliterations of NusaAksara. Green: transliterator alone. Pink: baseline. Yellow: proposed recognizer.}
+\end{table}
+
+\Figure[t!](topskip=0pt, botskip=0pt, midskip=0pt){figures/fig_cer.png}
+{\textbf{CER on the printed lines in Javanese script and in Latin letters for the transliterator alone on the correct script, the baseline recognizer and the proposed recognizer. Background colors follow the rows of Table~\ref{tab:latin}.}\label{fig:cer}}
+
+\subsubsection{Comparison With Other Methods}
+Table~\ref{tab:methods} compares the methods in Javanese script on the printed lines. The proposed recognizer reaches an NED of 12.22\% with greedy decoding and 10.68\% with beam search and the LM. The best zero-shot VLM, Claude Opus 5.5, reaches 77.23\%, and Tesseract 99.72\%. With greedy decoding on four CPU threads and without a network connection, the proposed recognizer reads a printed line in 0.22~s; this time was measured while another model was training on the GPU of the same laptop.
+
+\begin{table*}[!t]
+\caption{Comparison With Other Methods on the Printed Lines (Javanese Script)}
+\label{tab:methods}
+\setlength{\tabcolsep}{4pt}
+\centering
+\begin{tabular}{P{120pt}P{70pt}C{48pt}C{48pt}C{110pt}C{48pt}}
+\hline
+\textbf{Method} & \textbf{Type} & \textbf{NED} & \textbf{CER} & \textbf{$\Delta$CER [95\% CI]} & \textbf{Exact lines}\\
+\hline
+\rowcolor{rowgreen} CRNN-CTC, greedy (proposed) & ours & 12.22\% & 12.34\% & reference & 11.69\%\\
+\rowcolor{rowgreen} CRNN-CTC, beam search + character LM (proposed) & ours & 10.68\% & 10.77\% & $-1.56$ [$-2.00$, $-1.13$] & 14.94\%\\
+\rowcolor{rowyellow} Claude Opus 5.5 & VLM, zero-shot & 77.23\% & 83.61\% & $+71.27$ [$+69.25$, $+73.00$] & 0.00\%\\
+\rowcolor{rowyellow} GPT-5.6 Sol & VLM, zero-shot & 85.42\% & 94.13\% & $+81.79$ [$+78.84$, $+84.45$] & 0.00\%\\
+\rowcolor{rowyellow} GPT-4o & VLM, zero-shot & 85.99\% & 111.97\% & $+99.63$ [$+89.57$, $+112.06$] & 0.00\%\\
+\rowcolor{rowpink} Tesseract 5 (Latin-script Javanese model) & general OCR & 99.72\% & 109.33\% & $+96.99$ [$+93.74$, $+100.09$] & 0.00\%\\
+\hline
+\end{tabular}
+\par\vspace{2pt}
+{\footnotesize NED: normalized edit distance \eqref{eq:ned}; CER can exceed 100\% because insertions are not capped. $\Delta$CER: method minus the proposed recognizer with greedy decoding on the same lines, in percentage points, with a 95\% bootstrap CI over pages. Exact lines: share of printed lines read without error.}
+\end{table*}
+
+\subsection{Discussion}
+\subsubsection{Performance on Printed Lines}
+The proposed pipeline turns printed lines into Latin text with a CER of 19.30\%, without a single real training image. The first and the second scenario share the model, the tokenizer and the transliterator, so the difference between them, $-42.19$ points in Latin letters and $-69.85$ points in Javanese script, comes from the synthetic training recipe and the longer training.
+
+\subsubsection{Sources of Latin Errors}
+The Latin error has two sources. The transliterator alone gives 7.09\%. Two causes are known from its rules and from the references: a line without spaces hides the start of a word, where \textit{ha} is read as a vowel, and the human transliterations write some sounds and doubled letters in more than one way \cite{nusaaksara}. Recognition adds 63.2\% of the Latin error. A sign above the letter that is read as another sign changes \textit{i}, \textit{\^e}, \textit{ng} or \textit{r} in the Latin output, so errors on these small signs reach the Latin text directly.
+
+\subsubsection{Comparative Analysis}
+Compared with segmentation-based pipelines, the proposed recognizer does not depend on cutting characters, which Naufal et al. \cite{naufal2024} and Widiarti et al. \cite{widiarti2026} named as a main source of error. Their figures, and the CER of 38.09\% that Kesaulya et al. reported for a segmentation-based recognizer on book images \cite{kesaulya2022}, come from other data and partly from other metrics, so they are not directly comparable with the 12.34\% of the proposed recognizer on the printed lines \cite{neudecker2021}. The NED of the zero-shot VLMs in Table~\ref{tab:methods} can be read against the NusaAksara finding that general models had a CER above 100\% on Javanese script images \cite{nusaaksara}.
+
+\subsubsection{Limitations}
+Several limitations apply. The real lines were read at least 58 times during the development of the model, so the figures are slightly optimistic. The held-out test font shares a type family with one training font, so G1 and G2 partly measure generalization within a family. The page classification into printed and handwritten lines has not been checked by a human annotator. Rare characters such as the capital-style consonants (\textit{aksara murda}) appear in few training lines.
+
+\section{Conclusion}
+This research proposes and evaluates a pipeline from printed Javanese script line images to Latin text. A CRNN with CTC, trained only on rendered lines in visual order, recognizes the script, and a rule-based transliterator converts it syllable by syllable. The key findings of this research are as follows:
+\begin{enumerate}
+\item \textbf{Latin output from real print.} On 308 printed lines, the pipeline reaches a CER of 12.34\% in Javanese script and 19.30\% in Latin letters with greedy decoding.
+\item \textbf{Gain over the baseline.} Against the baseline trained on two fonts without degradations, the Latin CER changes by $-42.19$ points ($p < 0.001$).
+\item \textbf{Source of the error.} The transliterator alone gives 7.09\%, and recognition adds 63.2\% of the Latin error.
+\item \textbf{Comparison.} The best zero-shot VLM, Claude Opus 5.5, reaches an NED of 77.23\% on the printed lines, against 12.22\% for the proposed recognizer.
+\end{enumerate}
+
+\section*{Future Research Direction}
+Based on the findings and limitations of this research, the following directions are recommended:
+\begin{enumerate}
+\item \textbf{Real printed lines for training and validation.} Lines from several printed sources would give a validation set that is separate from the test set.
+\item \textbf{Word boundaries for the transliterator.} A dictionary or a sequence model that restores word boundaries \cite{widiarti2020,nevin2024} would let the transliterator read \textit{ha} at the start of words.
+\item \textbf{Fonts closer to print.} Fonts whose stroke weight and width match the printed sources would narrow the gap in appearance.
+\item \textbf{Rare characters.} A treatment that raises the recall of capital-style consonants without adding false outputs on common text is still needed.
+\end{enumerate}
+
+\section*{Acknowledgment}
+The authors thank the authors of the NusaAksara benchmark for the test data and the maintainers of the fonts used in this study.
+
+\begin{thebibliography}{00}
+\bibitem{fateah2026} N. Fateah, Subhan, and Y. N. Ifriza, ``Optimizing Javanese script recognition using fine-tuned ResNet-18 and transfer learning,'' \textit{IAES Int. J. Artif. Intell.}, vol. 15, no. 1, pp. 443--453, Feb. 2026, doi: 10.11591/ijai.v15.i1.pp443-453.
+\bibitem{naufal2024} M. F. Naufal, J. Siswantoro, and J. T. Soebroto, ``Transliterating Javanese script images to Roman script using convolutional neural network with transfer learning,'' \textit{JOIV: Int. J. Inform. Vis.}, vol. 8, no. 3, pp. 1460--1468, Sep. 2024, doi: 10.62527/joiv.8.3.2566.
+\bibitem{nusaaksara} M. F. Adilazuarda, M. I. Wijanarko, L. Susanto, K. Nur'aini, D. T. Wijaya, and A. F. Aji, ``NusaAksara: A multimodal and multilingual benchmark for preserving Indonesian indigenous scripts,'' in \textit{Proc. 63rd Annu. Meeting Assoc. Comput. Linguistics (ACL)}, Vienna, Austria, 2025, pp. 28371--28401, doi: 10.18653/v1/2025.acl-long.1377.
+\bibitem{widiarti2026} A. R. Widiarti, S. E. P. Adji, F. T. Adji, G. K. B. Indraputra, Y. A. Trisnanto, and F. X. B. Y. Pratama, ``A baseline evaluation of OCR segmentation and classification methods for printed Javanese script,'' \textit{Eng. Technol. Appl. Sci. Res.}, vol. 16, no. 1, pp. 31699--31705, Feb. 2026, doi: 10.48084/etasr.15502.
+\bibitem{unicode15} The Unicode Consortium, \textit{The Unicode Standard, Version 15.0.0}. Mountain View, CA, USA: The Unicode Consortium, 2022.
+\bibitem{susanto2023} A. Susanto, I. U. W. Mulyono, C. A. Sari, E. H. Rachmawanto, D. R. I. M. Setiadi, and M. K. Sarker, ``Handwritten Javanese script recognition method based 12-layers deep convolutional neural network and data augmentation,'' \textit{IAES Int. J. Artif. Intell.}, vol. 12, no. 3, pp. 1448--1458, Sep. 2023, doi: 10.11591/ijai.v12.i3.pp1448-1458.
+\bibitem{kesaulya2022} G. N. A. Kesaulya, A. Fariza, and T. Karlita, ``Javanese script text image recognition using convolutional neural networks,'' in \textit{Proc. Int. Electron. Symp. (IES)}, Surabaya, Indonesia, 2022, pp. 534--539, doi: 10.1109/IES55876.2022.9888527.
+\bibitem{widiarti2020} A. R. Widiarti and R. Pulungan, ``A method for solving scriptio continua in Javanese manuscript transliteration,'' \textit{Heliyon}, vol. 6, no. 4, Apr. 2020, Art. no. e03827, doi: 10.1016/j.heliyon.2020.e03827.
+\bibitem{nevin2024} M. Nevin, I. K. A. A. Putra, D. B. Ansori, R. Sarno, and A. Haryono, ``A deep learning approach for word segmentation in Javanese letter manuscript transliteration,'' in \textit{Proc. 2nd Int. Conf. Technol. Innov. Appl. (ICTIIA)}, Medan, Indonesia, 2024, pp. 1--6, doi: 10.1109/ICTIIA61827.2024.10761167.
+\bibitem{pradana2025} M. G. Pradana, H. B. Seta, N. Irzavika, P. H. Saputro, and R. Rusiyono, ``Levenshtein distance algorithm in Javanese character translation machine based on optical character recognition,'' \textit{JOIV: Int. J. Inform. Vis.}, vol. 9, no. 4, pp. 1411--1418, Jul. 2025, doi: 10.62527/joiv.9.4.3151.
+\bibitem{lstm} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \textit{Neural Comput.}, vol. 9, no. 8, pp. 1735--1780, Nov. 1997, doi: 10.1162/neco.1997.9.8.1735.
+\bibitem{ctc} A. Graves, S. Fern\'andez, F. Gomez, and J. Schmidhuber, ``Connectionist temporal classification: Labelling unsegmented sequence data with recurrent neural networks,'' in \textit{Proc. 23rd Int. Conf. Mach. Learn. (ICML)}, Pittsburgh, PA, USA, 2006, pp. 369--376, doi: 10.1145/1143844.1143891.
+\bibitem{crnn} B. Shi, X. Bai, and C. Yao, ``An end-to-end trainable neural network for image-based sequence recognition and its application to scene text recognition,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 39, no. 11, pp. 2298--2304, Nov. 2017, doi: 10.1109/TPAMI.2016.2646371.
+\bibitem{long2021} S. Long, X. He, and C. Yao, ``Scene text detection and recognition: The deep learning era,'' \textit{Int. J. Comput. Vis.}, vol. 129, no. 1, pp. 161--184, Jan. 2021, doi: 10.1007/s11263-020-01369-0.
+\bibitem{chen2022} X. Chen, L. Jin, Y. Zhu, C. Luo, and T. Wang, ``Text recognition in the wild: A survey,'' \textit{ACM Comput. Surv.}, vol. 54, no. 2, pp. 1--35, Mar. 2022, doi: 10.1145/3440756.
+\bibitem{synthtiger} M. Yim, Y. Kim, H.-C. Cho, and S. Park, ``SynthTIGER: Synthetic text image GEneratoR towards better text recognition models,'' in \textit{Proc. Int. Conf. Document Anal. Recognit. (ICDAR)}, Lausanne, Switzerland, 2021, pp. 109--124, doi: 10.1007/978-3-030-86337-1\_8.
+\bibitem{kesiman2018} M. W. A. Kesiman, J.-C. Burie, J.-M. Ogier, and P. Grange, ``Training schemes for the transliteration of the Balinese script into the Latin script on palm leaf manuscript images,'' in \textit{Proc. 16th Int. Conf. Frontiers Handwriting Recognit. (ICFHR)}, Niagara Falls, NY, USA, 2018, pp. 297--302, doi: 10.1109/ICFHR-2018.2018.00059.
+\bibitem{ocrbench} Y. Liu, Z. Li, M. Huang, B. Yang, W. Yu, C. Li, X.-C. Yin, C.-L. Liu, L. Jin, and X. Bai, ``OCRBench: On the hidden mystery of OCR in large multimodal models,'' \textit{Sci. China Inf. Sci.}, vol. 67, no. 12, Dec. 2024, Art. no. 220102, doi: 10.1007/s11432-024-4235-6.
+\bibitem{harfbuzz} HarfBuzz Project, ``HarfBuzz text shaping engine.'' [Online]. Available: https://github.com/harfbuzz/harfbuzz. Accessed on: Oct. 26, 2026.
+\bibitem{arora2025} S. Arora, L. Malik, S. Goyal, D. Bhattacharjee, M. Nasipuri, and O. Krejcar, ``Devanagari character recognition: A comprehensive literature review,'' \textit{IEEE Access}, vol. 13, pp. 1249--1284, 2025, doi: 10.1109/ACCESS.2024.3520248.
+\bibitem{trocr} M. Li, T. Lv, J. Chen, L. Cui, Y. Lu, D. Florencio, C. Zhang, Z. Li, and F. Wei, ``TrOCR: Transformer-based optical character recognition with pre-trained models,'' in \textit{Proc. AAAI Conf. Artif. Intell.}, Washington, DC, USA, 2023, vol. 37, no. 11, pp. 13094--13102, doi: 10.1609/aaai.v37i11.26538.
+\bibitem{transformer} A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, {\L}. Kaiser, and I. Polosukhin, ``Attention is all you need,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NIPS)}, vol. 30, Long Beach, CA, USA, 2017.
+\bibitem{gupta2016} A. Gupta, A. Vedaldi, and A. Zisserman, ``Synthetic data for text localisation in natural images,'' in \textit{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, Las Vegas, NV, USA, 2016, pp. 2315--2324, doi: 10.1109/CVPR.2016.254.
+\bibitem{nguyen2022} T. T. H. Nguyen, A. Jatowt, M. Coustaty, and A. Doucet, ``Survey of post-OCR processing approaches,'' \textit{ACM Comput. Surv.}, vol. 54, no. 6, pp. 1--37, Jul. 2022, doi: 10.1145/3453476.
+\bibitem{wittenbell} I. H. Witten and T. C. Bell, ``The zero-frequency problem: Estimating the probabilities of novel events in adaptive text compression,'' \textit{IEEE Trans. Inf. Theory}, vol. 37, no. 4, pp. 1085--1094, Jul. 1991, doi: 10.1109/18.87000.
+\bibitem{neudecker2021} C. Neudecker, K. Baierer, M. Gerber, C. Clausner, A. Antonacopoulos, and S. Pletschacher, ``A survey of OCR evaluation tools and metrics,'' in \textit{Proc. 6th Int. Workshop Historical Document Imag. Process. (HIP)}, Lausanne, Switzerland, 2021, pp. 13--18, doi: 10.1145/3476887.3476888.
+\bibitem{holley2009} R. Holley, ``How good can it get? Analysing and improving OCR accuracy in large scale historic newspaper digitisation programs,'' \textit{D-Lib Mag.}, vol. 15, no. 3/4, Mar. 2009, doi: 10.1045/march2009-holley.
+\bibitem{dror2018} R. Dror, G. Baumer, S. Shlomov, and R. Reichart, ``The hitchhiker's guide to testing statistical significance in natural language processing,'' in \textit{Proc. 56th Annu. Meeting Assoc. Comput. Linguistics (ACL)}, Melbourne, VIC, Australia, 2018, pp. 1383--1392, doi: 10.18653/v1/P18-1128.
+\bibitem{efron1994} B. Efron and R. J. Tibshirani, \textit{An Introduction to the Bootstrap}. New York, NY, USA: Chapman \& Hall/CRC, 1994, doi: 10.1201/9780429246593.
+\bibitem{wikipedia} Wikimedia Foundation, ``Wikipedia dataset, snapshot 20231101, Javanese (jv),'' Hugging Face, 2023. [Online]. Available: https://huggingface.co/datasets/wikimedia/wikipedia. Accessed on: Oct. 26, 2026.
+\bibitem{honocoroko} L. Apriliawan, ``honocoroko: A TypeScript library for transliterating text between Latin and Javanese script,'' version 1.4.0. [Online]. Available: https://github.com/Naandalist/honocoroko. Accessed on: Oct. 26, 2026.
+\bibitem{noto} The Noto Project Authors, ``Noto Sans Javanese,'' version 2.005, 2022. [Online]. Available: https://github.com/notofonts/javanese. Accessed on: Oct. 26, 2026.
+\bibitem{tuladha} R. S. Wihananto and F. Haqq, ``Tuladha Jejeg OT,'' version 0.005, 2022. [Online]. Available: https://github.com/akufadhl/Tuladha-Jejeg-OT. Accessed on: Oct. 26, 2026.
+\bibitem{fonta} Aksara di Nusantara, ``Fonta.'' [Online]. Available: https://aksaradinusantara.com/fonta. Accessed on: Oct. 26, 2026.
+\bibitem{javatext} J. Hudson, ``Javanese Text,'' Tiro Typeworks for Microsoft Corp., 2018. [Online]. Available: https://learn.microsoft.com/en-us/typography/font-list/javanese-text. Accessed on: Oct. 26, 2026.
+\bibitem{pillow} Pillow team, ``Pillow (PIL fork) documentation.'' [Online]. Available: https://pillow.readthedocs.io. Accessed on: Oct. 26, 2026.
+\bibitem{raqm} HOST-Oman, ``Raqm: A library for complex text layout.'' [Online]. Available: https://github.com/HOST-Oman/libraqm. Accessed on: Oct. 26, 2026.
+\bibitem{pytorch} A. Paszke \textit{et al.}, ``PyTorch: An imperative style, high-performance deep learning library,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 32, Vancouver, BC, Canada, 2019.
+\bibitem{numpy} C. R. Harris \textit{et al.}, ``Array programming with NumPy,'' \textit{Nature}, vol. 585, no. 7825, pp. 357--362, Sep. 2020, doi: 10.1038/s41586-020-2649-2.
+\bibitem{tesseract} R. Smith, ``An overview of the Tesseract OCR engine,'' in \textit{Proc. 9th Int. Conf. Document Anal. Recognit. (ICDAR)}, Curitiba, Brazil, 2007, pp. 629--633, doi: 10.1109/ICDAR.2007.4376991.
+\end{thebibliography}
+
+\EOD
+
+\end{document}
