@@ -1348,25 +1348,19 @@ show_rows(["metode", "jenis", "NED", "CER", "baris persis", "asal angka"], rows)
 M(r'''
 ## 15. Tabel state of the art (paper: Tabel I)
 
-Isi tabel diambil dari naskah masing-masing karya. Tiap karya memakai data dan metrik sendiri, jadi angkanya **tidak bisa dibandingkan langsung**: tabel ini menempatkan penelitian ini di antara karya lain, bukan membuat peringkat.
+Semua baris memakai satu metrik, **CER**, dan hanya memuat karya yang memang melaporkan CER (angka diambil dari naskah masing-masing). Karya yang hanya melaporkan akurasi atau metrik lain (pengenal karakter terpisah, Naufal dkk., Widiarti dkk.) tidak masuk. Metriknya sama tetapi datanya berbeda, jadi angkanya **tidak bisa dibandingkan langsung**: tabel ini menempatkan penelitian ini di antara karya lain, bukan membuat peringkat.
 ''')
 
 C(r'''
 SOTA = [
-    ("Karakter terpisah", "Dewa dkk. 2018", "tulisan tangan", "CNN", "2.000 citra, 20 kelas", "validasi silang 5 lipatan", "akurasi 78-89% per lipatan", "doi:10.22146/ijccs.31144"),
-    ("Karakter terpisah", "Susanto dkk. 2023 (IJECE)", "tulisan tangan", "CNN 11 lapis", "120 kelas", "dataset yang sama", "akurasi 97,29%", "doi:10.11591/ijece.v13i6.pp6629-6636"),
-    ("Karakter terpisah", "Susanto dkk. 2023 (IJ-AI)", "tulisan tangan", "CNN 12 lapis + augmentasi", "120 kelas", "dataset yang sama", "akurasi 99,65%", "doi:10.11591/ijai.v12.i3.pp1448-1458"),
-    ("Karakter terpisah", "Fateah dkk. 2026", "tulisan tangan", "ResNet-18, transfer learning", "1.562 citra", "10% bagian uji", "akurasi 91%", "doi:10.11591/ijai.v15.i1.pp443-453"),
-    ("Dipotong jadi karakter", "Kesaulya dkk. 2022", "citra teks", "ResNeXt pralatih", "citra karakter publik, kumpulan sendiri, augmentasi", "11 citra buku", "CER 38,09% (akurasi pengklasifikasi 98,19%)", "doi:10.1109/IES55876.2022.9888527"),
-    ("Dipotong jadi karakter", "Naufal dkk. 2024", "baris, profil proyeksi", "CNN transfer learning", "46 kelas", "citra beraksara + Latin", "kemiripan Levenshtein 90,78%", "doi:10.62527/joiv.8.3.2566"),
-    ("Dipotong jadi karakter", "Widiarti dkk. 2026", "satu halaman cetak", "k-NN", "91 dan 281 aksara", "satu halaman (355 karakter)", "63,38% terpotong benar; 42,25% terbaca benar", "doi:10.48084/etasr.15502"),
-    ("Kata/baris tanpa dipotong", "Yuhri dkk. 2026", "citra kata", "CRNN-CTC", "15.000 citra sintetis", "1.500 citra sintetis", "CER 0,29% (sintetis saja)", "doi:10.29407/trcqtt87"),
-    ("Kata/baris tanpa dipotong", "NusaAksara 2025", "baris nyata", "PP-OCRv3 fine-tuned, GPT-4o, dll.", "lipatan data yang sama", "baris Jawa, 5 lipatan", "CER > 100% semua model", "doi:10.18653/v1/2025.acl-long.1377"),
-    ("Kata/baris tanpa dipotong", "GlotOCR Bench 2026", "kalimat render", "14 sistem OCR/VLM pralatih", "-", "100 kalimat Jawa render", "0% kalimat dengan CER <= 5%", "arXiv:2604.12978"),
-    ("Baris, aksara lain", "Mathew dkk. 2024", "baris cetak nyata, 13 aksara India", "CRNN-CTC", "6.525-16.074 baris nyata per bahasa", "bagian uji Mozhi", "akurasi karakter 93,8-99,5%", "ICPR 2024"),
-    ("Penelitian ini", "Model usulan", "baris cetak nyata", "CRNN-CTC, urutan visual", "sintetis saja, 297.504 sampel, 9 font", "308 baris NusaAksara; 1.859 baris Kajawen", "CER 12,34% aksara, 19,30% Latin; Kajawen 8,50%", "bagian 9, 12, 17"),
+    ("Dipotong jadi karakter", "Kesaulya dkk. 2022", "citra teks aksara Jawa", "ResNeXt pralatih", "citra karakter publik, kumpulan sendiri, augmentasi", "11 citra buku", "38,09%", "doi:10.1109/IES55876.2022.9888527"),
+    ("Kata/baris tanpa dipotong", "Yuhri dkk. 2026", "citra kata aksara Jawa", "CRNN-CTC", "15.000 citra sintetis", "1.500 citra sintetis", "0,29% (sintetis saja)", "doi:10.29407/trcqtt87"),
+    ("Kata/baris tanpa dipotong", "NusaAksara 2025", "baris nyata aksara Jawa", "PP-OCRv3 fine-tuned, GPT-4o, dll.", "lipatan data yang sama", "baris Jawa, 5 lipatan", "di atas 100%, semua model", "doi:10.18653/v1/2025.acl-long.1377"),
+    ("Kata/baris tanpa dipotong", "GlotOCR Bench 2026", "kalimat aksara Jawa hasil render", "14 sistem OCR/VLM pralatih", "-", "100 kalimat Jawa render", "di atas 5% pada setiap kalimat, semua sistem (CER dibatasi 100%, spasi diabaikan)", "arXiv:2604.12978"),
+    ("Aksara lain untuk bahasa Jawa (Pegon)", "Ruldeviyani dkk. 2024", "baris cetak Pegon nyata", "CTC-CRNN", "baris sintetis + Quran, lalu fine-tune pada separuh baris nyata", "30% baris sintetis + Quran; 4.112 baris cetak nyata dari 3 buku", "3% sintetis + Quran; 43% baris nyata sebelum fine-tune; 15% separuh lainnya sesudah fine-tune", "doi:10.1016/j.heliyon.2024.e35959"),
+    ("Penelitian ini", "Model usulan", "baris cetak aksara Jawa nyata", "CRNN-CTC, urutan visual", "sintetis saja, 297.504 sampel, 9 font", "NusaAksara: 308 baris cetak dan semua 745 baris; 1.859 baris Kajawen", "12,34% cetak; 20,31% semua baris; Kajawen 8,50% (spasi diabaikan)", "bagian 9, 17"),
 ]
-show_rows(["kelompok", "karya", "masukan", "metode", "data latih", "data uji", "hasil yang dilaporkan", "sumber"], [list(r) for r in SOTA])
+show_rows(["kelompok", "karya", "masukan", "metode", "data latih", "data uji", "CER", "sumber"], [list(r) for r in SOTA])
 ''')
 
 # ----------------------------------------------------------------------------------------------------------------------

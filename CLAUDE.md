@@ -892,9 +892,11 @@ Ini keputusan desain yang sudah diargumentasikan di PLAN.md §3, bukan preferens
   **Beda isi dari v3:** "visual order is the key" dicabut (fase 13: urutan logis setara; urutan visual = pilihan desain); pembacaan NusaAksara 58 -> 79;
   abstrak, kontribusi, skenario 4-5, hasil, batasan, dan kesimpulan diperluas; pernyataan celah penelitian disesuaikan dengan NusaAksara yang memang
   mengukur model umum (yang belum ada: pengenal tanpa pemotongan + transliterator pada baris nyata). Judul v3 dipertahankan walau "Visual-Order" bukan
-  lagi keharusan (keputusan penulis). **Tabel SOTA:** semua angka dicek ke naskah/abstrak aslinya (2026-11-09): Dewa 78-89% per lipatan; Susanto IJECE 97,29%,
-  IJ-AI 99,65%; Fateah 91% (1.562 citra); Kesaulya CER 38,09% pada 11 citra + akurasi 98,19%; Naufal 90,78% (Crossref; "46 kelas" dari v3, tidak bisa dicek: JOIV menolak akses); Widiarti 63,38% dan 42,25% (naskah; abstrak menulis 63,5%);
-  Yuhri CER 0,29% hanya sintetis; NusaAksara > 100%; GlotOCR 0% Acc@5 di baris Java (14 sistem); Mathew akurasi karakter 93,8-99,5%.
+  lagi keharusan (keputusan penulis). **Tabel SOTA = satu metrik, CER (permintaan user 2026-11-09: metriknya jangan campur, bandingkan dengan makalah yang melaporkan CER).**
+  Baris: Kesaulya 38,09% (11 citra buku); Yuhri 0,29% (sintetis saja); NusaAksara > 100%; GlotOCR CER > 5% di setiap kalimat (0% Acc@5, 14 sistem; CER-nya dibatasi 100%, spasi diabaikan);
+  Ruldeviyani dkk. 2024 untuk Pegon (3% uji sintetis + Quran, 43% baris cetak nyata sebelum fine-tune, 15% sesudah fine-tune pada separuhnya; abstraknya hanya menyebut 3%); penelitian ini 12,34% cetak, 20,31% semua baris, Kajawen 8,50%.
+  Tidak masuk karena metriknya lain (tetap dikutip di teks; angkanya dicek ke naskah): Dewa 78-89% per lipatan; Susanto 97,29% dan 99,65%; Fateah 91%; Naufal kemiripan Levenshtein 90,78% lewat TheFuzz (46 kelas terkonfirmasi di naskah); Widiarti 63,38% dan 42,25%; Mathew akurasi karakter 93,8-99,5%; Pradana 2025 (abstrak: akurasi 95% / 90% / 70%).
+  Juga tidak masuk: kartu model Transkribus "Javanese v0.1" (CER validasi 6,06%, jenis aksaranya tidak disebut, bukan makalah), kartu model PaddleOCR-VL-Aksara-Jawa (kartunya sendiri menyebut keluarannya belum aksara Jawa), skripsi UPN Veteran Jawa Timur 2026 (CER-nya tidak bisa dicek: situsnya menolak akses).
   **Angka v3 dihitung ulang di server** (`notebooks/nb_helpers.py`, porting `Transliterator.php` yang lolos 10/10 kasus uji PHP; transliterasi manusia diunduh ke
   `data/real/nusaaksara/transliteration.json`, diabaikan git; bacaan beam + LM di `out/rep_seeds/pred/fase9_ctrl_beam.jsonl`): CER Latin 7,09 / 7,16 / 7,13 (transliterator), 19,30 / 33,34 / 26,58 (greedy), 16,62 / 29,41 / 23,25 (beam),
   beam - greedy -1,56 poin: semuanya sama persis. Yang hanya ada di laptop dan tidak bisa dihitung di server: baseline `base` (82,18 / 61,48 dan uji permutasinya), keluaran VLM/Tesseract, ablasi rantai, Transformer + CTC.
