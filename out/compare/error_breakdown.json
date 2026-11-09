@@ -1,0 +1,158 @@
+{
+ "rare_codepoints": 44,
+ "nusaaksara_printed": {
+  "edits": 1231,
+  "chars": 9979,
+  "classes": {
+   "tanda atas": {
+    "edits": 358,
+    "share": 0.2908204711616572,
+    "ref_chars": 1698,
+    "per_char": 0.21083627797408716
+   },
+   "aksara": {
+    "edits": 292,
+    "share": 0.2372055239642567,
+    "ref_chars": 4994,
+    "per_char": 0.05847016419703644
+   },
+   "langka": {
+    "edits": 229,
+    "share": 0.18602761982128352,
+    "ref_chars": 268,
+    "per_char": 0.8544776119402985
+   },
+   "tanda bawah/cakra": {
+    "edits": 117,
+    "share": 0.0950446791226645,
+    "ref_chars": 688,
+    "per_char": 0.17005813953488372
+   },
+   "taling/tarung": {
+    "edits": 76,
+    "share": 0.06173842404549147,
+    "ref_chars": 1015,
+    "per_char": 0.0748768472906404
+   },
+   "spasi": {
+    "edits": 69,
+    "share": 0.056051990251827784,
+    "ref_chars": 54,
+    "per_char": 1.2777777777777777
+   },
+   "pangkon": {
+    "edits": 46,
+    "share": 0.03736799350121852,
+    "ref_chars": 987,
+    "per_char": 0.04660587639311044
+   },
+   "pada": {
+    "edits": 38,
+    "share": 0.030869212022745736,
+    "ref_chars": 275,
+    "per_char": 0.13818181818181818
+   },
+   "angka": {
+    "edits": 6,
+    "share": 0.00487408610885459,
+    "ref_chars": 0,
+    "per_char": null
+   }
+  }
+ },
+ "kajawen": {
+  "edits": 5854,
+  "chars": 68832,
+  "classes": {
+   "tanda atas": {
+    "edits": 1610,
+    "share": 0.2750256235052955,
+    "ref_chars": 14105,
+    "per_char": 0.1141439205955335
+   },
+   "aksara": {
+    "edits": 1529,
+    "share": 0.26118893064571236,
+    "ref_chars": 35625,
+    "per_char": 0.04291929824561404
+   },
+   "pada": {
+    "edits": 1028,
+    "share": 0.17560642295866075,
+    "ref_chars": 1943,
+    "per_char": 0.5290787442099846
+   },
+   "langka": {
+    "edits": 594,
+    "share": 0.10146908097027674,
+    "ref_chars": 914,
+    "per_char": 0.649890590809628
+   },
+   "pangkon": {
+    "edits": 498,
+    "share": 0.0850700375811411,
+    "ref_chars": 7178,
+    "per_char": 0.06937865700752299
+   },
+   "taling/tarung": {
+    "edits": 371,
+    "share": 0.06337546976426375,
+    "ref_chars": 4449,
+    "per_char": 0.08338952573612048
+   },
+   "tanda bawah/cakra": {
+    "edits": 192,
+    "share": 0.03279808677827127,
+    "ref_chars": 4618,
+    "per_char": 0.04157644001732352
+   },
+   "angka": {
+    "edits": 32,
+    "share": 0.005466347796378545,
+    "ref_chars": 0,
+    "per_char": null
+   }
+  }
+ },
+ "rare_printed": {
+  "n": 268,
+  "hits": 40,
+  "emitted": 47,
+  "emitted_codepoints": {
+   "U+A989": 20,
+   "U+A9BD": 16,
+   "U+A98A": 11
+  }
+ },
+ "no_space_cer": {
+  "semua": 0.19815532551636167,
+  "cetak": 0.12185589738450747,
+  "tulisan tangan": 0.2713379469434833
+ },
+ "overlap_12gram": {
+  "nusaaksara_printed": {
+   "lines": 308,
+   "gram_share": 0.025942316496261254,
+   "lines_fully_covered": 0,
+   "lines_equal_to_train": 0
+  },
+  "nusaaksara_all": {
+   "lines": 745,
+   "gram_share": 0.05028425014012331,
+   "lines_fully_covered": 0,
+   "lines_equal_to_train": 0
+  },
+  "kajawen": {
+   "lines": 1859,
+   "gram_share": 0.10595602215425312,
+   "lines_fully_covered": 3,
+   "lines_equal_to_train": 0
+  },
+  "val_control": {
+   "lines": 2000,
+   "gram_share": 0.3655330147455326,
+   "lines_fully_covered": 144,
+   "lines_equal_to_train": 0
+  }
+ }
+}

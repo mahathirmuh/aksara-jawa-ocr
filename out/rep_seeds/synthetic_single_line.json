@@ -1,0 +1,92 @@
+{
+ "rep_full_s1": {
+  "lines": 200,
+  "cer": 0.0030834914611005695,
+  "exact": 181,
+  "runaway": 0
+ },
+ "rep_full_s2": {
+  "lines": 200,
+  "cer": 0.0020161290322580645,
+  "exact": 187,
+  "runaway": 0
+ },
+ "rep_full_s3": {
+  "lines": 200,
+  "cer": 0.0022533206831119547,
+  "exact": 186,
+  "runaway": 0
+ },
+ "attn_full_s1": {
+  "lines": 200,
+  "cer": 0.26138519924098674,
+  "exact": 85,
+  "runaway": 11
+ },
+ "attn_full_s2": {
+  "lines": 200,
+  "cer": 0.32424098671726753,
+  "exact": 78,
+  "runaway": 15
+ },
+ "attn_full_s3": {
+  "lines": 200,
+  "cer": 0.269449715370019,
+  "exact": 83,
+  "runaway": 11
+ },
+ "rep_logical_s1": {
+  "lines": 200,
+  "cer": 0.0021347248576850096,
+  "exact": 187,
+  "runaway": 0
+ },
+ "rep_logical_s2": {
+  "lines": 200,
+  "cer": 0.0028462998102466793,
+  "exact": 182,
+  "runaway": 0
+ },
+ "rep_logical_s3": {
+  "lines": 200,
+  "cer": 0.0029648956356736244,
+  "exact": 180,
+  "runaway": 0
+ },
+ "kraken_full_s1": {
+  "lines": 200,
+  "cer": 0.004032258064516129,
+  "exact": 173,
+  "runaway": 0
+ },
+ "kraken_full_s2": {
+  "lines": 200,
+  "cer": 0.0056925996204933585,
+  "exact": 166,
+  "runaway": 0
+ },
+ "kraken_full_s3": {
+  "lines": 200,
+  "cer": 0.004388045540796964,
+  "exact": 176,
+  "runaway": 0
+ },
+ "krakenw4_full_s1": {
+  "lines": 200,
+  "cer": 0.0034392789373814043,
+  "exact": 178,
+  "runaway": 0
+ },
+ "krakenw4_full_s2": {
+  "lines": 200,
+  "cer": 0.003676470588235294,
+  "exact": 175,
+  "runaway": 0
+ },
+ "krakenw4_full_s3": {
+  "lines": 200,
+  "cer": 0.0030834914611005695,
+  "exact": 180,
+  "runaway": 0
+ }
+}

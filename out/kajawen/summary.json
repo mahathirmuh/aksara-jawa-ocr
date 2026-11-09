@@ -1,0 +1,382 @@
+{
+ "metric": "CER tanpa spasi",
+ "resamples": 10000,
+ "models": {
+  "attn_full_s1": {
+   "cer": 0.38245292887029286,
+   "ned": 0.32878303442074236,
+   "ci95_pages": [
+    0.3234222461372896,
+    0.45204011430990687
+   ],
+   "cer_literal": 0.4131944444444444,
+   "cer_with_aligner_filtered": 0.38396312562508156,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "attn_full_s2": {
+   "cer": 0.40481171548117156,
+   "ned": 0.3419902793460651,
+   "ci95_pages": [
+    0.35339304867089893,
+    0.4595212498128819
+   ],
+   "cer_literal": 0.43962110646211067,
+   "cer_with_aligner_filtered": 0.4061834152280732,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "attn_full_s3": {
+   "cer": 0.3749128312412831,
+   "ned": 0.32491847449731187,
+   "ci95_pages": [
+    0.3217672251859644,
+    0.4327696809408587
+   ],
+   "cer_literal": 0.40938807531380755,
+   "cer_with_aligner_filtered": 0.37613601774144456,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "fase9_ctrl": {
+   "cer": 0.08504765225476522,
+   "ned": 0.08381535994502033,
+   "ci95_pages": [
+    0.07406424624605876,
+    0.09678548917991456
+   ],
+   "cer_literal": 0.10659286378428638,
+   "cer_with_aligner_filtered": 0.086083692075778,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_full_s1": {
+   "cer": 0.10303347280334728,
+   "ned": 0.10162496775857621,
+   "ci95_pages": [
+    0.0902170003596691,
+    0.11649999323382546
+   ],
+   "cer_literal": 0.12302417480241748,
+   "cer_with_aligner_filtered": 0.10430345987157745,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_full_s2": {
+   "cer": 0.10011331938633194,
+   "ned": 0.09888217652714201,
+   "ci95_pages": [
+    0.08781530198241384,
+    0.11302939134459616
+   ],
+   "cer_literal": 0.12078684332868433,
+   "cer_with_aligner_filtered": 0.10137554173732806,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_full_s3": {
+   "cer": 0.10182763830776383,
+   "ned": 0.1004557702230121,
+   "ci95_pages": [
+    0.08935870546991014,
+    0.11495176848874598
+   ],
+   "cer_literal": 0.12286436541143654,
+   "cer_with_aligner_filtered": 0.10308590975634503,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_nofonts_s1": {
+   "cer": 0.2147257089725709,
+   "ned": 0.20907894922974637,
+   "ci95_pages": [
+    0.1560912719986331,
+    0.28281797368493644
+   ],
+   "cer_literal": 0.24158821478382148,
+   "cer_with_aligner_filtered": 0.21586873650186256,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_nofonts_s2": {
+   "cer": 0.2088563458856346,
+   "ned": 0.20380215200102073,
+   "ci95_pages": [
+    0.14825585753046816,
+    0.27881709699635965
+   ],
+   "cer_literal": 0.23468735471873547,
+   "cer_with_aligner_filtered": 0.21008537345450856,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_nofonts_s3": {
+   "cer": 0.2159024872152487,
+   "ned": 0.21087807923714383,
+   "ci95_pages": [
+    0.156660427269774,
+    0.2848067620009569
+   ],
+   "cer_literal": 0.2402370990237099,
+   "cer_with_aligner_filtered": 0.21695583481903435,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_noscan_s1": {
+   "cer": 0.19258484425848443,
+   "ned": 0.19008015601026684,
+   "ci95_pages": [
+    0.1652223454976161,
+    0.22092888206372352
+   ],
+   "cer_literal": 0.21641097164109716,
+   "cer_with_aligner_filtered": 0.19392384513922106,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_noscan_s2": {
+   "cer": 0.19196013482101348,
+   "ned": 0.1898555930742151,
+   "ci95_pages": [
+    0.16658497824117394,
+    0.21793755608834836
+   ],
+   "cer_literal": 0.21539400278940027,
+   "cer_with_aligner_filtered": 0.19324259686046005,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_noscan_s3": {
+   "cer": 0.19355822873082287,
+   "ned": 0.191249300202403,
+   "ci95_pages": [
+    0.16768397122481393,
+    0.21997000096327182
+   ],
+   "cer_literal": 0.21661436541143655,
+   "cer_with_aligner_filtered": 0.19490948094679017,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_nostd_s1": {
+   "cer": 0.11137261738726174,
+   "ned": 0.10971176689469617,
+   "ci95_pages": [
+    0.0990990990990991,
+    0.12417288675304188
+   ],
+   "cer_literal": 0.1317701069270107,
+   "cer_with_aligner_filtered": 0.11257990172631213,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_nostd_s2": {
+   "cer": 0.11209902370990237,
+   "ned": 0.11032313411495567,
+   "ci95_pages": [
+    0.09929711879298331,
+    0.1251073414513972
+   ],
+   "cer_literal": 0.13251104137610414,
+   "cer_with_aligner_filtered": 0.11321766607238626,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_nostd_s3": {
+   "cer": 0.10990527661552767,
+   "ned": 0.10832056587293633,
+   "ci95_pages": [
+    0.09753870238302313,
+    0.12276954567703466
+   ],
+   "cer_literal": 0.13031729428172942,
+   "cer_with_aligner_filtered": 0.11108695337072952,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_notrack_s1": {
+   "cer": 0.10354195722919572,
+   "ned": 0.10182737780571788,
+   "ci95_pages": [
+    0.09046328748564192,
+    0.11744920931998806
+   ],
+   "cer_literal": 0.30151673640167365,
+   "cer_with_aligner_filtered": 0.10483976170804887,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_notrack_s2": {
+   "cer": 0.10357101348210135,
+   "ned": 0.10180213628834181,
+   "ci95_pages": [
+    0.0904431193057942,
+    0.11782611817072296
+   ],
+   "cer_literal": 0.2983641329614133,
+   "cer_with_aligner_filtered": 0.10482526706381992,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  },
+  "rep_notrack_s3": {
+   "cer": 0.10413761041376104,
+   "ned": 0.10252449402846313,
+   "ci95_pages": [
+    0.09143666812378469,
+    0.11768282735402733
+   ],
+   "cer_literal": 0.29956996745699677,
+   "cer_with_aligner_filtered": 0.105477526054123,
+   "lines": 1859,
+   "pages": 44,
+   "chars": 68832,
+   "lines_sensitivity": 1865
+  }
+ },
+ "full_sd": 0.001467436663824865,
+ "effects": {
+  "nofonts - full": {
+   "diff_per_seed": [
+    0.11169223616922362,
+    0.10874302649930265,
+    0.11407484890748489
+   ],
+   "mean_diff": 0.11150337052533706,
+   "ci95_pages": [
+    0.05702986949394307,
+    0.17552343477435225
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000
+  },
+  "notrack - full": {
+   "diff_per_seed": [
+    0.0005084844258484433,
+    0.0034576940957694036,
+    0.0023099721059972184
+   ],
+   "mean_diff": 0.0020920502092050216,
+   "ci95_pages": [
+    0.0003325097323040871,
+    0.0037709846564817026
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000
+  },
+  "nostd - full": {
+   "diff_per_seed": [
+    0.008339144583914465,
+    0.01198570432357042,
+    0.00807763830776384
+   ],
+   "mean_diff": 0.009467495738416242,
+   "ci95_pages": [
+    0.007882386890026271,
+    0.011229513905631363
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000
+  },
+  "noscan - full": {
+   "diff_per_seed": [
+    0.08955137145513715,
+    0.09184681543468154,
+    0.09173059042305905
+   ],
+   "mean_diff": 0.09104292577095925,
+   "ci95_pages": [
+    0.07578649172506337,
+    0.10820013568227876
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000
+  },
+  "attn_full - rep_full": {
+   "diff_per_seed": [
+    0.27941945606694557,
+    0.3046983960948396,
+    0.2730851929335193
+   ],
+   "mean_diff": 0.2857343483651015,
+   "ci95_pages": [
+    0.24085235060844817,
+    0.33853854968383645
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000
+  }
+ },
+ "data": {
+  "counts": {
+   "lines": 2670,
+   "no_match": 237,
+   "non_javanese": 162,
+   "short": 0,
+   "tall": 2,
+   "aligner_cer": 6,
+   "free_boundary": 379,
+   "digits": 25,
+   "kept": 1859
+  },
+  "rules": {
+   "javanese_only": "label DAN jendela calon kedua batasnya hanya karakter blok aksara Jawa U+A980-U+A9DF (tanpa huruf Latin, angka Arab, tanda baca Latin); jendela ditambahkan sesudah uji pengembangan: kata Latin di tepi baris tidak bisa dinilai CTC dan terlempar ke baris tetangga",
+   "no_javanese_digits": "label tanpa angka Jawa: cetakan Kajawen memakai angka Latin, transkripsi sering menggantinya dengan angka Jawa berpada pangkat (ditambahkan sesudah uji pengembangan)",
+   "min_len": 5,
+   "max_height_pitch": 1.6,
+   "max_aligner_cer": 0.5,
+   "max_window": 12,
+   "min_anchor_run": 3,
+   "anchor_reach": 4,
+   "free_boundary": "baris di ujung rantai (batas hanya berjangkar satu sisi: awal halaman, sesudah baris sampah/hilang) dibuang"
+  },
+  "pages": 44,
+  "kept_pages": 44,
+  "chars": 68832,
+  "labels_sha1": "c17ddfbe91c3",
+  "aligner": {
+   "checkpoint": "/home/s2_giga/mahathir/trial/aksara-jawa-ocr/out/checkpoints/align_s4/last.pt",
+   "sha1": "84352f77621e"
+  }
+ }
+}

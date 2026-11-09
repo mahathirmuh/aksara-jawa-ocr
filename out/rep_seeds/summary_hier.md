@@ -1,0 +1,20 @@
+| selisih | set | rata-rata | SK halaman | SK hierarkis | terbukti (fase 12) |
+|---|---|---|---|---|---|
+| rep_nofonts - rep_full | nusaaksara_printed | +12.84 | [+10.41, +15.50] | [+10.28, +15.68] | ya |
+| rep_nofonts - rep_full | nusaaksara_printed_no_space | +12.53 | [+10.09, +15.14] | [+10.02, +15.27] | ya |
+| rep_nofonts - rep_full | kajawen | +11.15 | [+5.70, +17.55] | [+5.75, +17.52] | ya |
+| rep_notrack - rep_full | nusaaksara_printed | +16.88 | [+14.22, +19.26] | [+14.00, +19.55] | ya |
+| rep_notrack - rep_full | nusaaksara_printed_no_space | +0.76 | [+0.35, +1.23] | [-0.13, +1.84] | tidak |
+| rep_notrack - rep_full | kajawen | +0.21 | [+0.03, +0.38] | [-0.02, +0.46] | ya |
+| rep_nostd - rep_full | nusaaksara_printed | +0.34 | [-0.10, +0.78] | [-0.31, +1.05] | tidak |
+| rep_nostd - rep_full | nusaaksara_printed_no_space | +0.35 | [-0.10, +0.79] | [-0.32, +1.09] | tidak |
+| rep_nostd - rep_full | kajawen | +0.95 | [+0.79, +1.12] | [+0.66, +1.22] | ya |
+| rep_noscan - rep_full | nusaaksara_printed | +32.93 | [+27.48, +39.41] | [+26.76, +40.01] | ya |
+| rep_noscan - rep_full | nusaaksara_printed_no_space | +31.90 | [+26.84, +37.88] | [+26.12, +38.50] | ya |
+| rep_noscan - rep_full | kajawen | +9.10 | [+7.58, +10.82] | [+7.54, +10.84] | ya |
+| attn_full - rep_full | nusaaksara_printed | +18.80 | [+16.29, +21.56] | [+15.57, +22.90] | ya |
+| attn_full - rep_full | nusaaksara_printed_no_space | +18.49 | [+15.96, +21.21] | [+15.32, +22.52] | ya |
+| attn_full - rep_full | kajawen | +28.57 | [+24.09, +33.85] | [+23.64, +34.01] | ya |
+| rep_logical - rep_full | nusaaksara_printed | -0.37 | [-0.89, +0.10] | [-1.03, +0.29] | tidak |
+| rep_logical - rep_full | nusaaksara_printed_no_space | -0.35 | [-0.90, +0.14] | [-1.03, +0.34] | tidak |
+| rep_logical - rep_full | kajawen | +0.26 | [+0.07, +0.46] | [-0.06, +0.61] | ya |
