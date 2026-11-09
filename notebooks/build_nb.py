@@ -52,6 +52,7 @@ Notebook ini **memanggil modul dan CLI repo** (`src/`, `scripts/`), tidak menyal
 | 17 | Set uji cetak kedua: Kajawen | detik |
 | 18 | kraken dan pengenal lain pada data yang sama | detik; ±5 jam bila diulang |
 | 19 | Dari mana sisa galat (paper: Diskusi) | detik |
+| 19b | Analisis untuk menjawab review paper (fase 15) | detik |
 | 20 | Gambar dan PDF paper | menit |
 | 21 | Pencocokan angka paper dengan hasil hitung ulang | detik |
 | 22 | Ringkasan dan langkah berikutnya | – |
@@ -1229,7 +1230,7 @@ if HAVE_REAL_PRED:
             check(f"CER Latin beam, {k}", paper, b[k])
         check("CER aksara beam, cetak", 10.77, b["aksara"])
     added = 100 * (g["cetak"] - t["cetak"]) / g["cetak"]
-    check("porsi galat Latin dari pengenalan (%)", 63.2, added, 1)
+    check("porsi galat Latin dari pengenalan (%, hampiran)", 63, added, 0)
     print(f"galat Latin yang ditambahkan pengenalan pada baris cetak: {added:.1f}%")
 ''')
 
@@ -1378,6 +1379,7 @@ if RUN_EXPERIMENTS:
     run([PY, "scripts/rep_seeds.py", "fase13"], env={"NVIDIA_TF32_OVERRIDE": "0"}, tail=10)  # urutan logis dan 2 penyelaras alternatif
     run([PY, "scripts/rep_seeds.py", "logical"], tail=10)
     run([PY, "scripts/rep_seeds.py", "hier"], tail=10)
+    run(["bash", "scripts/run_fase15.sh"], tail=10)   # fase 15: rep_nodrop dan rep_bare x 3 seed, baca Kajawen, analisis
 else:
     print("RUN_EXPERIMENTS = False: memakai hasil yang sudah ada di out/rep_seeds dan out/kajawen")
     print("Perintah: NVIDIA_TF32_OVERRIDE=0 python scripts/rep_seeds.py run; python scripts/rep_seeds.py analyze; "
@@ -1434,6 +1436,25 @@ if HAVE_REP:
     table.append(["Urutan logis", f"{lg_cer:.2f}", eff(lf), f"{100 * ln['mean_diff']:+.2f}", f"{latin_mean('rep_logical'):.2f}" if ann else "-", f"{lg_kj:.2f}", eff(lk)])
     check("urutan logis: selisih cetak", -0.37, 100 * lf["mean_diff"])
     check("urutan logis: selisih Kajawen", 0.26, 100 * lk["mean_diff"])
+    if (RS / "summary_fase15.json").exists():   # fase 15: tanpa buang spasi, dan resep baseline dengan anggaran yang sama
+        F15 = load_json(RS / "summary_fase15.json")
+        PAPER15 = {'nodrop': (16.29, 0.33, 0.18, 10.75, 0.58, 23.0), 'bare': (89.51, 73.55, 49.14, 47.89, 37.72, 65.93)}
+        for arm, label in (("nodrop", "Tanpa buang spasi"), ("bare", "Tanpa semua bahan (anggaran sama)")):
+            e15 = F15["effects"][f"rep_{arm} - rep_full"]
+            p15, n15, k15 = e15["nusaaksara_printed"], e15["nusaaksara_printed_no_space"], e15["kajawen"]
+            mean15, kj15 = 100 * float(np.mean(F15["cer"][f"rep_{arm}"]["cetak"])), 100 * float(np.mean(k15["cer"]))
+            lat15 = latin_mean(f"rep_{arm}") if ann else None
+            table.append([label, f"{mean15:.2f}", eff(p15), f"{100 * n15['mean_diff']:+.2f}" + ("*" if n15.get("established") else ""),
+                          "-" if lat15 is None else f"{lat15:.2f}", f"{kj15:.2f}", eff(k15)])
+            q = PAPER15[arm]
+            check(f"{arm}: CER cetak", q[0], mean15)
+            check(f"{arm}: selisih cetak", q[1], 100 * p15["mean_diff"])
+            check(f"{arm}: selisih tanpa spasi", q[2], 100 * n15["mean_diff"])
+            check(f"{arm}: CER Kajawen", q[3], kj15)
+            check(f"{arm}: selisih Kajawen", q[4], 100 * k15["mean_diff"])
+            if lat15 is not None:
+                check(f"{arm}: CER Latin cetak", q[5], lat15)
+        print(f"rep_base, CER cetak: {100 * F15['cer_rep_base_printed']:.2f}%; rep_bare - rep_base {100 * F15['effects']['rep_bare - rep_base']['nusaaksara_printed']['mean_diff']:+.2f} poin")
     show_rows(["lengan", "NusaAksara cetak, rata-rata", "selisih [SK 95%]", "selisih tanpa spasi", "CER Latin cetak", "Kajawen, rata-rata", "selisih [SK 95%]"], table)
     print("* = terbukti (ketiga selisih searah dan SK tidak memuat 0)")
     print(f"sebaran resep penuh antar-seed: SD {100 * S['full_printed_sd']:.2f} poin di cetak, {100 * KJ['full_sd']:.2f} poin di Kajawen")
@@ -1566,15 +1587,77 @@ if PA.exists():
 
 # ----------------------------------------------------------------------------------------------------------------------
 M(r'''
+## 19b. Analisis untuk menjawab review paper (fase 15)
+
+Menjawab `Review_Paper_Aksara_Jawa_v3_ID.pdf`. Aturannya ditulis di CLAUDE.md sebelum ada angka. Tiap analisis menulis angka ringkas ke `out/review/` (tanpa teks label, transliterasi, atau citra NusaAksara); yang memakai alih aksara ada di `notebooks/nb_review.py`. Perintah: `python notebooks/nb_review.py pages|translit|corpus|spaces`, `python scripts/decode_ablation.py`. Pemilahan halaman kedua dibuat model AI lain dari lembar ber-ID acak, jadi bukan pemeriksaan manusia.
+''')
+
+C(r'''
+REVIEW = REPO / "out" / "review"
+review = {p.stem: load_json(p) for p in sorted(REVIEW.glob("*.json"))}
+print("laporan:", sorted(review))
+if "page_agreement" in review and "page_sensitivity" in review:
+    pa, ps = review["page_agreement"], review["page_sensitivity"]
+    print(f"pemilahan buta kedua: sama pada {pa['agree']} dari {pa['pages']} halaman, kappa {pa['kappa']:.2f}; bila halaman yang tidak disepakati mengikuti "
+          f"pemilahan kedua: CER cetak {100 * pa['printed_cer_if_second']['script']:.2f}%, Latin {100 * pa['printed_cer_if_second']['latin']:.2f}%")
+    show_rows(["halaman dibalik", "CER cetak rata-rata", "rentang 95%", "terburuk ke atas", "terburuk ke bawah"],
+              [[k, f"{100 * e['any_page']['mean']:.2f}", f"[{100 * e['any_page']['p2.5']:.2f}, {100 * e['any_page']['p97.5']:.2f}]",
+                f"{100 * e['worst_up']:.2f}", f"{100 * e['worst_down']:.2f}"] for k, e in ps["flip"]["script"].items()])
+    check("pemilahan: halaman sama", 91, pa["agree"], 0)
+    check("pemilahan: kappa", 0.97, pa["kappa"])
+    check("pemilahan: CER cetak bila ikut pemilahan kedua", 13.31, 100 * pa["printed_cer_if_second"]["script"])
+    check("pemilahan: CER Latin bila ikut pemilahan kedua", 20.19, 100 * pa["printed_cer_if_second"]["latin"])
+    for k, lo, hi in (("1", 12.07, 14.05), ("5", 11.88, 15.51), ("9", 11.94, 16.54)):
+        check(f"balik {k} halaman: batas bawah", lo, 100 * ps["flip"]["script"][k]["any_page"]["p2.5"])
+        check(f"balik {k} halaman: batas atas", hi, 100 * ps["flip"]["script"][k]["any_page"]["p97.5"])
+    check("balik 1 halaman: terburuk", 14.64, 100 * ps["flip"]["script"]["1"]["worst_up"])
+    check("balik 9 halaman: terburuk", 20.69, 100 * ps["flip"]["script"]["9"]["worst_up"])
+    check("balik 9 halaman: terendah", 9.55, 100 * ps["flip"]["script"]["9"]["worst_down"])
+if "translit_conventions" in review:
+    tc = review["translit_conventions"]
+    names = {"E0_letters_only": "huruf saja", "E1_e_family": "+ keluarga e disamakan", "E2_doubled": "+ huruf ganda jadi satu", "E3_dh_th": "+ dh, th jadi d, t"}
+    show_rows(["penyetaraan kumulatif", "transliterator saja, cetak", "greedy, cetak", "beam + LM, cetak"],
+              [[label, *(f"{100 * tc['levels'][key][src]['printed']:.2f}" for src in ("transliterator_alone", "greedy", "beam_lm"))] for key, label in names.items()])
+    for key, paper in (("E1_e_family", 6.00), ("E2_doubled", 4.22), ("E3_dh_th", 4.07)):
+        check(f"7,09% sesudah {key}", paper, 100 * tc["levels"][key]["transliterator_alone"]["printed"])
+    check("19,30% sesudah E3", 16.18, 100 * tc["levels"]["E3_dh_th"]["greedy"]["printed"])
+    check("pengenalan saja, Latin, cetak", 13.25, 100 * tc["additivity"]["greedy"]["printed"])
+    check("7,09% dengan angka dan tanda baca", 7.58, 100 * tc["with_digits_and_punctuation"]["transliterator_alone"]["printed"])
+    print("kategori suntingan transliterator, cetak:", tc["edit_categories_printed"]["counts"])
+    check("suntingan transliterator, cetak", 727, tc["edit_categories_printed"]["total_edits"], 0)
+    check("suntingan huruf h", 282, tc["edit_categories_printed"]["counts"]["letter_h"], 0)
+if "corpus_filter" in review:
+    cf = review["corpus_filter"]
+    print(f"penyaring round-trip: {cf['rejected']:,} dari {cf['candidates']:,} baris calon dibuang")
+    check("baris dibuang penyaring (%)", 4.18, 100 * cf["rejected_share"])
+    check("transliterator pada baris dibuang", 19.94, 100 * cf["rejected_sample"]["E3_dh_th"])
+    check("transliterator pada baris lolos", 3.20, 100 * cf["kept_sample"]["E3_dh_th"])
+if "spaces" in review:
+    sp = review["spaces"]["rep_base"]
+    check("rep_base: CER cetak", 102.86, 100 * sp["cer"])
+    check("rep_base: CER cetak tanpa spasi keluaran", 74.81, 100 * sp["cer_output_spaces_removed"])
+    check("rep_base: spasi keluaran", 3836, sp["output_spaces"], 0)
+if "decode_ablation" in review:
+    da = review["decode_ablation"]["printed"]
+    show_rows(["cara membaca", "CER cetak", "selisih terhadap greedy", "SK 95% halaman"],
+              [[k, f"{100 * da['cer'][k]:.2f}", f"{da['delta'][k]['points']:+.2f}" if k in da["delta"] else "acuan",
+                f"[{da['delta'][k]['ci95'][0]:+.2f}, {da['delta'][k]['ci95'][1]:+.2f}]" if k in da["delta"] else "-"] for k in da["cer"]])
+    for k, paper in {'beam_no_lm': -0.18, 'beam_lm_corpus': -1.43, 'beam_lm_standard': -1.56}.items():
+        check(f"ablasi pendekodean: {k}", paper, da["delta"][k]["points"])
+''')
+
+# ----------------------------------------------------------------------------------------------------------------------
+M(r'''
 ## 20. Gambar dan PDF paper
 
-`scripts/fig_v4.py` membuat Gambar 3 dan 4 (tanpa citra NusaAksara), lalu Tectonic membangun PDF bila ada di `.tools/`.
+`scripts/fig_v4.py` membuat Gambar 3 dan 4, `notebooks/nb_review.py fig5` membuat Gambar 5 (semuanya tanpa citra NusaAksara), lalu Tectonic membangun PDF bila ada di `.tools/`.
 ''')
 
 C(r'''
 from IPython.display import Image as IPImage
 
 run([PY, "scripts/fig_v4.py"], tail=3)
+run([PY, "notebooks/nb_review.py", "fig5"], tail=1)
 display(IPImage(filename=str(REPO / "docs" / "paper_v4" / "fig3_examples.png"), width=900))
 TECTONIC = REPO / ".tools" / "tectonic" / "tectonic"
 if BUILD_PDF and TECTONIC.exists():

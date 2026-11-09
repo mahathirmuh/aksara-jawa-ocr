@@ -1,0 +1,188 @@
+{
+ "checkpoint": "out/checkpoints/fase9_ctrl/last_snapshot.pt",
+ "lm": "data/charlm/o5_n300000_ds0.5.pkl",
+ "lm_meta": {
+  "split": "train",
+  "lines": 300000,
+  "drop_space_prob": 0.5,
+  "seed": 0,
+  "standard_prob": 0.0
+ },
+ "lm_order": 5,
+ "beam_width": 16,
+ "dev": {
+  "augment": "fase5",
+  "drop_space_prob": 0.5,
+  "standard_prob": 0.5,
+  "slant_prob": 0.0,
+  "slant_max": 0.0,
+  "font_fixes": true,
+  "fonts": [
+   "NotoSansJavanese-Regular.ttf",
+   "TuladhaJejegOT-Regular.ttf",
+   "abmAksaJawa-Bold.ttf",
+   "abmAksaJawa-Regular.ttf",
+   "ARDemak-Regular.ttf",
+   "CarakanJawa.otf",
+   "GumregahNew.ttf",
+   "NewKramawirya.ttf",
+   "nykNgayogyanJejeg.ttf"
+  ],
+  "from_checkpoint": true,
+  "grid": [
+   {
+    "alpha": 0.0,
+    "beta": 0.0,
+    "cer": 0.012583963948643823
+   },
+   {
+    "alpha": 0.0,
+    "beta": 0.5,
+    "cer": 0.012754017515517389
+   },
+   {
+    "alpha": 0.0,
+    "beta": 1.0,
+    "cer": 0.013774338916758779
+   },
+   {
+    "alpha": 0.0,
+    "beta": 2.0,
+    "cer": 0.020916588725448517
+   },
+   {
+    "alpha": 0.25,
+    "beta": 0.0,
+    "cer": 0.011733696114275997
+   },
+   {
+    "alpha": 0.25,
+    "beta": 0.5,
+    "cer": 0.0112235354136553
+   },
+   {
+    "alpha": 0.25,
+    "beta": 1.0,
+    "cer": 0.011648669330839214
+   },
+   {
+    "alpha": 0.25,
+    "beta": 2.0,
+    "cer": 0.011988776464586345
+   },
+   {
+    "alpha": 0.5,
+    "beta": 0.0,
+    "cer": 0.0151347674517473
+   },
+   {
+    "alpha": 0.5,
+    "beta": 0.5,
+    "cer": 0.014029419267069127
+   },
+   {
+    "alpha": 0.5,
+    "beta": 1.0,
+    "cer": 0.01411444605050591
+   },
+   {
+    "alpha": 0.5,
+    "beta": 2.0,
+    "cer": 0.014199472833942692
+   },
+   {
+    "alpha": 0.75,
+    "beta": 0.0,
+    "cer": 0.01811070487203469
+   },
+   {
+    "alpha": 0.75,
+    "beta": 0.5,
+    "cer": 0.017005356687356518
+   },
+   {
+    "alpha": 0.75,
+    "beta": 1.0,
+    "cer": 0.01641016920329904
+   },
+   {
+    "alpha": 0.75,
+    "beta": 2.0,
+    "cer": 0.01572995493580478
+   },
+   {
+    "alpha": 1.0,
+    "beta": 0.0,
+    "cer": 0.02168182977637956
+   },
+   {
+    "alpha": 1.0,
+    "beta": 0.5,
+    "cer": 0.02159680299294278
+   },
+   {
+    "alpha": 1.0,
+    "beta": 1.0,
+    "cer": 0.020576481591701386
+   },
+   {
+    "alpha": 1.0,
+    "beta": 2.0,
+    "cer": 0.018620865572655385
+   },
+   {
+    "alpha": 1.5,
+    "beta": 0.0,
+    "cer": 0.029929427769747472
+   },
+   {
+    "alpha": 1.5,
+    "beta": 0.5,
+    "cer": 0.028824079585069298
+   },
+   {
+    "alpha": 1.5,
+    "beta": 1.0,
+    "cer": 0.027548677833517558
+   },
+   {
+    "alpha": 1.5,
+    "beta": 2.0,
+    "cer": 0.026188249298529035
+   }
+  ],
+  "chosen": {
+   "alpha": 0.25,
+   "beta": 0.5,
+   "cer": 0.0112235354136553
+  },
+  "lines": 300,
+  "greedy_cer": 0.012839044298954171,
+  "beam_cer": 0.0112235354136553,
+  "greedy_cer_hyp_no_space": 0.05722302525295468,
+  "beam_cer_hyp_no_space": 0.05552248958421903,
+  "lines_better": 23,
+  "lines_worse": 16
+ },
+ "clean_heldout_font": {
+  "lines": 300,
+  "greedy_cer": 0.0022181146025878,
+  "beam_cer": 0.0017744916820702404,
+  "greedy_cer_hyp_no_space": 0.13301293900184843,
+  "beam_cer_hyp_no_space": 0.13256931608133088,
+  "lines_better": 6,
+  "lines_worse": 0
+ },
+ "real": {
+  "labels": "data/real/nusaaksara/labels.tsv",
+  "pad_ratio": 0.0,
+  "lines": 745,
+  "greedy_cer": 0.20311043516656038,
+  "beam_cer": 0.17862924986508366,
+  "greedy_cer_hyp_no_space": 0.19815532551636167,
+  "beam_cer_hyp_no_space": 0.17303635382426533,
+  "lines_better": 322,
+  "lines_worse": 105
+ },
+ "hours": 0.08281097365750206
+}

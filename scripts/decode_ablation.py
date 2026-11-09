@@ -1,6 +1,6 @@
 """Fase 15 (review v3): dari mana perolehan beam + LM berasal, pada checkpoint resmi dan baris nyata yang sama.
 
-Empat cara membaca: greedy, beam 16 tanpa LM, beam + LM ejaan korpus (bobot dari dev: out/beam/fase9_ctrl_o5.json), beam + LM ejaan
+Empat cara membaca: greedy, beam 16 tanpa LM, beam + LM ejaan korpus (bobot dari dev: out/review/beam_fase9_ctrl_o5.json, keluaran scripts/beam_eval.py), beam + LM ejaan
 baku (bobot resmi src/serve.py). Selisih CER terhadap greedy pada 308 baris cetak dan 745 baris, SK 95% bootstrap halaman.
 
   python scripts/decode_ablation.py     # -> out/review/decode_ablation.json (tanpa teks label)
@@ -49,7 +49,7 @@ def bootstrap(pages: dict, cond: str, base: str = "greedy", seed: int = 0) -> tu
 
 def main() -> None:
     torch.set_num_threads(4)
-    chosen = json.loads((ROOT / "out" / "beam" / "fase9_ctrl_o5.json").read_text(encoding="utf-8"))["dev"]["chosen"]
+    chosen = json.loads((ROOT / "out" / "review" / "beam_fase9_ctrl_o5.json").read_text(encoding="utf-8"))["dev"]["chosen"]
     model, tok = load_checkpoint(CHECKPOINT, "cpu")
     lm_c, lm_s = CharLM.load(LM_CORPUS), CharLM.load(LM_STANDARD)
     decoders = {"greedy": lambda lp: greedy_ids(lp),
