@@ -146,3 +146,12 @@ def test_build_datasets_passes_the_standard_spelling_option_to_training_lines_on
         args = train.parse_args(["--run", "x", "--train-lines", "8", "--val-lines", "4", "--standard-prob", str(value)])
         train_ds, val_ds = train.build_datasets(args, tok)
         assert (train_ds.standard_prob, val_ds.standard_prob) == (value, 0.0)
+
+
+def test_overfit_stops_at_one_percent_unless_a_target_is_given():
+    from src.train import parse_args, stop_target
+
+    assert stop_target(parse_args(["--run", "x", "--overfit", "32"])) == 0.01
+    assert stop_target(parse_args(["--run", "x", "--overfit", "32", "--target-cer", "0.003"])) == 0.003
+    assert stop_target(parse_args(["--run", "x", "--target-cer", "0.005"])) == 0.005
+    assert stop_target(parse_args(["--run", "x"])) == 0

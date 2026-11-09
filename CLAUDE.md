@@ -43,7 +43,8 @@ Mesin kedua untuk training dan evaluasi. Perintah di "Cara menjalankan" memakai 
 | Kecepatan | resep `fase9_ctrl` 1.500 langkah 3,8 menit (~240 sampel/dtk, render CPU 8 worker = bottleneck); run seperti `base` dari nol berhenti di langkah 1.500 (val 0,47%) dalam 2 menit | ±30x laptop; evaluasi CLI 10.000 baris tetap di CPU, ±9 menit per gerbang per font |
 | Data | korpus dibangun ulang identik (lihat butir "Korpus"); disalin dari laptop lewat `scp`: `out/checkpoints/fase9_ctrl/{last_snapshot.pt,log.jsonl}`, `data/real/nusaaksara/`, `fonts/extra/`, javatext di **`fonts/heldout/javatext.ttf`** (diabaikan git; JANGAN di `fonts/` langsung, karena semua font di situ jadi font training) | — |
 | Reproduksi | checkpoint resmi `fase9_ctrl`: **G1 0,2330%, G2 0,7194%, G3 20,3110%** (cetak 12,34%, tulisan tangan 27,96%), identik dengan laptop | laporan `out/eval/linux_fase9_ctrl_*.json` (awalan `linux_` supaya tidak tertukar dengan laporan laptop) |
-| Notebook | `notebooks/aksara_ocr.ipynb` (folder diabaikan git): alur end-to-end, training sebagai proses terpisah (`out/nb_logs/`) | — |
+| Notebook | `notebooks/aksara_ocr.ipynb` (folder diabaikan git; dibangun `notebooks/build_nb.py`): alur end-to-end + bagian 12–21 mengikuti paper `docs/paper_v4`, keluaran tersimpan, training sebagai proses terpisah (`out/nb_logs/`) | `SHOW_NUSAAKSARA = False` supaya keluarannya bebas citra/label NusaAksara; porting transliterator PHP ada di `notebooks/nb_helpers.py` (bukan `src/`/`scripts/`, aturan Scope) |
+| venv kraken | `.venv-kraken/` di akar repo (5,9 GB, diabaikan git): kraken 7.1.1, torch 2.14.0+cu132, Lightning 2.6.1, **Pillow 12.3.0 / HarfBuzz 14.2.1**, pytest | hanya untuk baseline fase 14 (`scripts/baseline_kraken.py`). Dua training kraken bersamaan kehabisan memori GPU (32 GB): jalankan berurutan |
 
 ### Font — koreksi terhadap PLAN.md §4.5
 
@@ -143,6 +144,10 @@ python scripts/rep_seeds.py logical; python scripts/rep_seeds.py hier       # fa
 python scripts/eval_kajawen.py sensitivity                                  # fase 13: Kajawen di set label penyelaras alternatif -> out/kajawen/sensitivity.*
 python scripts/kajawen_checks.py read; python scripts/kajawen_checks.py page; python scripts/kajawen_checks.py issue   # Kajawen tanpa penyelaras (CER halaman) + SK per terbitan
 python scripts/run_fase12_attn.py                                           # fase 12: penyelaras align_s4 + attention (overfit, base, full x 3) + ringkasan
+python scripts/fig_v4.py; XDG_CACHE_HOME=.tools/cache .tools/tectonic/tectonic --outdir docs/paper_v4 docs/paper_v4/main.tex   # paper versi jurnal (mengikuti draf v3, lihat butir "Paper versi jurnal")
+cd notebooks && python build_nb.py aksara_ocr.ipynb T_CORPUS="< 1 menit" T_OVERFIT="beberapa menit" T_EVAL="±25 menit (CPU)" T_LM="detik" T_TEST="±8 menit" T_BASE=""   # bangun notebook utuh (eksekusi: nbconvert --execute, kernel mahathir-aksara-ocr, ±40 menit)
+.venv-kraken/bin/python scripts/baseline_kraken.py overfit default           # fase 14: sanity 32 sampel (juga `w4`), CER satu baris < 1%
+setsid nohup bash scripts/run_baseline_kraken.sh > out/tmp/baseline/chain.log 2>&1 &   # fase 14: kraken bawaan + langkah lebar 4, 3 seed tiap lengan, baca data uji sekali, analisis (~5 jam) -> out/rep_seeds/summary_kraken.*
 python scripts/eval_kajawen.py predict RUN ...; python scripts/eval_kajawen.py analyze   # set uji segar Kajawen (label dibuat dengan tooling di kajawen-lines/code/)
 python scripts/fase12_latex.py                                              # tabel LaTeX fase 12 -> docs/paper_final/fase12_tables.tex (disalin ke main.tex)
 XDG_CACHE_HOME=.tools/cache .tools/tectonic/tectonic --outdir docs/paper docs/paper/main.tex   # PDF paper di server (Tectonic 0.17.0, dipasang user; .tools/ diabaikan git)
@@ -823,6 +828,79 @@ Ini keputusan desain yang sudah diargumentasikan di PLAN.md §3, bukan preferens
   dan Efron dibuang (30 rujukan). Belum dikerjakan (butuh orang/keputusan user): klasifikasi 92 halaman cetak/tulisan tangan
   oleh dua orang secara buta; audit label Kajawen oleh pembaca aksara; baseline Calamari/kraken; rilis checkpoint; status
   double-blind venue.
+- **Fase 14: baseline toolkit kraken (permintaan user 2026-11-08: "mau", atas tawaran "mulai baseline Calamari/kraken"; menjawab
+  temuan review "tidak ada toolkit OCR mapan yang dilatih pada data yang sama").** Aturan ditetapkan 2026-11-08 SEBELUM ada angka
+  apa pun dari kraken pada data ini. `scripts/baseline_kraken.py`, venv `.venv-kraken/` di repo (kraken 7.1.1, torch 2.14,
+  Pillow 12.3.0 / HarfBuzz 14.2.1, sama dengan `.venv-aksara`). Calamari tidak dicoba (bergantung TensorFlow dan `ocrd-fork-tfaip`,
+  dukungan Python 3.12 diragukan). *Milik kraken, tidak disetel:* jaringan VGSL bawaan `ketos train` (tinggi 120, langkah lebar 8,
+  3 BiLSTM 200), AdamW lr 1e-3 konstan, klip gradien 1,0, praproses (normalisasi garis tengah, padding 16 piksel, inversi), dekoder
+  greedy, label NFC urutan logis, semua baris dilatih (`zero_infinity`, tanpa saringan T >= 1,5L). *Disamakan dengan CRNN replikasi:*
+  data latih = `SyntheticLines` yang sama persis (argumen `BASE`/`FULL` `rep_seeds.py` lewat `src.train.build_datasets`, jadi baris,
+  font, dan augmentasi sama), dirender saat diminta dan tidak pernah ditulis ke disk, lewat dataset dan data module turunan yang
+  dipasang ke pelatih asli kraken (`KrakenTrainer`, `VGSLRecognitionModel`); batch 32 (bawaan kraken 1; supaya anggaran sampel
+  sama); anggaran dua tahap: `<k>_base` = resep `rep_base` (2 font inti, tanpa augmentasi, 50.000 baris, seed 0, maks. 3.000
+  langkah, berhenti saat val < 0,5%, val tiap 250 langkah pada 1.000 baris val bersih), lalu `<k>_full_s{1,2,3}` = resep `rep_full`
+  seed 1/2/3, 3.000 langkah dari bobot terbaik tahap dasar, val tiap 1.000 langkah, yang dievaluasi bobot AKHIR. Perbedaan yang
+  diketahui: kraken mengacak baris tanpa kelompok panjang, dan tahap kedua memakai lr bawaannya (CRNN: OneCycle, 5e-4); FP32 seperti
+  CRNN (`NVIDIA_TF32_OVERRIDE=0`). *Dua lengan:* `kraken` = jaringan bawaan persis (lengan utama); `krakenw4` = satu perubahan,
+  pooling ketiga `Mp2,2` -> `Mp2,1` sehingga langkah lebar 4 seperti CRNN (sensitivitas terhadap keberatan "langkah 8 terlalu kasar
+  untuk aksara yang rapat"). Terukur sebelum training pada 3.000 baris latih resep full (tanpa data uji; jumlah frame / label): langkah
+  8 median 2,93 (p1 1,42; 0,07% baris tidak muat untuk CTC, 2,00% T < 1,5L); langkah 4 median 5,89 (p1 2,85; 0%). *Urutan:* overfit 32
+  sampel dulu tiap lengan (seed 0, maks. 3.000 langkah, lulus bila CER inferensi satu baris < 1%; gagal = bug, berhenti dan
+  laporkan). Kriteria konvergensi tahap dasar: val terbaik < 2% dalam 3.000 langkah; bila tidak, diperpanjang SEKALI sampai 9.000
+  langkah total (resep sama, dicatat), lalu lengan penuh tetap dijalankan dari bobot terbaik apa pun hasilnya, tanpa penyetelan lain.
+  **Titik akhir utama:** CER 308 baris cetak NusaAksara (greedy, inferensi satu baris), `kraken` - `rep_full` berpasangan per seed,
+  "berbeda nyata" dengan kriteria fase 12 (ketiga selisih bertanda sama DAN SK 95% bootstrap halaman atas rata-rata selisih tidak
+  memuat 0), bootstrap hierarkis (seed x halaman) di sampingnya. *Sekunder:* Kajawen (CER tanpa spasi, status kept; kriteria sama), CER
+  halaman Kajawen tanpa penyelaras (SK terbitan), lengan `krakenw4` dengan perlakuan sama, CER satu baris 200 baris val sintetis
+  bersih (diagnostik: apakah model sudah terlatih di data sintetis, seperti pemeriksaan attention). Praproses baca: `normalize_polarity`
+  yang sama dengan CRNN, selebihnya jalur inferensi kraken (`net.predict`, satu `BBoxLine` seluas citra, padding 16). Pembacaan data
+  uji: NusaAksara +6, Kajawen +6 (sekali per model; total NusaAksara paling sedikit 85). *Pemakaian hasil:* pembanding saja, tidak ada
+  yang dipilih dari sini untuk angka resmi. Bila kraken setara atau lebih baik, paper menyebutnya apa adanya (kontribusi paper = resep
+  data, bukan arsitektur); batasan yang tetap berlaku: satu toolkit, setelan bawaan, tanpa penyetelan.
+  **Hasil fase 14 (2026-11-08 22:17; `out/rep_seeds/summary_kraken.{json,md}`; pembacaan NusaAksara +6, Kajawen +6).** Sanity overfit
+  32 lulus di langkah 350 (CER satu baris `kraken` 0,21%, 30/32 persis; `krakenw4` 0,14%, 31/32). Tahap dasar lulus tanpa perpanjangan:
+  `kraken_base` langkah 1.500, val 0,47% (`rep_base` 1.500, 0,43%); `krakenw4_base` langkah 1.250, val 0,48%. CER 308 baris cetak seed
+  1/2/3: `kraken` 13,64 / 16,12 / 14,38% (rata-rata 14,71, SD 1,28), `krakenw4` 14,09 / 13,18 / 13,09% (13,45, SD 0,55), CRNN `rep_full`
+  15,73 / 15,90 / 16,26% (15,97, SD 0,27). **Titik akhir utama: `kraken` - `rep_full` -1,25 poin, SK halaman [-3,63; +1,07], per seed -2,09
+  / +0,22 / -1,88, hierarkis [-3,94; +1,46] -> tidak berbeda nyata.** Sekunder, `kraken`: Kajawen tanpa spasi 12,20% lawan 10,17%, +2,04
+  [+1,33; +2,64] (hierarkis [+1,04; +3,12]; CRNN lebih baik); CER halaman tanpa penyelaras 21,75% lawan 20,27%, +1,49 SK terbitan [+0,89;
+  +2,08]. `krakenw4`: cetak -2,52 [-4,77; -0,42] (hierarkis [-4,92; -0,27]; kraken lebih baik), Kajawen 11,31%, +1,14 [+0,52; +1,68]
+  (CRNN lebih baik), halaman 20,89%, +0,62 [+0,11; +1,15]. Cetak tanpa spasi: -1,43 [-3,82; +0,89] dan -2,67 [-4,96; -0,55]. Sintetis
+  bersih satu baris 200 baris val: `kraken` 0,40 / 0,57 / 0,44%, `krakenw4` 0,34 / 0,37 / 0,31%, `rep_full` 0,31 / 0,20 / 0,23%.
+  Menurut aturan: toolkit bawaan dengan data dan anggaran yang sama tidak kalah dari CRNN replikasi di titik akhir utama, dan tidak ada
+  yang menang di kedua set, jadi capaian paper milik resep data, bukan jaringan kami. Yang dibandingkan CRNN replikasi (3.000 langkah dari
+  `rep_base`), bukan model resmi (9.298 langkah, cetak 12,34%). Label baris Kajawen berasal dari penyelaras beresep CRNN, jadi selisih tingkat
+  baris mungkin memihak CRNN (selisih tingkat halaman tanpa penyelaras lebih kecil). *Insiden:* `krakenw4` pertama gagal kehabisan memori
+  GPU di langkah ~300 karena berjalan bersama lengan utama (20,7 + 8,7 GiB); bukan proses orang lain. Diulang dari awal sesudah lengan
+  utama selesai, dengan `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` dan satu proses per tahap (`baseline_kraken.stage`; lengan utama
+  satu proses untuk semua tahap, memorinya tumbuh sampai 28,6 GiB); resep tidak berubah. `scripts/run_baseline_kraken.sh` kini berurutan.
+  **Paper diperbarui 2026-11-09** (`docs/paper/main.tex` + `main.pdf`, tetap 8 halaman, abstrak 250 kata, 31 rujukan, urutan kutipan
+  terperiksa): dua baris kraken di Tabel III, subbagian "Other Recognisers Trained on Our Data", abstrak, diskusi, kesimpulan, dan batasan
+  pembanding; rujukan baru Kiessling (DH 2019, Utrecht; diverifikasi di dh-abstracts.library.virginia.edu/works/9912). "Pembacaan model kami"
+  jadi paling sedikit 79 (76 + 3 urutan logis; 6 pembacaan kraken tidak dihitung karena tidak dipakai memilih apa pun). Supaya tetap 8 halaman:
+  rumus NED ditulis sebaris, DOI dibuang dari 5 rujukan, Gambar 1 lebar 88%, nama 8 font pindah ke repositori, paragraf penyelaras
+  dan beberapa kalimat dipadatkan (catatan keterbatasan dari review tetap ada). Sebelum perubahan: `out/tmp/baseline/main.tex.before_kraken`.
+- **Paper versi jurnal + notebook utuh (permintaan user 2026-11-09: "tambahkan tabel sota", "ikuti papernya seperti ini" dengan
+  `paper_aksara_jawa_ocr_v3.pdf`, "buatkan notebook utuhnya").** `paper_aksara_jawa_ocr_v3.pdf` = draf tim 2026-11-02 (Word, templat IEEE
+  Access, 10 halaman, penulis Nareswari, Muhammad, Sunaryono, Amaliah; alur baris -> aksara -> Latin). Berkas itu memuat citra NusaAksara,
+  jadi diabaikan git (jangan di-commit). **`docs/paper_v4/main.tex` + `main.pdf`** (14 halaman; `docs/paper/main.tex` konferensi 8 halaman
+  tidak diubah) = struktur, judul, penulis, gaya templat, dan angka v3, ditambah tabel state of the art (Tabel I, bagian II-F) dan hasil fase 12-14
+  (Kajawen, tiga seed, urutan logis, kraken). Tata letak: `article` + geometry 8 x 10,875 in + titlesec/fancyhdr/caption (ieeeaccess.cls tidak
+  ada di sini); logo IEEE Access tidak ditiru, placeholder templat tetap. Rujukan diurutkan menurut kutipan pertama (`out/tmp/baseline/sort_bib.py`).
+  Gambar 1, 2 = raster dari PDF v3; Gambar 3, 4 = `scripts/fig_v4.py`; Gambar 3 TANPA citra NusaAksara (baris nyata = Kajawen, domain publik).
+  **Beda isi dari v3:** "visual order is the key" dicabut (fase 13: urutan logis setara; urutan visual = pilihan desain); pembacaan NusaAksara 58 -> 79;
+  abstrak, kontribusi, skenario 4-5, hasil, batasan, dan kesimpulan diperluas; pernyataan celah penelitian disesuaikan dengan NusaAksara yang memang
+  mengukur model umum (yang belum ada: pengenal tanpa pemotongan + transliterator pada baris nyata). Judul v3 dipertahankan walau "Visual-Order" bukan
+  lagi keharusan (keputusan penulis). **Tabel SOTA:** semua angka dicek ke naskah/abstrak aslinya (2026-11-09): Dewa 78-89% per lipatan; Susanto IJECE 97,29%,
+  IJ-AI 99,65%; Fateah 91% (1.562 citra); Kesaulya CER 38,09% pada 11 citra + akurasi 98,19%; Naufal 90,78% (Crossref; "46 kelas" dari v3, tidak bisa dicek: JOIV menolak akses); Widiarti 63,38% dan 42,25% (naskah; abstrak menulis 63,5%);
+  Yuhri CER 0,29% hanya sintetis; NusaAksara > 100%; GlotOCR 0% Acc@5 di baris Java (14 sistem); Mathew akurasi karakter 93,8-99,5%.
+  **Angka v3 dihitung ulang di server** (`notebooks/nb_helpers.py`, porting `Transliterator.php` yang lolos 10/10 kasus uji PHP; transliterasi manusia diunduh ke
+  `data/real/nusaaksara/transliteration.json`, diabaikan git; bacaan beam + LM di `out/rep_seeds/pred/fase9_ctrl_beam.jsonl`): CER Latin 7,09 / 7,16 / 7,13 (transliterator), 19,30 / 33,34 / 26,58 (greedy), 16,62 / 29,41 / 23,25 (beam),
+  beam - greedy -1,56 poin: semuanya sama persis. Yang hanya ada di laptop dan tidak bisa dihitung di server: baseline `base` (82,18 / 61,48 dan uji permutasinya), keluaran VLM/Tesseract, ablasi rantai, Transformer + CTC.
+  Baseline dilatih ulang di server (`rep_base`) jauh lebih buruk pada citra nyata (102,9% aksara, 73,4% Latin): tanpa degradasi, CER model ini pada citra nyata tidak stabil antar-run.
+  **Notebook** (`notebooks/build_nb.py` -> `aksara_ocr.ipynb`, dieksekusi dengan keluaran): bagian 0-11 lama + 12 Latin, 13 uji statistik, 14 metode lain, 15 SOTA, 16 tiga seed, 17 Kajawen, 18 kraken, 19 galat, 20 gambar + PDF, 21 pencocokan 65 angka paper. `RUN_EXPERIMENTS = True` menjalankan ulang eksperimen berjam-jam.
+  **Uji hafal 32 sampel tidak stabil di server (terukur 2026-11-09, FP32):** berhenti pada val batch < 1% memberi CER inferensi satu baris 1,12-1,33% pada 3 seed; dengan `--target-cer 0.003` (baru; `src.train.stop_target`, bawaan tetap 1%) seed 2 lulus (0,70%, langkah 750), seed 0 mentok 1,33%, seed 1 mentok 9,80% di langkah 1.000; pada putaran notebook final seed 0 yang sama lulus 0,56% di langkah 725 (acak GPU antar-run, bukan seed). Laptop dulu 0,07%. Penyebab belum diketahui; model penuh tetap mereproduksi G1-G3 persis (notebook final: G1 0,23%, G2 0,72%, G3 20,31%, 458 test lolos, 65/65 angka paper cocok).
 - **Matriks perbandingan metode OCR (permintaan user 2026-10-18, untuk presentasi malam itu; keputusan user: GPT boleh
   dipakai dan citra NusaAksara boleh dikirim ke OpenAI, Sol dengan setelan bawaan pada 308 baris cetak, Transformer dicoba,
   keluaran slide + halaman web).** `scripts/method_matrix.py`: semua metode dinilai dengan aturan yang sama pada potongan

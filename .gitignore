@@ -5,6 +5,7 @@
 .venv/
 .venv-xpu/
 .venv-aksara/
+.venv-kraken/
 # Alat lokal (Tectonic untuk PDF paper, cache paketnya) dan berkas sementara proyek ada di dalam repo, tidak disebar.
 .tools/
 __pycache__/
@@ -33,3 +34,6 @@ notebooks/
 
 # Fixture test web memuat potongan label & anotasi NusaAksara.
 web/tests/Fixtures/
+
+# Draf v3 memuat citra NusaAksara (lisensi non-komersial, citranya tidak boleh masuk repo)
+paper_aksara_jawa_ocr_v3.pdf

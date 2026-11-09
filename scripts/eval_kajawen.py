@@ -35,7 +35,7 @@ NOT_EVALUATED = {"align_s4", *(f"align_{k}_s4" for k in ALT)}  # penyelaras labe
 
 
 def checkpoint(run: str) -> Path:
-    for name in ("last.pt", "last_snapshot.pt"):
+    for name in ("last.pt", "last_snapshot.pt", "last.safetensors"):
         if (CKPT / run / name).exists():
             return CKPT / run / name
     raise FileNotFoundError(f"checkpoint {run} tidak ada")

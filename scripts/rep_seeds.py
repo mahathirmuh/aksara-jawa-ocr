@@ -99,8 +99,18 @@ def train(name: str, args: list[str], init: str | None, seed: int | None) -> Non
     say(f"{name}: selesai")
 
 
+def last_checkpoint(name: str) -> Path:
+    """`last.pt` (CRNN, attention) atau `last.safetensors` (baseline kraken, fase 14)."""
+    return next((CKPT / name / f for f in ("last.pt", "last.safetensors") if (CKPT / name / f).exists()), CKPT / name / "last.pt")
+
+
 def load_reader(path, device: str = "cpu"):
-    """Checkpoint CRNN atau attention -> fungsi citra -> teks (praproses `src.infer.predict`, tanpa margin)."""
+    """Checkpoint CRNN, attention, atau kraken -> fungsi citra -> teks (praproses `src.infer.predict`, tanpa margin; kraken: jalurnya sendiri)."""
+    if Path(path).suffix == ".safetensors":
+        from baseline_kraken import load_kraken_reader
+
+        return load_kraken_reader(path, device)
+
     import torch
 
     config = torch.load(path, map_location="cpu", weights_only=False)["model_config"]
@@ -127,7 +137,7 @@ def predict_run(name: str, limit: int = 0) -> None:
     from src.tokenizer import nfc
 
     torch.set_num_threads(4)
-    read = load_reader(CKPT / name / "last.pt")
+    read = load_reader(last_checkpoint(name))
     with LABELS.open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
     if limit:

@@ -233,6 +233,12 @@ def model_config(args, channels, tokenizer) -> dict:
 ORDER_NAMES = {"visual": "urutan visual", "logical": "urutan logis"}
 
 
+def stop_target(args) -> float:
+    """Batas val CER untuk berhenti lebih awal. Overfit memakai 1% kecuali --target-cer diberikan: val batch < 1% belum menjamin
+    inferensi satu baris < 1% (terukur 2026-11-09: 1,12-1,33% pada tiga seed), jadi uji sanity boleh berlatih sedikit lebih jauh."""
+    return (args.target_cer or 0.01) if args.overfit else args.target_cer
+
+
 def run_tokenizer(args, tokenizer: Tokenizer) -> Tokenizer:
     """Tokenizer run ini. --logical-order = tabel reorder kosong: to_visual/to_logical jadi identitas, dan checkpoint
     menyimpan tabel kosong itu, jadi src.infer membaca keluarannya tanpa reorder."""
@@ -478,7 +484,7 @@ def main(argv=None) -> None:
                      "errors": errors})
                 print(f"== step {step} epoch {step / steps_per_epoch:.2f}: val CER {val_cer:.4%} "
                       f"(best {best_cer:.4%}, {len(pairs)} baris)")
-                target = 0.01 if args.overfit else args.target_cer
+                target = stop_target(args)
                 if target and val_cer < target:
                     print(f"target tercapai: val CER < {target:.2%}")
                     done = True
