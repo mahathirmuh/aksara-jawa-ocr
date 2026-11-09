@@ -1,0 +1,14 @@
+{
+ "rep_base": {
+  "cer": 1.0285599759494939,
+  "cer_output_spaces_removed": 0.7480709489928851,
+  "output_spaces": 3836,
+  "reference_spaces": 54
+ },
+ "fase9_ctrl": {
+  "cer": 0.1233590540134282,
+  "cer_output_spaces_removed": 0.12185589738450747,
+  "output_spaces": 17,
+  "reference_spaces": 54
+ }
+}

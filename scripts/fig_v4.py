@@ -137,6 +137,7 @@ def fig4() -> None:
     for i in range(4):
         if script[i] is not None:
             ax.bar(i - width / 2, script[i], width, color="#1f77d0", zorder=2, label="Javanese script" if i == 1 else None)
+            ax.text(i - width / 2, script[i] + 1.2, f"{script[i]:.1f}", ha="center", fontsize=8.5)
         ax.bar(i + width / 2, latin[i], width, color="#ee6c2f", zorder=2, label="Latin letters" if i == 1 else None)
         ax.text(i + width / 2, latin[i] + 1.2, f"{latin[i]:.1f}", ha="center", fontsize=8.5)
     ax.set_xticks(range(4), groups)

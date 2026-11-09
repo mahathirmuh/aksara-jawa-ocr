@@ -1,0 +1,24 @@
+{
+ "candidates": 1158012,
+ "passed": 1109569,
+ "rejected": 48443,
+ "rejected_share": 0.04183289983178067,
+ "threshold": 0.05,
+ "sample_seed": 0,
+ "rejected_sample": {
+  "lines": 2000,
+  "mean_roundtrip_cer": 0.08272482015197384,
+  "E0_letters_only": 0.2706848499031977,
+  "E1_e_family": 0.19020062549198988,
+  "E2_doubled": 0.19819741557172332,
+  "E3_dh_th": 0.199391871199195
+ },
+ "kept_sample": {
+  "lines": 2000,
+  "mean_roundtrip_cer": 0.004608322064830307,
+  "E0_letters_only": 0.08339984038308061,
+  "E1_e_family": 0.029873132069240717,
+  "E2_doubled": 0.031807841002665774,
+  "E3_dh_th": 0.03197253064268727
+ }
+}

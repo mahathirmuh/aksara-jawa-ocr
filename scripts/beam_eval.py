@@ -39,7 +39,8 @@ from src.render import EmptyRender, RenderClipped  # noqa: E402
 from src.tokenizer import nfc  # noqa: E402
 
 OUT_DIR = ROOT / "out" / "beam"
-HELD_OUT_FONT = "C:/Windows/Fonts/javatext.ttf"
+HELD_OUT_FONT = next((f for f in ("C:/Windows/Fonts/javatext.ttf", str(ROOT / "fonts" / "heldout" / "javatext.ttf")) if Path(f).exists()),
+                     "C:/Windows/Fonts/javatext.ttf")  # server Linux: fonts/heldout (lihat CLAUDE.md)
 
 
 def synthetic_items(model, tokenizer, split, n, fonts, augment, drop_space_prob, seed, standard_prob=0.0,

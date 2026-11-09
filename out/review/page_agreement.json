@@ -1,0 +1,16 @@
+{
+ "pages": 92,
+ "agree": 91,
+ "percent": 98.91304347826087,
+ "kappa": 0.9674681753889673,
+ "disagreements": 1,
+ "disagreement_lines": 43,
+ "first_printed": 72,
+ "second_printed": 73,
+ "printed_cer_if_second": {
+  "script": 0.13314343471469264,
+  "latin": 0.2019342706187875,
+  "lines": 351,
+  "pages": 73
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "run": "fase9_ctrl",
+ "note": "E1 sampai E3 kumulatif; selisih terhadap E0 = batas atas bagian konvensi",
+ "levels": {
+  "E0_letters_only": {
+   "transliterator_alone": {
+    "printed": 0.07092682926829268,
+    "handwritten": 0.07161635391170339,
+    "all": 0.07128424416145858
+   },
+   "greedy": {
+    "printed": 0.19297560975609757,
+    "handwritten": 0.33342398694587977,
+    "all": 0.265776984164278
+   },
+   "beam_lm": {
+    "printed": 0.1662439024390244,
+    "handwritten": 0.29408031910071614,
+    "all": 0.23250787087072977
+   }
+  },
+  "E1_e_family": {
+   "transliterator_alone": {
+    "printed": 0.06,
+    "handwritten": 0.059378116217931286,
+    "all": 0.059677646727127484
+   },
+   "greedy": {
+    "printed": 0.18195121951219512,
+    "handwritten": 0.3268969268425347,
+    "all": 0.257083783656783
+   },
+   "beam_lm": {
+    "printed": 0.1551219512195122,
+    "handwritten": 0.2870093373220923,
+    "all": 0.2234857384521404
+   }
+  },
+  "E2_doubled": {
+   "transliterator_alone": {
+    "printed": 0.04220747052412563,
+    "handwritten": 0.040644452581471986,
+    "all": 0.04139506114098111
+   },
+   "greedy": {
+    "printed": 0.16585752501733875,
+    "handwritten": 0.31380446722812155,
+    "all": 0.2427558643003283
+   },
+   "beam_lm": {
+    "printed": 0.1390072327355593,
+    "handwritten": 0.27416697180519956,
+    "all": 0.20925917114716658
+   }
+  },
+  "E3_dh_th": {
+   "transliterator_alone": {
+    "printed": 0.040666733607791945,
+    "handwritten": 0.039161098737936155,
+    "all": 0.03988425367735712
+   },
+   "greedy": {
+    "printed": 0.1617632292398835,
+    "handwritten": 0.3079064587973274,
+    "all": 0.23771401012780324
+   },
+   "beam_lm": {
+    "printed": 0.1359574254443217,
+    "handwritten": 0.26874536005939126,
+    "all": 0.2049674463467567
+   }
+  }
+ },
+ "additivity": {
+  "greedy": {
+   "printed": 0.13248890532544377,
+   "handwritten": 0.2876807202839581,
+   "all": 0.21263468502704877
+  },
+  "beam_lm": {
+   "printed": 0.10734097633136094,
+   "handwritten": 0.24915591723660288,
+   "all": 0.18057853087137302
+  }
+ },
+ "edit_categories_printed": {
+  "total_edits": 727,
+  "counts": {
+   "letter_h": 282,
+   "doubled_letter": 168,
+   "other_indel": 117,
+   "e_family": 97,
+   "other_substitution": 42,
+   "dh_th": 19,
+   "a_o": 2
+  },
+  "share": {
+   "doubled_letter": 0.2310866574965612,
+   "letter_h": 0.3878954607977992,
+   "e_family": 0.13342503438789546,
+   "other_substitution": 0.0577716643741403,
+   "other_indel": 0.1609353507565337,
+   "a_o": 0.002751031636863824,
+   "dh_th": 0.026134800550206328
+  }
+ },
+ "with_digits_and_punctuation": {
+  "transliterator_alone": {
+   "printed": 0.0757920698159742,
+   "handwritten": 0.07760982939980553,
+   "all": 0.07673301304049417
+  },
+  "greedy": {
+   "printed": 0.19569341680895466,
+   "handwritten": 0.3367806947759215,
+   "all": 0.2687256920613132
+  }
+ },
+ "punctuation_counts_printed": {
+  "human": {
+   "digits": 0,
+   "comma": 130,
+   "period": 162
+  },
+  "transliterator": {
+   "digits": 0,
+   "comma": 139,
+   "period": 131
+  }
+ }
+}
