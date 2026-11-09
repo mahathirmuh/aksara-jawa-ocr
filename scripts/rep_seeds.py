@@ -6,6 +6,8 @@
   python scripts/rep_seeds.py fase13          # fase 13: rep_base_logical + rep_logical_s1..3, lalu align_noscan_s4, align_nofonts_s4
   python scripts/rep_seeds.py logical         # fase 13: logical - full, taling/tarung/dirga mure -> summary_logical.*
   python scripts/rep_seeds.py hier            # fase 13 (post hoc): bootstrap hierarkis + CER tanpa spasi -> summary_hier.*
+  python scripts/rep_seeds.py fase15          # fase 15 (review v3): rep_nodrop dan rep_bare x 3 seed, prediksi NusaAksara
+  python scripts/rep_seeds.py fase15_analyze  # fase 15: lengan - full, rep_bare - rep_base -> summary_fase15.*
 
 Training lama: jalankan terlepas dari sesi, mis. `setsid nohup python scripts/rep_seeds.py run > out/rep_seeds.log 2>&1 &`.
 Run yang sudah selesai dilewati, run yang terputus dilanjutkan (`--resume`), prediksi yang sudah ada tidak diulang.
@@ -62,6 +64,9 @@ ARMS = {
 # Fase 13 (aturan di CLAUDE.md): urutan logis, dan penyelaras Kajawen alternatif (resep lain, seed 4, tidak dievaluasi).
 LOGICAL = ["--logical-order"]
 ALIGNERS = {"align_noscan_s4": "noscan", "align_nofonts_s4": "nofonts"}
+# Fase 15 (review v3; aturan di CLAUDE.md): bahan kelima (buang spasi), dan resep baseline dengan anggaran yang sama dengan full.
+BARE = ["--train-lines", "100000", "--lr", "5e-4", "--steps", "3000", "--eval-every", "1000"]
+ARMS_F15 = {"nodrop": with_arg(FULL, "--drop-space-prob", "0"), "bare": BARE}
 MARKS = {"taling": "ꦺ", "tarung": "ꦴ", "dirga mure": "ꦻ"}
 LOCK = threading.Lock()
 
@@ -189,6 +194,17 @@ def run_fase13() -> None:
     for name, arm in ALIGNERS.items():  # resep sama dengan align_s4 kecuali satu faktor; seed 4
         train(name, ARMS[arm], base, 4)
     say("fase 13: semua training selesai")
+
+
+def run_fase15() -> None:
+    """Dua lengan review v3 x 3 seed, satu per satu, lalu prediksi NusaAksara sekali per checkpoint."""
+    base = str((CKPT / "rep_base" / "best.pt").relative_to(ROOT))
+    for s in SEEDS:
+        for arm, args in ARMS_F15.items():
+            name = f"rep_{arm}_s{s}"
+            train(name, args, base, s)
+            predict_run(name)
+    say("fase 15: semua training dan prediksi selesai")
 
 
 def load_pred(name: str, folder: Path | None = None, no_space: bool = False) -> list[dict]:
@@ -457,14 +473,53 @@ def analyze_hier(resamples: int = 10_000) -> dict:
     return out
 
 
+def analyze_fase15(resamples: int = 10_000) -> dict:
+    """Fase 15: lengan - full (aturan di CLAUDE.md), dan rep_bare - rep_base (tambahan langkah tanpa resep)."""
+    printed = lambda name, no_space=False: {s: [r for r in load_pred(f"{name}_s{s}", no_space=no_space) if r["kind"] == "cetak"]
+                                             for s in SEEDS}
+    out = {"seeds": list(SEEDS), "resamples": resamples, "effects": {},
+           "cer": {name: {k: [cer([r for r in load_pred(f"{name}_s{s}") if f(r)]) for s in SEEDS] for k, f in KINDS.items()}
+                   for name in ("rep_full", *(f"rep_{a}" for a in ARMS_F15))}}
+    full, full_ns = printed("rep_full"), printed("rep_full", True)
+    kj_full = {s: kajawen_rows(f"rep_full_s{s}") for s in SEEDS}
+    for arm in ARMS_F15:
+        name = f"rep_{arm}"
+        e = paired(printed(name), full, SEEDS, resamples)
+        e["ci95_hier"] = hier_ci(printed(name), full, SEEDS, resamples)
+        ns = paired(printed(name, True), full_ns, SEEDS, resamples)
+        ns["ci95_hier"] = hier_ci(printed(name, True), full_ns, SEEDS, resamples)
+        entry = {"nusaaksara_printed": e, "nusaaksara_printed_no_space": ns}
+        kj = {s: kajawen_rows(f"{name}_s{s}") for s in SEEDS}
+        if all(v is not None for v in (*kj.values(), *kj_full.values())):
+            k = paired(kj, kj_full, SEEDS, resamples)
+            k["ci95_hier"] = hier_ci(kj, kj_full, SEEDS, resamples)
+            k["cer"] = [cer(kj[s]) for s in SEEDS]
+            entry["kajawen"] = k
+        out["effects"][f"{name} - rep_full"] = entry
+    base = [r for r in load_pred("rep_base") if r["kind"] == "cetak"]
+    out["cer_rep_base_printed"] = cer(base)
+    out["effects"]["rep_bare - rep_base"] = {"nusaaksara_printed": paired(printed("rep_bare"), {s: base for s in SEEDS}, SEEDS, resamples)}
+    (OUT / "summary_fase15.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    fmt = lambda xs: " / ".join(f"{100 * x:.2f}" for x in xs)
+    lines = ["| lengan | cetak (s1/s2/s3) | tulisan tangan | semua |", "|---|---|---|---|"]
+    lines += [f"| {n} | {fmt(t['cetak'])} | {fmt(t['tulisan tangan'])} | {fmt(t['semua'])} |" for n, t in out["cer"].items()]
+    lines += [f"\nrep_base, CER cetak: {100 * out['cer_rep_base_printed']:.2f}%", "",
+              "| selisih | per seed (poin) | rata-rata | SK 95% halaman | terbukti |", "|---|---|---|---|---|"]
+    for name, entry in out["effects"].items():
+        lines += [fmt_effect(f"{name} ({tag})", e) for tag, e in entry.items()]
+    (OUT / "summary_fase15.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+    return out
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["run", "analyze", "attn", "fase13", "logical", "hier"])
+    p.add_argument("command", choices=["run", "analyze", "attn", "fase13", "logical", "hier", "fase15", "fase15_analyze"])
     p.add_argument("--smoke", action="store_true", help="uji jalur: 20 langkah, 1 seed, 10 baris nyata")
     a = p.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     {"run": lambda: run(a.smoke), "analyze": analyze, "attn": analyze_attn, "fase13": run_fase13,
-     "logical": analyze_logical, "hier": analyze_hier}[a.command]()
+     "logical": analyze_logical, "hier": analyze_hier, "fase15": run_fase15, "fase15_analyze": analyze_fase15}[a.command]()
 
 
 if __name__ == "__main__":
