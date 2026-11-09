@@ -1650,7 +1650,7 @@ if "decode_ablation" in review:
 M(r'''
 ## 20. Gambar dan PDF paper
 
-`scripts/fig_v4.py` membuat Gambar 3 dan 4, `notebooks/nb_review.py fig5` membuat Gambar 5 (semuanya tanpa citra NusaAksara), lalu Tectonic membangun PDF bila ada di `.tools/`.
+`scripts/fig_v4.py` membuat Gambar 1 sampai 4, `notebooks/nb_review.py fig5` membuat Gambar 5 (semuanya tanpa citra NusaAksara), lalu Tectonic membangun PDF bila ada di `.tools/`.
 ''')
 
 C(r'''

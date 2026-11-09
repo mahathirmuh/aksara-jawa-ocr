@@ -21,10 +21,6 @@
 
 \definecolor{accessblue}{RGB}{0,98,155}
 \definecolor{subgray}{RGB}{89,105,120}
-\definecolor{tgreen}{RGB}{198,239,206}
-\definecolor{tyellow}{RGB}{255,235,156}
-\definecolor{tpink}{RGB}{255,199,206}
-\definecolor{tblue}{RGB}{204,226,245}
 
 \setlength{\parindent}{1em}
 \setlength{\parskip}{0pt}
@@ -159,15 +155,16 @@ where the sum runs over all frame-level paths $\pi$, $y_t(\pi_t)$ is the output 
 \toprule
 \textbf{Study} & \textbf{Input} & \textbf{Method} & \textbf{Training data} & \textbf{Test data} & \textbf{CER} \\
 \midrule
-\rowcolor{tyellow} Kesaulya et al.~\cite{kesaulya2022} (2022) & Javanese text image, cut into characters & Pre-trained ResNeXt & Public, self-collected and augmented character images & 11 images from a Javanese language book & 38.09\% \\
-\rowcolor{tpink} Yuhri et al.~\cite{yuhri2026} (2026) & Javanese word image, not cut & CRNN-CTC & Synthetic word images (15,000 in total) & 1,500 unseen synthetic word images & 0.29\% (synthetic only) \\
-\rowcolor{tpink} NusaAksara~\cite{nusaaksara} (2025) & Real Javanese line image, not cut & Fine-tuned PP-OCRv3, zero-shot GPT-4o, Gemini Flash and open models & Fine-tuning folds of the same data, none for the zero-shot models & Javanese line images, 5-fold validation for PP-OCRv3 & Above 100\% for every model \\
-\rowcolor{tpink} GlotOCR Bench~\cite{glotocr2026} (2026) & Rendered Javanese sentence, not cut & 14 OCR systems and VLMs, pre-trained & None on Javanese & 100 rendered Javanese sentences & Above 5\% on every sentence, for every system$^{a}$ \\
-\rowcolor{tgreen} Ruldeviyani et al.~\cite{ruldeviyani2024} (2024) & Real printed Pegon line, not cut & CTC-CRNN & Synthetic and Quranic lines, then fine-tuning on half of the real lines & 30\% of the synthetic and Quranic lines, 4,112 real printed lines from three books & 3\% synthetic and Quranic, 43\% real lines before fine-tuning, 15\% on the other half after it \\
-\rowcolor{tblue} \textbf{This research} & Real printed Javanese line, not cut & CRNN-CTC in visual order & Synthetic only: 297,504 samples rendered with nine fonts, no real image & NusaAksara: 308 printed lines and all 745 lines, 1,859 \textit{Kajawen} lines (read once) & 12.34\% printed, 20.31\% all lines, \textit{Kajawen} 8.50\%$^{\dagger}$ \\
+Kesaulya et al.~\cite{kesaulya2022} (2022) & Javanese text image, cut into characters & Pre-trained ResNeXt & Public, self-collected and augmented character images & 11 images from a Javanese language book & 38.09\% \\
+Yuhri et al.~\cite{yuhri2026} (2026) & Javanese word image, not cut & CRNN-CTC & Synthetic word images (15,000 in total) & 1,500 unseen synthetic word images & 0.29\% (synthetic only) \\
+NusaAksara~\cite{nusaaksara} (2025) & Real Javanese line image, not cut & Fine-tuned PP-OCRv3, zero-shot GPT-4o, Gemini Flash and open models & Fine-tuning folds of the same data, none for the zero-shot models & Javanese line images, 5-fold validation for PP-OCRv3 & Above 100\% for every model \\
+GlotOCR Bench~\cite{glotocr2026} (2026) & Rendered Javanese sentence, not cut & 14 OCR systems and VLMs, pre-trained & None on Javanese & 100 rendered Javanese sentences & Above 5\% on every sentence, for every system$^{a}$ \\
+Ruldeviyani et al.~\cite{ruldeviyani2024} (2024) & Real printed Pegon line, not cut & CTC-CRNN & Synthetic and Quranic lines, then fine-tuning on half of the real lines & 30\% of the synthetic and Quranic lines, 4,112 real printed lines from three books & 3\% synthetic and Quranic, 43\% real lines before fine-tuning, 15\% on the other half after it \\
+\midrule
+\textbf{This research} & Real printed Javanese line, not cut & CRNN-CTC in visual order & Synthetic only: 297,504 samples rendered with nine fonts, no real image & NusaAksara: 308 printed lines and all 745 lines, 1,859 \textit{Kajawen} lines (read once) & 12.34\% printed, 20.31\% all lines, \textit{Kajawen} 8.50\%$^{\dagger}$ \\
 \bottomrule
 \end{tabularx}
-\tablenote{Every row gives a CER as published on different data, so the rows are not directly comparable. Yellow: text cut into characters before classification. Pink: whole words or lines of Javanese script, not cut. Green: Pegon, an Arabic-based script also used to write Javanese. Blue: this research. $^{a}$GlotOCR caps the CER at 100\% and ignores whitespace. It reports the share of sentences with a CER of at most 5\%, which is 0\% for every system. $^{\dagger}$Spaces ignored, lines kept by the label aligner (Section~\ref{sec:kajawen}).}
+\tablenote{Every row gives a CER as published on different data, so the rows are not directly comparable. Pegon is an Arabic-based script also used to write Javanese. $^{a}$GlotOCR caps the CER at 100\% and ignores whitespace. It reports the share of sentences with a CER of at most 5\%, which is 0\% for every system. $^{\dagger}$Spaces ignored, lines kept by the label aligner (Section~\ref{sec:kajawen}).}
 \end{table*}
 
 \section{Material and Methods}
@@ -184,15 +181,14 @@ where the sum runs over all frame-level paths $\pi$, $y_t(\pi_t)$ is the output 
 \toprule
 \textbf{Data} & \textbf{Source} & \textbf{Lines} & \textbf{Use} \\
 \midrule
-\rowcolor{tgreen} Training text & Javanese Wikipedia~\cite{wikimedia} & 931,958 & Rendered for training \\
-\rowcolor{tgreen} Synthetic test lines & Test split, held-out font & 10,000 & Gates G1 and G2 \\
-\rowcolor{tyellow} Real printed lines & NusaAksara~\cite{nusaaksara} & 308 & Test only \\
-\rowcolor{tyellow} Real printed lines, second source & \textit{Kajawen}~\cite{wikisource} & 1,859 & Test only, read once \\
-\rowcolor{tpink} Real handwritten lines & NusaAksara~\cite{nusaaksara} & 437 & Test only, reported separately \\
-\rowcolor{tyellow} Human Latin transliterations & NusaAksara~\cite{nusaaksara} & 745 & Reference for the Latin CER \\
+Training text & Javanese Wikipedia~\cite{wikimedia} & 931,958 & Rendered for training \\
+Synthetic test lines & Test split, held-out font & 10,000 & Gates G1 and G2 \\
+Real printed lines & NusaAksara~\cite{nusaaksara} & 308 & Test only \\
+Real printed lines, second source & \textit{Kajawen}~\cite{wikisource} & 1,859 & Test only, read once \\
+Real handwritten lines & NusaAksara~\cite{nusaaksara} & 437 & Test only, reported separately \\
+Human Latin transliterations & NusaAksara~\cite{nusaaksara} & 745 & Reference for the Latin CER \\
 \bottomrule
 \end{tabular}
-\tablenote{Green: synthetic data. Yellow: real data used for the main results. Pink: real data outside the scope.}
 \end{table}
 
 \begin{figure*}[!t]
@@ -273,19 +269,20 @@ where $o$ is the onset of the base letter, $r$ the medial consonant from \textit
 \toprule
 \textbf{Unit} & \textbf{Javanese sign} & \textbf{Latin} \\
 \midrule
-\rowcolor{tgreen} Base letter & consonant letters, e.g. ka, nga, tha, dha & \textit{k, ng, th, dh + a} \\
-\rowcolor{tgreen} Independent letter & vowel letters, pa cerek, nga lelet & \textit{a, i, u, é, o, rê, lê} \\
-\rowcolor{tyellow} Vowel above or below & wulu, suku, pepet & \textit{i, u, ê} \\
-\rowcolor{tyellow} Vowel left and right & taling, taling with tarung & \textit{é, o} \\
-\rowcolor{tyellow} Final consonant & cecak, layar, wignyan & \textit{ng, r, h} \\
-\rowcolor{tyellow} Medial consonant & cakra, pengkal, keret & \textit{r, y, rê} \\
-\rowcolor{tyellow} Vowel killer & pangkon & removes \textit{a} \\
-\rowcolor{tpink} Foreign sounds & cecak telu on pa, wa, ja, ka, ga & \textit{f, v, z, kh, gh} \\
-\rowcolor{tpink} Special case & nya with pangkon before ca or ja & \textit{n (panci, panjênêngan)} \\
-\rowcolor{tpink} Digits and punctuation & digits, pada lingsa, pada lungsi & 0-9, comma, full stop \\
+Base letter & consonant letters, e.g. ka, nga, tha, dha & \textit{k, ng, th, dh + a} \\
+Independent letter & vowel letters, pa cerek, nga lelet & \textit{a, i, u, é, o, rê, lê} \\
+\midrule
+Vowel above or below & wulu, suku, pepet & \textit{i, u, ê} \\
+Vowel left and right & taling, taling with tarung & \textit{é, o} \\
+Final consonant & cecak, layar, wignyan & \textit{ng, r, h} \\
+Medial consonant & cakra, pengkal, keret & \textit{r, y, rê} \\
+Vowel killer & pangkon & removes \textit{a} \\
+\midrule
+Foreign sounds & cecak telu on pa, wa, ja, ka, ga & \textit{f, v, z, kh, gh} \\
+Special case & nya with pangkon before ca or ja & \textit{n (panci, panjênêngan)} \\
+Digits and punctuation & digits, pada lingsa, pada lungsi & 0-9, comma, full stop \\
 \bottomrule
 \end{tabular}
-\tablenote{Green: letters. Yellow: signs attached to a letter. Pink: special rules.}
 \end{table}
 
 \subsection{Performance Measurement}\label{sec:measure}
@@ -354,16 +351,17 @@ where $B = 10{,}000$ random permutations and $N_e$ is the number of permutations
 \toprule
 \textbf{Gate} & \textbf{Data} & \textbf{Lines} & \textbf{Result} & \textbf{Target} \\
 \midrule
-\rowcolor{tgreen} G1 & Synthetic, clean, held-out font & 10,000 & 0.23\% & $<2$\% \\
-\rowcolor{tgreen} G2 & Synthetic, heavy degradation, held-out font & 10,000 & 0.72\% & $<5$\% \\
-\rowcolor{tpink} G3 & Real lines (NusaAksara) & 745 & 20.31\% & $<8$\% \\
-\rowcolor{tyellow} & printed lines & 308 & 12.34\% & \\
-\rowcolor{tpink} & handwritten lines & 437 & 27.96\% & \\
-\rowcolor{tgreen} G4 & Tokenizer round trip & 1,034,357 & 100.00\% & 100\% \\
-\rowcolor{tyellow} -- & Second printed set (\textit{Kajawen}), read once & 1,859 & 8.50\%$^{\dagger}$ & -- \\
+G1 & Synthetic, clean, held-out font & 10,000 & 0.23\% & $<2$\% \\
+G2 & Synthetic, heavy degradation, held-out font & 10,000 & 0.72\% & $<5$\% \\
+G3 & Real lines (NusaAksara) & 745 & 20.31\% & $<8$\% \\
+& printed lines & 308 & 12.34\% & \\
+& handwritten lines & 437 & 27.96\% & \\
+G4 & Tokenizer round trip & 1,034,357 & 100.00\% & 100\% \\
+\midrule
+-- & Second printed set (\textit{Kajawen}), read once & 1,859 & 8.50\%$^{\dagger}$ & -- \\
 \bottomrule
 \end{tabular}
-\tablenote{Result: CER for G1 to G3 and, for G4, the share of corpus lines whose round trip is exact. Green: target met. Pink: target not met. Yellow: printed lines, the scope of the study. $^{\dagger}$Spaces ignored, not a gate.}
+\tablenote{Result: CER for G1 to G3 and, for G4, the share of corpus lines whose round trip is exact. Printed lines are the scope of the study. $^{\dagger}$Spaces ignored, not a gate.}
 \end{table}
 
 \subsubsection{Result in Latin Letters}\label{sec:latinresult}
@@ -379,19 +377,19 @@ where $B = 10{,}000$ random permutations and $N_e$ is the number of permutations
 \toprule
 \textbf{Input to the transliterator} & \textbf{Script CER, printed} & \textbf{Latin CER, printed} & \textbf{Latin CER, handwritten} & \textbf{Latin CER, all} \\
 \midrule
-\rowcolor{tgreen} Correct script (transliterator only) & -- & 7.09\% & 7.16\% & 7.13\% \\
-\rowcolor{tpink} Baseline recognizer, greedy & 82.18\% & 61.48\% & 97.57\% & 80.19\% \\
-\rowcolor{tyellow} Proposed recognizer, greedy & 12.34\% & 19.30\% & 33.34\% & 26.58\% \\
-\rowcolor{tyellow} Proposed recognizer, beam search + LM & 10.77\% & 16.62\% & 29.41\% & 23.25\% \\
+Correct script (transliterator only) & -- & 7.09\% & 7.16\% & 7.13\% \\
+Baseline recognizer, greedy & 82.18\% & 61.48\% & 97.57\% & 80.19\% \\
+Proposed recognizer, greedy & 12.34\% & 19.30\% & 33.34\% & 26.58\% \\
+Proposed recognizer, beam search + LM & 10.77\% & 16.62\% & 29.41\% & 23.25\% \\
 \bottomrule
 \end{tabular}
-\tablenote{Latin CER compares lower-case letters only (spaces and punctuation removed) with the human transliterations of NusaAksara. Green: transliterator alone. Pink: baseline. Yellow: proposed recognizer.}
+\tablenote{Latin CER compares lower-case letters only (spaces and punctuation removed) with the human transliterations of NusaAksara.}
 \end{table}
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.92\columnwidth]{fig4_cer}
-\caption{CER on the printed lines in Javanese script and in Latin letters for the transliterator alone on the correct script, the baseline recognizer and the proposed recognizer. Background colors follow the rows of Table~\ref{tab:latin}.}
+\caption{CER on the printed lines in Javanese script and in Latin letters for the transliterator alone on the correct script, the baseline recognizer and the proposed recognizer.}
 \label{fig:cer}
 \end{figure}
 
@@ -408,12 +406,13 @@ where $B = 10{,}000$ random permutations and $N_e$ is the number of permutations
 \toprule
 \textbf{Method} & \textbf{Type} & \textbf{NED} & \textbf{CER} & \textbf{$\Delta$CER [95\% CI]} & \textbf{Exact lines} \\
 \midrule
-\rowcolor{tgreen} CRNN-CTC, greedy (proposed) & ours & 12.22\% & 12.34\% & reference & 11.69\% \\
-\rowcolor{tgreen} CRNN-CTC, beam search + character LM (proposed) & ours & 10.68\% & 10.77\% & $-1.56$ [$-2.00$, $-1.13$] & 14.94\% \\
-\rowcolor{tyellow} Claude Opus 5.5 & VLM, zero-shot & 77.23\% & 83.61\% & $+71.27$ [$+69.25$, $+73.00$] & 0.00\% \\
-\rowcolor{tyellow} GPT-5.6 Sol & VLM, zero-shot & 85.42\% & 94.13\% & $+81.79$ [$+78.84$, $+84.45$] & 0.00\% \\
-\rowcolor{tyellow} GPT-4o & VLM, zero-shot & 85.99\% & 111.97\% & $+99.63$ [$+89.57$, $+112.06$] & 0.00\% \\
-\rowcolor{tpink} Tesseract 5.4 (Latin-script Javanese model) & general OCR & 99.72\% & 109.33\% & $+96.99$ [$+93.74$, $+100.09$] & 0.00\% \\
+CRNN-CTC, greedy (proposed) & ours & 12.22\% & 12.34\% & reference & 11.69\% \\
+CRNN-CTC, beam search + character LM (proposed) & ours & 10.68\% & 10.77\% & $-1.56$ [$-2.00$, $-1.13$] & 14.94\% \\
+\midrule
+Claude Opus 5.5 & VLM, zero-shot & 77.23\% & 83.61\% & $+71.27$ [$+69.25$, $+73.00$] & 0.00\% \\
+GPT-5.6 Sol & VLM, zero-shot & 85.42\% & 94.13\% & $+81.79$ [$+78.84$, $+84.45$] & 0.00\% \\
+GPT-4o & VLM, zero-shot & 85.99\% & 111.97\% & $+99.63$ [$+89.57$, $+112.06$] & 0.00\% \\
+Tesseract 5.4 (Latin-script Javanese model) & general OCR & 99.72\% & 109.33\% & $+96.99$ [$+93.74$, $+100.09$] & 0.00\% \\
 \bottomrule
 \end{tabular}
 \tablenote{NED: normalized edit distance~\eqref{eq:ned}. CER can exceed 100\% because insertions are not capped. $\Delta$CER: method minus the proposed recognizer with greedy decoding on the same lines, in percentage points, with a 95\% bootstrap CI over pages. Exact lines: share of printed lines read without error. Each comparator read the lines once, whereas our models were evaluated on them at least 85 times, so our figures may be optimistic.}
@@ -434,19 +433,22 @@ where $B = 10{,}000$ random permutations and $N_e$ is the number of permutations
 \cmidrule(lr){2-5}\cmidrule(l){6-7}
 \textbf{Arm} & \textbf{Mean} & \textbf{$\Delta$ [95\% CI]} & \textbf{$\Delta_{\mathrm{ns}}$} & \textbf{Latin} & \textbf{Mean} & \textbf{$\Delta$ [95\% CI]} \\
 \midrule
-\rowcolor{tgreen} Full recipe & 15.97 & reference & -- & 22.85 & 10.17 & reference \\
-\rowcolor{tyellow} No extra fonts & 28.81 & $+12.84^{\ast}$ [$+10.41$, $+15.50$] & $+12.53^{\ast}$ & 34.51 & 21.32 & $+11.15^{\ast}$ [$+5.70$, $+17.55$] \\
-\rowcolor{tyellow} No syllable spacing & 32.84 & $+16.88^{\ast}$ [$+14.22$, $+19.26$] & $+0.76$ & 22.56 & 10.38 & $+0.21^{\ast\dagger}$ [$+0.03$, $+0.38$] \\
-\rowcolor{tyellow} No standard spelling & 16.31 & $+0.34$ [$-0.10$, $+0.78$] & $+0.35$ & 23.10 & 11.11 & $+0.95^{\ast}$ [$+0.79$, $+1.12$] \\
-\rowcolor{tyellow} No scan-like degradations & 48.89 & $+32.93^{\ast}$ [$+27.48$, $+39.41$] & $+31.90^{\ast}$ & 49.28 & 19.27 & $+9.10^{\ast}$ [$+7.58$, $+10.82$] \\
-\rowcolor{tyellow} No space removal & 16.29 & $+0.33$ [$-0.11$, $+0.72$] & $+0.18$ & 23.00 & 10.75 & $+0.58^{\ast}$ [$+0.47$, $+0.72$] \\
-\rowcolor{tyellow} None of the factors$^{c}$ & 89.51 & $+73.55^{\ast}$ [$+69.62$, $+77.78$] & $+49.14^{\ast}$ & 65.93 & 47.89 & $+37.72^{\ast}$ [$+33.66$, $+42.20$] \\
-\rowcolor{tblue} Logical order$^{a}$ & 15.60 & $-0.37$ [$-0.89$, $+0.10$] & $-0.35$ & 22.36 & 10.43 & $+0.26^{\ast\dagger\ddagger}$ [$+0.07$, $+0.46$] \\
-\rowcolor{tpink} kraken, default network$^{b}$ & 14.71 & $-1.25$ [$-3.63$, $+1.07$] & $-1.43$ & 20.84 & 12.20 & $+2.04^{\ast}$ [$+1.33$, $+2.64$] \\
-\rowcolor{tpink} kraken, width stride 4$^{b}$ & 13.45 & $-2.52^{\ast}$ [$-4.77$, $-0.42$] & $-2.67^{\ast}$ & 19.25 & 11.31 & $+1.14^{\ast}$ [$+0.52$, $+1.68$] \\
+Full recipe & 15.97 & reference & -- & 22.85 & 10.17 & reference \\
+\midrule
+No extra fonts & 28.81 & $+12.84^{\ast}$ [$+10.41$, $+15.50$] & $+12.53^{\ast}$ & 34.51 & 21.32 & $+11.15^{\ast}$ [$+5.70$, $+17.55$] \\
+No syllable spacing & 32.84 & $+16.88^{\ast}$ [$+14.22$, $+19.26$] & $+0.76$ & 22.56 & 10.38 & $+0.21^{\ast\dagger}$ [$+0.03$, $+0.38$] \\
+No standard spelling & 16.31 & $+0.34$ [$-0.10$, $+0.78$] & $+0.35$ & 23.10 & 11.11 & $+0.95^{\ast}$ [$+0.79$, $+1.12$] \\
+No scan-like degradations & 48.89 & $+32.93^{\ast}$ [$+27.48$, $+39.41$] & $+31.90^{\ast}$ & 49.28 & 19.27 & $+9.10^{\ast}$ [$+7.58$, $+10.82$] \\
+No space removal & 16.29 & $+0.33$ [$-0.11$, $+0.72$] & $+0.18$ & 23.00 & 10.75 & $+0.58^{\ast}$ [$+0.47$, $+0.72$] \\
+None of the factors$^{c}$ & 89.51 & $+73.55^{\ast}$ [$+69.62$, $+77.78$] & $+49.14^{\ast}$ & 65.93 & 47.89 & $+37.72^{\ast}$ [$+33.66$, $+42.20$] \\
+\midrule
+Logical order$^{a}$ & 15.60 & $-0.37$ [$-0.89$, $+0.10$] & $-0.35$ & 22.36 & 10.43 & $+0.26^{\ast\dagger\ddagger}$ [$+0.07$, $+0.46$] \\
+\midrule
+kraken, default network$^{b}$ & 14.71 & $-1.25$ [$-3.63$, $+1.07$] & $-1.43$ & 20.84 & 12.20 & $+2.04^{\ast}$ [$+1.33$, $+2.64$] \\
+kraken, width stride 4$^{b}$ & 13.45 & $-2.52^{\ast}$ [$-4.77$, $-0.42$] & $-2.67^{\ast}$ & 19.25 & 11.31 & $+1.14^{\ast}$ [$+0.52$, $+1.68$] \\
 \bottomrule
 \end{tabular}
-\tablenote{Mean over three seeds (standard deviation of the full recipe: 0.27 and 0.15). $\Delta$: arm minus full recipe, mean of the seed-wise differences (points), 95\% page-bootstrap CI. $\Delta_{\mathrm{ns}}$: the same with spaces removed from the output. Latin: Latin CER on the printed lines (added after the analysis rules were fixed). \textit{Kajawen} ignores spaces. Green: reference. Yellow: factors left out. Blue: other target order. Pink: other recognizer. $^{\ast}$Established (Section~\ref{sec:criterion}). $^{\dagger}$The hierarchical bootstrap includes zero. $^{\ddagger}$Not established with one alternative aligner. $^{a}$Own base model trained on logical order. $^{b}$Different recognizer, same data and budget. $^{c}$Data of the baseline (two core fonts, no degradation, no space removal, spacing or standard spelling) with the steps and schedule of the full recipe.}
+\tablenote{Mean over three seeds (standard deviation of the full recipe: 0.27 and 0.15). $\Delta$: arm minus full recipe, mean of the seed-wise differences (points), 95\% page-bootstrap CI. $\Delta_{\mathrm{ns}}$: the same with spaces removed from the output. Latin: Latin CER on the printed lines (added after the analysis rules were fixed). \textit{Kajawen} ignores spaces. $^{\ast}$Established (Section~\ref{sec:criterion}). $^{\dagger}$The hierarchical bootstrap includes zero. $^{\ddagger}$Not established with one alternative aligner. $^{a}$Own base model trained on logical order. $^{b}$Different recognizer, same data and budget. $^{c}$Data of the baseline (two core fonts, no degradation, no space removal, spacing or standard spelling) with the steps and schedule of the full recipe.}
 \end{table*}
 
 \subsubsection{Visual versus Logical Order}
@@ -471,7 +473,7 @@ The Transformer encoder with CTC matches the BiLSTM after the base stage and is 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig5_errors}
-\caption{Output of the proposed recognizer on four \textit{Kajawen} lines, the lines at the 25th (a), 50th (b), 75th (c) and 90th (d) percentile of the line CER among kept lines of 30 to 55 characters. For each line: the crop, the label (a Wikisource transcription, mostly unproofread), the recognizer output with syllables that differ from the label shaded (a red triangle marks a missing syllable) and the Latin output, in which red letters differ from the transliterated label. NusaAksara lines are not reproduced because of its non-commercial license.}
+\caption{Output of the proposed recognizer on four \textit{Kajawen} lines, the lines at the 25th (a), 50th (b), 75th (c) and 90th (d) percentile of the line CER among kept lines of 30 to 55 characters. For each line: the crop, the label (a Wikisource transcription, mostly unproofread), the recognizer output with syllables that differ from the label shaded (a triangle marks a missing syllable) and the Latin output, in which bold underlined letters differ from the transliterated label. NusaAksara lines are not reproduced because of its non-commercial license.}
 \label{fig:errors}
 \end{figure*}
 
@@ -500,17 +502,17 @@ The remaining error on real print can come from how the text looks or from what 
 \toprule
 \textbf{Compared} & \textbf{Lines} & \textbf{Criterion} & \textbf{Rule first} & \textbf{Outcome} \\
 \midrule
-\rowcolor{tpink} Extra fonts or core fonts only & 745 & G3 CER & No & Extra fonts \\
-\rowcolor{tgreen} Rare-character insertion or none & 745 & Recall of rare characters, false outputs & Yes & None \\
-\rowcolor{tgreen} Syllable spacing, with or without rare characters, or none & 745 & Spurious spaces, CER with spaces ignored & Yes & Spacing, no insertion \\
-\rowcolor{tgreen} Standard spelling or none & 745 & Recall of five standard forms & Yes & Standard spelling \\
-\rowcolor{tgreen} Slanted rendering or none & 308 & Printed-line CER & Yes & None \\
-\rowcolor{tgreen} Rare-character insertion or none, again & 308 & Printed-line CER & Yes & None \\
-\rowcolor{tgreen} Fragments of neighboring lines or none & 308 & Printed-line CER & Yes & None \\
-\rowcolor{tpink} Official model: last training stage or the one before & 745 & G1 to G3, printed-line CER & No & Last stage \\
+Extra fonts or core fonts only & 745 & G3 CER & No & Extra fonts \\
+Rare-character insertion or none & 745 & Recall of rare characters, false outputs & Yes & None \\
+Syllable spacing, with or without rare characters, or none & 745 & Spurious spaces, CER with spaces ignored & Yes & Spacing, no insertion \\
+Standard spelling or none & 745 & Recall of five standard forms & Yes & Standard spelling \\
+Slanted rendering or none & 308 & Printed-line CER & Yes & None \\
+Rare-character insertion or none, again & 308 & Printed-line CER & Yes & None \\
+Fragments of neighboring lines or none & 308 & Printed-line CER & Yes & None \\
+Official model: last training stage or the one before & 745 & G1 to G3, printed-line CER & No & Last stage \\
 \bottomrule
 \end{tabular}
-\tablenote{Lines: NusaAksara lines on which the comparison was read. Rule first: the analysis rule was written down before the numbers existed. Green: rule written first. Pink: decided after seeing the results. One further choice, of the checkpoint from which the last treatment continued, was also made after seeing results and did not change the official model.}
+\tablenote{Lines: NusaAksara lines on which the comparison was read. Rule first: the analysis rule was written down before the numbers existed. One further choice, of the checkpoint from which the last treatment continued, was also made after seeing results and did not change the official model.}
 \end{table}
 
 \subsubsection{Limitations}

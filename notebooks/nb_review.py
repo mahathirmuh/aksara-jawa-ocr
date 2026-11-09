@@ -356,9 +356,10 @@ def fig5(run: str = OFFICIAL, lo: int = 30, hi: int = 55) -> dict:
     size, crop_h, left, max_w, row_gap = 40, 62, 118, 1300, 26
     jv = load_font(noto, size)
     latin_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 25)
+    latin_bold = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 25)
     tag_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
     jv_h, lat_h = 112, 40
-    red, pink = (200, 0, 0), (255, 196, 196)
+    mark, shade = (0, 0, 0), (222, 222, 222)   # hitam-putih: suku kata galat diarsir, huruf galat tebal bergaris bawah
     blocks = []
     for tag, r in zip("abcd", picks):
         block = Image.new("RGB", (left + max_w, crop_h + 2 * jv_h + lat_h + row_gap + 14), "white")
@@ -378,10 +379,10 @@ def fig5(run: str = OFFICIAL, lo: int = 30, hi: int = 55) -> dict:
         for seg in syllable_diff(r["ref"], r["hyp"]):
             if seg["s"] == "del":   # suku kata label yang tidak terbaca: segitiga di posisinya
                 x = left + (origins[i][1] if i < len(origins) else jv.getlength(r["hyp"]))
-                draw.polygon([(x - 7, yy + 104), (x + 7, yy + 104), (x, yy + 90)], fill=red)
+                draw.polygon([(x - 7, yy + 104), (x + 7, yy + 104), (x, yy + 90)], fill=mark)
                 continue
             if seg["s"] != "ok":
-                draw.rectangle([left + origins[i][1], yy + 4, left + ends[i], yy + 100], fill=pink)
+                draw.rectangle([left + origins[i][1], yy + 4, left + ends[i], yy + 100], fill=shade)
             i += 1
         draw.text((left, yy), r["hyp"], fill="black", font=jv)
         yy += jv_h
@@ -390,8 +391,11 @@ def fig5(run: str = OFFICIAL, lo: int = 30, hi: int = 55) -> dict:
         wrong = {j for t, _, j in Levenshtein.editops(ref_lat, hyp_lat) if t in ("replace", "insert")}
         x = left
         for j, ch in enumerate(hyp_lat):
-            draw.text((x, yy + 2), ch, fill=red if j in wrong else "black", font=latin_font)
-            x += latin_font.getlength(ch)
+            font_j = latin_bold if j in wrong else latin_font
+            draw.text((x, yy + 2), ch, fill="black", font=font_j)
+            if j in wrong:
+                draw.line([(x, yy + 33), (x + font_j.getlength(ch), yy + 33)], fill="black", width=2)
+            x += font_j.getlength(ch)
         bbox = ImageChops.invert(block.convert("L")).getbbox()
         blocks.append(block.crop((0, 0, bbox[2] + 6, block.height)))
     col = max(b.width for b in blocks)

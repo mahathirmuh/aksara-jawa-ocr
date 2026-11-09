@@ -908,7 +908,7 @@ Ini keputusan desain yang sudah diargumentasikan di PLAN.md §3, bukan preferens
   tidak diubah) = struktur, judul, penulis, gaya templat, dan angka v3, ditambah tabel state of the art (Tabel I, bagian II-F) dan hasil fase 12-14
   (Kajawen, tiga seed, urutan logis, kraken). Tata letak: `article` + geometry 8 x 10,875 in + titlesec/fancyhdr/caption (ieeeaccess.cls tidak
   ada di sini); logo IEEE Access tidak ditiru, placeholder templat tetap. Rujukan diurutkan menurut kutipan pertama (`out/tmp/baseline/sort_bib.py`).
-  Gambar 1, 2 = raster dari PDF v3; Gambar 3, 4 = `scripts/fig_v4.py`; Gambar 3 TANPA citra NusaAksara (baris nyata = Kajawen, domain publik).
+  Gambar 1-4 = `scripts/fig_v4.py` (sejak 2026-11-09 tabel dan gambar hitam-putih atas permintaan user, tanpa `\rowcolor`; Gambar 1 dan 2 digambar ulang dari isi draf v3); Gambar 3 TANPA citra NusaAksara (baris nyata = Kajawen, domain publik).
   **Beda isi dari v3:** "visual order is the key" dicabut (fase 13: urutan logis setara; urutan visual = pilihan desain); pembacaan NusaAksara 58 -> 79;
   abstrak, kontribusi, skenario 4-5, hasil, batasan, dan kesimpulan diperluas; pernyataan celah penelitian disesuaikan dengan NusaAksara yang memang
   mengukur model umum (yang belum ada: pengenal tanpa pemotongan + transliterator pada baris nyata). Judul v3 dipertahankan walau "Visual-Order" bukan
