@@ -1,6 +1,7 @@
 """Unduh PDF asli Kajawen (Wikimedia Commons) untuk halaman terpilih dan render halaman itu pada resolusi pindaian asli.
 
   python kajawen_pages.py           # -> pdf/<berkas>.pdf, pages/<terbitan>_p<N>.png (abu-abu), pages.json
+  python kajawen_pages.py selection_fresh.json   # fase 16: halaman set uji segar ditambahkan ke pages.json
 """
 
 import json
@@ -50,11 +51,13 @@ def native_ppi(pdf: Path, page: int) -> tuple[int, int]:
     return int(best[12]), int(best[13])
 
 
-def main() -> None:
-    sel = json.loads((HERE / "selection.json").read_text(encoding="utf-8"))["pages"]
+def main(selection: str = "selection.json") -> None:
+    """Render halaman di berkas pilihan; pages.json DITAMBAH (halaman lama tetap), supaya set segar fase 16 ikut terdaftar."""
+    sel = json.loads((HERE / selection).read_text(encoding="utf-8"))["pages"]
     (HERE / "pdf").mkdir(exist_ok=True)
     (HERE / "pages").mkdir(exist_ok=True)
-    meta = {}
+    meta_path = HERE / "pages.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     files = sorted({t.split(":", 1)[1].rsplit("/", 1)[0] for t in sel})
     sources = {}
     for f in files:
@@ -72,8 +75,10 @@ def main() -> None:
                             str(pdf), str(out.with_suffix(""))], check=True)
         meta[key] = {"title": title, "file": f, "page": int(n), "ppi": [rx, ry], **sources[f]}
         print("render", key, rx, ry, flush=True)
-    (HERE / "pages.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(*sys.argv[1:])
