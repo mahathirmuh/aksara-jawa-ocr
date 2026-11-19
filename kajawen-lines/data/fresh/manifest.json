@@ -1,0 +1,650 @@
+{
+ "aligner": {
+  "checkpoint": "/home/s2_giga/mahathir/trial/aksara-jawa-ocr/out/checkpoints/align_s4/last.pt",
+  "sha1": "84352f77621e"
+ },
+ "rules": {
+  "javanese_only": "label DAN jendela calon kedua batasnya hanya karakter blok aksara Jawa U+A980-U+A9DF (tanpa huruf Latin, angka Arab, tanda baca Latin); jendela ditambahkan sesudah uji pengembangan: kata Latin di tepi baris tidak bisa dinilai CTC dan terlempar ke baris tetangga",
+  "no_javanese_digits": "label tanpa angka Jawa: cetakan Kajawen memakai angka Latin, transkripsi sering menggantinya dengan angka Jawa berpada pangkat (ditambahkan sesudah uji pengembangan)",
+  "min_len": 5,
+  "max_height_pitch": 1.6,
+  "max_aligner_cer": 0.5,
+  "max_window": 12,
+  "min_anchor_run": 3,
+  "anchor_reach": 4,
+  "free_boundary": "baris di ujung rantai (batas hanya berjangkar satu sisi: awal halaman, sesudah baris sampah/hilang) dibuang"
+ },
+ "counts": {
+  "lines": 2639,
+  "no_match": 230,
+  "non_javanese": 191,
+  "short": 1,
+  "tall": 25,
+  "aligner_cer": 13,
+  "free_boundary": 419,
+  "digits": 2,
+  "kept": 1758
+ },
+ "pages": 44,
+ "kept_pages": 42,
+ "chars": 62426,
+ "sources": {
+  "1927-02-10_p07": {
+   "title": "Page:Kajawen 06 1927-02-10.pdf/7",
+   "file": "Kajawen 06 1927-02-10.pdf",
+   "page": 7,
+   "ppi": [
+    338,
+    352
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Kajawen_06_1927-02-10.pdf",
+   "size": 49996244,
+   "sha1": "4bf2cb11b2f098ef7f902b05cfa2dfbdf54e512e",
+   "revid": 1347075,
+   "quality": 1
+  },
+  "1927-02-10_p15": {
+   "title": "Page:Kajawen 06 1927-02-10.pdf/15",
+   "file": "Kajawen 06 1927-02-10.pdf",
+   "page": 15,
+   "ppi": [
+    338,
+    352
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Kajawen_06_1927-02-10.pdf",
+   "size": 49996244,
+   "sha1": "4bf2cb11b2f098ef7f902b05cfa2dfbdf54e512e",
+   "revid": 1346508,
+   "quality": 1
+  },
+  "1927-05-26_p07": {
+   "title": "Page:Kajawen 21 1927-05-26.pdf/7",
+   "file": "Kajawen 21 1927-05-26.pdf",
+   "page": 7,
+   "ppi": [
+    344,
+    352
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Kajawen_21_1927-05-26.pdf",
+   "size": 55456737,
+   "sha1": "f3dfb1657440349625d785c445071ca73573559d",
+   "revid": 886404,
+   "quality": 1
+  },
+  "1927-05-26_p11": {
+   "title": "Page:Kajawen 21 1927-05-26.pdf/11",
+   "file": "Kajawen 21 1927-05-26.pdf",
+   "page": 11,
+   "ppi": [
+    344,
+    352
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Kajawen_21_1927-05-26.pdf",
+   "size": 55456737,
+   "sha1": "f3dfb1657440349625d785c445071ca73573559d",
+   "revid": 886408,
+   "quality": 1
+  },
+  "1927-06-30_p15": {
+   "title": "Page:Kajawen 26 1927-06-30.pdf/15",
+   "file": "Kajawen 26 1927-06-30.pdf",
+   "page": 15,
+   "ppi": [
+    350,
+    352
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Kajawen_26_1927-06-30.pdf",
+   "size": 46509310,
+   "sha1": "0ab58dd459f988508b3de234f2111f2f79e3ecef",
+   "revid": 869911,
+   "quality": 1
+  },
+  "1927-06-30_p16": {
+   "title": "Page:Kajawen 26 1927-06-30.pdf/16",
+   "file": "Kajawen 26 1927-06-30.pdf",
+   "page": 16,
+   "ppi": [
+    350,
+    352
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Kajawen_26_1927-06-30.pdf",
+   "size": 46509310,
+   "sha1": "0ab58dd459f988508b3de234f2111f2f79e3ecef",
+   "revid": 869912,
+   "quality": 1
+  },
+  "1927-08-04_p17": {
+   "title": "Page:Kajawen 31 1927-08-04.pdf/17",
+   "file": "Kajawen 31 1927-08-04.pdf",
+   "page": 17,
+   "ppi": [
+    344,
+    362
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Kajawen_31_1927-08-04.pdf",
+   "size": 52919327,
+   "sha1": "e1f73ac592bc859a7c9ab0e822d11a723e7f8728",
+   "revid": 869934,
+   "quality": 1
+  },
+  "1927-08-04_p18": {
+   "title": "Page:Kajawen 31 1927-08-04.pdf/18",
+   "file": "Kajawen 31 1927-08-04.pdf",
+   "page": 18,
+   "ppi": [
+    344,
+    362
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Kajawen_31_1927-08-04.pdf",
+   "size": 52919327,
+   "sha1": "e1f73ac592bc859a7c9ab0e822d11a723e7f8728",
+   "revid": 869935,
+   "quality": 1
+  },
+  "1927-08-25_p04": {
+   "title": "Page:Kajawen 34 1927-08-25.pdf/4",
+   "file": "Kajawen 34 1927-08-25.pdf",
+   "page": 4,
+   "ppi": [
+    357,
+    357
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Kajawen_34_1927-08-25.pdf",
+   "size": 51165765,
+   "sha1": "d547a0e8b17245b5d52d72c6ab9505a1c4dabb48",
+   "revid": 870036,
+   "quality": 1
+  },
+  "1927-08-25_p07": {
+   "title": "Page:Kajawen 34 1927-08-25.pdf/7",
+   "file": "Kajawen 34 1927-08-25.pdf",
+   "page": 7,
+   "ppi": [
+    357,
+    357
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Kajawen_34_1927-08-25.pdf",
+   "size": 51165765,
+   "sha1": "d547a0e8b17245b5d52d72c6ab9505a1c4dabb48",
+   "revid": 870041,
+   "quality": 1
+  },
+  "1927-09-01_p04": {
+   "title": "Page:Kajawen 35 1927-09-01.pdf/4",
+   "file": "Kajawen 35 1927-09-01.pdf",
+   "page": 4,
+   "ppi": [
+    340,
+    355
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Kajawen_35_1927-09-01.pdf",
+   "size": 50849734,
+   "sha1": "0d41c90d0ae792725c700a9a894df31f34bb727c",
+   "revid": 869938,
+   "quality": 1
+  },
+  "1927-09-01_p16": {
+   "title": "Page:Kajawen 35 1927-09-01.pdf/16",
+   "file": "Kajawen 35 1927-09-01.pdf",
+   "page": 16,
+   "ppi": [
+    340,
+    355
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Kajawen_35_1927-09-01.pdf",
+   "size": 50849734,
+   "sha1": "0d41c90d0ae792725c700a9a894df31f34bb727c",
+   "revid": 869950,
+   "quality": 1
+  },
+  "1927-09-15_p10": {
+   "title": "Page:Kajawen 37 1927-09-15.pdf/10",
+   "file": "Kajawen 37 1927-09-15.pdf",
+   "page": 10,
+   "ppi": [
+    338,
+    352
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Kajawen_37_1927-09-15.pdf",
+   "size": 50336601,
+   "sha1": "aa82906307292439084a0fcaed004458f221df7e",
+   "revid": 869964,
+   "quality": 1
+  },
+  "1927-09-15_p16": {
+   "title": "Page:Kajawen 37 1927-09-15.pdf/16",
+   "file": "Kajawen 37 1927-09-15.pdf",
+   "page": 16,
+   "ppi": [
+    338,
+    352
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Kajawen_37_1927-09-15.pdf",
+   "size": 50336601,
+   "sha1": "aa82906307292439084a0fcaed004458f221df7e",
+   "revid": 869970,
+   "quality": 1
+  },
+  "1927-10-06_p14": {
+   "title": "Page:Kajawen 40 1927-10-06.pdf/14",
+   "file": "Kajawen 40 1927-10-06.pdf",
+   "page": 14,
+   "ppi": [
+    338,
+    348
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Kajawen_40_1927-10-06.pdf",
+   "size": 49627875,
+   "sha1": "2b7e268aba33265a94b779bbb35ffd7131fa498f",
+   "revid": 869990,
+   "quality": 1
+  },
+  "1927-10-06_p15": {
+   "title": "Page:Kajawen 40 1927-10-06.pdf/15",
+   "file": "Kajawen 40 1927-10-06.pdf",
+   "page": 15,
+   "ppi": [
+    338,
+    348
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Kajawen_40_1927-10-06.pdf",
+   "size": 49627875,
+   "sha1": "2b7e268aba33265a94b779bbb35ffd7131fa498f",
+   "revid": 869991,
+   "quality": 1
+  },
+  "1927-10-13_p04": {
+   "title": "Page:Kajawen 41 1927-10-13.pdf/4",
+   "file": "Kajawen 41 1927-10-13.pdf",
+   "page": 4,
+   "ppi": [
+    339,
+    347
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Kajawen_41_1927-10-13.pdf",
+   "size": 51039643,
+   "sha1": "8fd271a2f4ccf9fc41509a5d8ced7f739b98b126",
+   "revid": 870001,
+   "quality": 1
+  },
+  "1927-10-13_p17": {
+   "title": "Page:Kajawen 41 1927-10-13.pdf/17",
+   "file": "Kajawen 41 1927-10-13.pdf",
+   "page": 17,
+   "ppi": [
+    339,
+    347
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Kajawen_41_1927-10-13.pdf",
+   "size": 51039643,
+   "sha1": "8fd271a2f4ccf9fc41509a5d8ced7f739b98b126",
+   "revid": 870012,
+   "quality": 1
+  },
+  "1927-10-27_p09": {
+   "title": "Page:Kajawen 43 1927-10-27.pdf/9",
+   "file": "Kajawen 43 1927-10-27.pdf",
+   "page": 9,
+   "ppi": [
+    335,
+    344
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Kajawen_43_1927-10-27.pdf",
+   "size": 50577610,
+   "sha1": "d2bf5414148b85129261f764fc24075aab5f11ed",
+   "revid": 870021,
+   "quality": 1
+  },
+  "1927-10-27_p12": {
+   "title": "Page:Kajawen 43 1927-10-27.pdf/12",
+   "file": "Kajawen 43 1927-10-27.pdf",
+   "page": 12,
+   "ppi": [
+    335,
+    344
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Kajawen_43_1927-10-27.pdf",
+   "size": 50577610,
+   "sha1": "d2bf5414148b85129261f764fc24075aab5f11ed",
+   "revid": 870024,
+   "quality": 1
+  },
+  "1927-12-15_p11": {
+   "title": "Page:Kajawen 50 1927-12-15.pdf/11",
+   "file": "Kajawen 50 1927-12-15.pdf",
+   "page": 11,
+   "ppi": [
+    338,
+    357
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Kajawen_50_1927-12-15.pdf",
+   "size": 50712406,
+   "sha1": "517c8d130c467590fa393a497601acbca148537f",
+   "revid": 972447,
+   "quality": 1
+  },
+  "1927-12-15_p14": {
+   "title": "Page:Kajawen 50 1927-12-15.pdf/14",
+   "file": "Kajawen 50 1927-12-15.pdf",
+   "page": 14,
+   "ppi": [
+    338,
+    357
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Kajawen_50_1927-12-15.pdf",
+   "size": 50712406,
+   "sha1": "517c8d130c467590fa393a497601acbca148537f",
+   "revid": 870170,
+   "quality": 1
+  },
+  "1927-12-29_p07": {
+   "title": "Page:Kajawen 52 1927-12-29.pdf/7",
+   "file": "Kajawen 52 1927-12-29.pdf",
+   "page": 7,
+   "ppi": [
+    338,
+    354
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Kajawen_52_1927-12-29.pdf",
+   "size": 50091207,
+   "sha1": "05c5422a946eba0d68d7b0f1459f428f37ba4a5c",
+   "revid": 870395,
+   "quality": 1
+  },
+  "1927-12-29_p08": {
+   "title": "Page:Kajawen 52 1927-12-29.pdf/8",
+   "file": "Kajawen 52 1927-12-29.pdf",
+   "page": 8,
+   "ppi": [
+    338,
+    354
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Kajawen_52_1927-12-29.pdf",
+   "size": 50091207,
+   "sha1": "05c5422a946eba0d68d7b0f1459f428f37ba4a5c",
+   "revid": 870398,
+   "quality": 1
+  },
+  "1928-01-04_p02": {
+   "title": "Page:Kajawen 01 1928-01-04.pdf/2",
+   "file": "Kajawen 01 1928-01-04.pdf",
+   "page": 2,
+   "ppi": [
+    451,
+    452
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Kajawen_01_1928-01-04.pdf",
+   "size": 32898978,
+   "sha1": "fdaedd2e4a9489b1aa1bc050a48b4c2a8c59a379",
+   "revid": 1356092,
+   "quality": 1
+  },
+  "1928-01-04_p16": {
+   "title": "Page:Kajawen 01 1928-01-04.pdf/16",
+   "file": "Kajawen 01 1928-01-04.pdf",
+   "page": 16,
+   "ppi": [
+    451,
+    452
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Kajawen_01_1928-01-04.pdf",
+   "size": 32898978,
+   "sha1": "fdaedd2e4a9489b1aa1bc050a48b4c2a8c59a379",
+   "revid": 882029,
+   "quality": 1
+  },
+  "1928-01-07_p05": {
+   "title": "Page:Kajawen 02 1928-01-07.pdf/5",
+   "file": "Kajawen 02 1928-01-07.pdf",
+   "page": 5,
+   "ppi": [
+    459,
+    459
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Kajawen_02_1928-01-07.pdf",
+   "size": 43320733,
+   "sha1": "9bdc212e26a23bf69966481b508390201d036984",
+   "revid": 882039,
+   "quality": 1
+  },
+  "1928-01-07_p22": {
+   "title": "Page:Kajawen 02 1928-01-07.pdf/22",
+   "file": "Kajawen 02 1928-01-07.pdf",
+   "page": 22,
+   "ppi": [
+    459,
+    459
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Kajawen_02_1928-01-07.pdf",
+   "size": 43320733,
+   "sha1": "9bdc212e26a23bf69966481b508390201d036984",
+   "revid": 882056,
+   "quality": 1
+  },
+  "1928-01-11_p09": {
+   "title": "Page:Kajawen 03 1928-01-11.pdf/9",
+   "file": "Kajawen 03 1928-01-11.pdf",
+   "page": 9,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Kajawen_03_1928-01-11.pdf",
+   "size": 42318828,
+   "sha1": "4bcb74e5e692e32b68357d764b9416b53f766600",
+   "revid": 882071,
+   "quality": 1
+  },
+  "1928-01-11_p16": {
+   "title": "Page:Kajawen 03 1928-01-11.pdf/16",
+   "file": "Kajawen 03 1928-01-11.pdf",
+   "page": 16,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Kajawen_03_1928-01-11.pdf",
+   "size": 42318828,
+   "sha1": "4bcb74e5e692e32b68357d764b9416b53f766600",
+   "revid": 882078,
+   "quality": 1
+  },
+  "1928-01-14_p14": {
+   "title": "Page:Kajawen 04 1928-01-14.pdf/14",
+   "file": "Kajawen 04 1928-01-14.pdf",
+   "page": 14,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Kajawen_04_1928-01-14.pdf",
+   "size": 39796653,
+   "sha1": "88927c1d12327fc628f501584b11cd9999b6ac10",
+   "revid": 886386,
+   "quality": 1
+  },
+  "1928-01-14_p16": {
+   "title": "Page:Kajawen 04 1928-01-14.pdf/16",
+   "file": "Kajawen 04 1928-01-14.pdf",
+   "page": 16,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Kajawen_04_1928-01-14.pdf",
+   "size": 39796653,
+   "sha1": "88927c1d12327fc628f501584b11cd9999b6ac10",
+   "revid": 886388,
+   "quality": 1
+  },
+  "1928-01-18_p06": {
+   "title": "Page:Kajawen 05 1928-01-18.pdf/6",
+   "file": "Kajawen 05 1928-01-18.pdf",
+   "page": 6,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Kajawen_05_1928-01-18.pdf",
+   "size": 40107000,
+   "sha1": "6dfe4de99ad88ce25551ba32db1647f496e0a362",
+   "revid": 887142,
+   "quality": 1
+  },
+  "1928-01-18_p15": {
+   "title": "Page:Kajawen 05 1928-01-18.pdf/15",
+   "file": "Kajawen 05 1928-01-18.pdf",
+   "page": 15,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Kajawen_05_1928-01-18.pdf",
+   "size": 40107000,
+   "sha1": "6dfe4de99ad88ce25551ba32db1647f496e0a362",
+   "revid": 882128,
+   "quality": 1
+  },
+  "1928-01-21_p07": {
+   "title": "Page:Kajawen 06 1928-01-21.pdf/7",
+   "file": "Kajawen 06 1928-01-21.pdf",
+   "page": 7,
+   "ppi": [
+    465,
+    465
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Kajawen_06_1928-01-21.pdf",
+   "size": 35768078,
+   "sha1": "0916e302bfbfc637e1ccde8f6796b191271dc37a",
+   "revid": 886457,
+   "quality": 1
+  },
+  "1928-01-21_p14": {
+   "title": "Page:Kajawen 06 1928-01-21.pdf/14",
+   "file": "Kajawen 06 1928-01-21.pdf",
+   "page": 14,
+   "ppi": [
+    465,
+    465
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Kajawen_06_1928-01-21.pdf",
+   "size": 35768078,
+   "sha1": "0916e302bfbfc637e1ccde8f6796b191271dc37a",
+   "revid": 886918,
+   "quality": 1
+  },
+  "1928-01-25_p13": {
+   "title": "Page:Kajawen 07 1928-01-25.pdf/13",
+   "file": "Kajawen 07 1928-01-25.pdf",
+   "page": 13,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Kajawen_07_1928-01-25.pdf",
+   "size": 40156462,
+   "sha1": "618d79edccbde2303347ef593b57e4ad796cabf5",
+   "revid": 890273,
+   "quality": 1
+  },
+  "1928-01-25_p22": {
+   "title": "Page:Kajawen 07 1928-01-25.pdf/22",
+   "file": "Kajawen 07 1928-01-25.pdf",
+   "page": 22,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Kajawen_07_1928-01-25.pdf",
+   "size": 40156462,
+   "sha1": "618d79edccbde2303347ef593b57e4ad796cabf5",
+   "revid": 891022,
+   "quality": 1
+  },
+  "1928-01-28_p09": {
+   "title": "Page:Kajawen 08 1928-01-28.pdf/9",
+   "file": "Kajawen 08 1928-01-28.pdf",
+   "page": 9,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Kajawen_08_1928-01-28.pdf",
+   "size": 34071969,
+   "sha1": "dcf3ecaef72fadd93b4c29432a95013a4b2cb614",
+   "revid": 892363,
+   "quality": 1
+  },
+  "1928-01-28_p18": {
+   "title": "Page:Kajawen 08 1928-01-28.pdf/18",
+   "file": "Kajawen 08 1928-01-28.pdf",
+   "page": 18,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Kajawen_08_1928-01-28.pdf",
+   "size": 34071969,
+   "sha1": "dcf3ecaef72fadd93b4c29432a95013a4b2cb614",
+   "revid": 892744,
+   "quality": 1
+  },
+  "1928-02-01_p08": {
+   "title": "Page:Kajawen 09 1928-02-01.pdf/8",
+   "file": "Kajawen 09 1928-02-01.pdf",
+   "page": 8,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Kajawen_09_1928-02-01.pdf",
+   "size": 35523233,
+   "sha1": "9dda2048f8d2a9e35a9f36acf156a4ad01e9ed95",
+   "revid": 894119,
+   "quality": 1
+  },
+  "1928-02-01_p13": {
+   "title": "Page:Kajawen 09 1928-02-01.pdf/13",
+   "file": "Kajawen 09 1928-02-01.pdf",
+   "page": 13,
+   "ppi": [
+    503,
+    437
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Kajawen_09_1928-02-01.pdf",
+   "size": 35523233,
+   "sha1": "9dda2048f8d2a9e35a9f36acf156a4ad01e9ed95",
+   "revid": 894586,
+   "quality": 1
+  },
+  "1928-12-08_p05": {
+   "title": "Page:Kajawen 98 1928-12-08.pdf/5",
+   "file": "Kajawen 98 1928-12-08.pdf",
+   "page": 5,
+   "ppi": [
+    458,
+    430
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Kajawen_98_1928-12-08.pdf",
+   "size": 33002512,
+   "sha1": "c9543f04be73bdcd10bec02478db4597dbb273ac",
+   "revid": 875346,
+   "quality": 1
+  },
+  "1928-12-08_p09": {
+   "title": "Page:Kajawen 98 1928-12-08.pdf/9",
+   "file": "Kajawen 98 1928-12-08.pdf",
+   "page": 9,
+   "ppi": [
+    458,
+    430
+   ],
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Kajawen_98_1928-12-08.pdf",
+   "size": 33002512,
+   "sha1": "c9543f04be73bdcd10bec02478db4597dbb273ac",
+   "revid": 1356045,
+   "quality": 1
+  }
+ },
+ "labels_sha1": "6e78a554e408"
+}

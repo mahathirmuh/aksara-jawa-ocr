@@ -21,6 +21,23 @@ Image paths in all TSV files are relative to `data/`.
 | `source/` | the Wikisource transcriptions (`wikitext.json`, with revision ids), the page selection and render metadata |
 | `code/` | page selection, page rendering, line segmentation and label alignment |
 
+## Development set and fresh test set (November 2026)
+
+After every model of the paper had read the 1,859 lines above, they became a **development set** and a second, **fresh test
+set** was drawn. Use the fresh set for final results and the first set for development.
+
+| Path | What it is |
+|---|---|
+| `data/fresh/labels.tsv` | the fresh test set: 1,758 lines (62,426 characters) from 44 further pages, two per issue (42 pages kept at least one line) |
+| `data/fresh/images/`, `labels_all.tsv`, `lines.jsonl`, `manifest.json` | as for the first set |
+| `data/ft_train.tsv` | 1,199 development lines from 15 randomly chosen issues, used for fine-tuning in the paper |
+| `data/ft_val.tsv` | 660 development lines from the other seven issues, used to pick the fine-tuned checkpoint |
+| `source/selection_fresh.json` | the fresh page selection (same rule, seed 1, pages of the first set excluded) |
+
+The fresh pages were selected, rendered, cut and labeled with the same code, the same aligner and the same filters as the first
+set. Each final model of the paper read the fresh set once. Both sets share the same caveats: the transcriptions are mostly not
+proofread, the line boundaries come from a model, and no reader of Javanese script has audited the labels.
+
 ## How the set was built
 
 1. **Pages.** From each of 22 issues, two pages were drawn at random (seed 0) among the pages with at least 1,500
