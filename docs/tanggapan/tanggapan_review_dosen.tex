@@ -64,8 +64,8 @@
 \vspace{8pt}
 \begin{tcolorbox}[enhanced,colback=sumback,colframe=sumline,boxrule=1.1pt,arc=0pt,outer arc=0pt,left=9pt,right=9pt,top=7pt,bottom=7pt,parbox=false]
 {\sffamily\fontsize{7.5}{9}\selectfont\color{sumline}R I N G K A S A N}\par\vspace{1pt}
-{\fontsize{13}{16}\selectfont\bfseries Tiga syarat selesai, satu sebagian, satu menunggu pembaca aksara}\par\vspace{2pt}
-Kami berterima kasih atas telaah yang teliti dan adil. Dari lima syarat revisi mayor, tiga telah kami selesaikan dengan eksperimen baru: set validasi riil terpisah dan satu evaluasi final pada data yang tak tersentuh, peningkatan kinerja lewat fine-tuning pada sebagian kecil baris riil, dan koreksi multiplisitas. Rilis bobot sudah disiapkan tetapi belum dipublikasikan. Audit manusia atas label dan pemilahan halaman belum dapat kami lakukan karena belum ada pembaca aksara Jawa di tim, dan hal itu kami nyatakan apa adanya. Aturan analisis setiap eksperimen baru ditulis dan disimpan di repositori sebelum ada angka.
+{\fontsize{13}{16}\selectfont\bfseries Empat syarat selesai, satu sebagian}\par\vspace{2pt}
+Kami berterima kasih atas telaah yang teliti dan adil. Dari lima syarat revisi mayor, empat telah kami selesaikan: set validasi riil terpisah dan satu evaluasi final pada data yang tak tersentuh, peningkatan kinerja lewat fine-tuning pada sebagian kecil baris riil, audit oleh seorang pembaca aksara Jawa atas sampel label \textit{Kajawen} dan atas pemilahan seluruh halaman, serta koreksi multiplisitas. Rilis bobot sudah disiapkan tetapi belum dipublikasikan. Audit itu dikerjakan satu pembaca, dan batasan tersebut kami nyatakan apa adanya. Aturan analisis setiap eksperimen baru ditulis dan disimpan di repositori sebelum ada angka.
 \end{tcolorbox}
 
 \section{Ringkasan tanggapan}
@@ -74,7 +74,7 @@ Kami berterima kasih atas telaah yang teliti dan adil. Dari lima syarat revisi m
 \textbf{No} & \textbf{Syarat revisi mayor} & \textbf{Kelemahan terkait (Bab 4)} & \textbf{Status} \\ \midrule
 1 & Set validasi riil terpisah dan satu evaluasi final bersih & 2 (kontaminasi test set) & \st{ok} \\
 2 & Peningkatan kinerja atau reposisi sebagai baseline & 1 (target tidak tercapai) & \st{ok} \\
-3 & Audit manusia label \textit{Kajawen} dan pemilahan halaman & 3 dan 4 & \st{open} \\
+3 & Audit manusia label \textit{Kajawen} dan pemilahan halaman & 3 dan 4 & \st{ok} \\
 4 & Koreksi multiplisitas pada ablasi & Bab 3 laporan & \st{ok} \\
 5 & Rilis bobot model & Bab 5 laporan & \st{part} \\ \bottomrule
 \end{tabular}
@@ -99,7 +99,13 @@ Selisih fine-tuning terhadap kontrol pada set segar $-$2,97 poin (SK 95\% [$-$3,
 
 Tiga hal kami nyatakan terbuka di naskah. Target 8\% tetap tidak tercapai pada NusaAksara sesudah fine-tuning. Label fine-tuning dan label uji berasal dari transkripsi yang sama-sama belum di-proofread, sehingga sebagian perolehan di \textit{Kajawen} bisa berupa penyesuaian terhadap konvensi transkripsi. Model usulan yang dilaporkan tidak kami ganti, dan model hasil fine-tuning dilaporkan di sampingnya.}{Bab IV-G, IV-H8, IV-I3, abstrak, kesimpulan.}
 
-\utama{open}{3}{BELUM}{Audit manusia label \textit{Kajawen} dan pemilahan halaman}{Syarat ini belum terpenuhi. Tim kami belum memiliki pembaca aksara Jawa, dan pemeriksaan oleh model lain tidak kami anggap pengganti. Yang tersedia saat ini adalah pengukuran yang membatasi dampaknya: dua pemilahan AI sepakat pada 91 dari 92 halaman ($\kappa = 0{,}97$), pembalikan sampai sembilan halaman memberi rentang CER cetak [11,94; 16,54], tiga penyelaras berbeda memberi kesimpulan faktor yang sama, dan CER tingkat halaman tanpa penyelaras dilaporkan. Naskah menyatakan bahwa semua itu tidak menggantikan audit manusia. Rencana kami: meminta dua pembaca aksara memeriksa secara buta halaman perbatasan dan sampel acak label dari kedua set \textit{Kajawen}, lalu melaporkan tingkat kesepakatan dan menghitung ulang angka utama.}{Bab III-A2, IV-H9, IV-I4, Arah Riset.}
+\utama{ok}{3}{SELESAI}{Audit manusia label \textit{Kajawen} dan pemilahan halaman}{Seorang pembaca aksara Jawa mengerjakan kedua pemeriksaan pada 19 November 2026. Sampel, bentuk lembar isian, dan aturan analisisnya kami tetapkan dan simpan di repositori sebelum ada jawaban.
+
+\textbf{Pemilahan halaman.} Ke-92 halaman NusaAksara dinilai secara buta: urutan diacak, nomor halaman diganti ID acak, sampai lima baris acak per halaman, dan pemilahan kami tidak ditampilkan. Pemeriksa memutuskan 89 halaman (71 cetak, 18 tulisan tangan), semuanya sama dengan pemilahan kami ($\kappa = 1{,}00$), termasuk satu halaman yang membedakan dua pemilahan AI. Tiga halaman ditandai ragu: dua halaman contoh aksara tunggal yang kami hitung tulisan tangan, dan satu halaman 41 baris yang kami hitung cetak. Tanpa halaman itu CER cetak menjadi 12,08\%, dan bila dua halaman contoh ikut dihitung cetak menjadi 12,64\% (angka naskah 12,34\%).
+
+\textbf{Label \textit{Kajawen}.} Sampel acak berlapis 298 baris, yaitu lima baris per halaman set uji segar (210) dan dua baris per halaman set pengembangan (88), dibandingkan dengan potongan citranya. Hasilnya 285 label sesuai, 4 tidak sesuai, dan 9 tidak dapat diputuskan (tujuh di antaranya huruf miring kecil). Baris berlabel salah 1,34\% (SK 95\% per halaman [0,32; 2,71]), atau 4,36\% bila semua baris ragu dihitung salah. Keempat kesalahan ada di tepi baris, yaitu label memuat karakter yang tidak tampak di citra, sehingga sumbernya batas baris dari penyelaras. Dengan label pembetulan pemeriksa, label lama berbeda 0,11\% karakter, dan CER model pada 201 baris segar yang labelnya dipastikan bergeser dari 7,67\% menjadi 7,55\%.
+
+\textbf{Batasan yang kami nyatakan.} Pemeriksanya satu orang, sehingga kesepakatan antar-pemeriksa belum ada. Audit label berupa sampel, dan baris yang dibuang saringan tidak diperiksa. Putusan per baris dan label pembetulan dirilis bersama data (\texttt{kajawen-lines/data/audit\_labels.tsv}).}{Bab III-A2, IV-H9, IV-H10, IV-I4, Arah Riset.}
 
 \utama{ok}{4}{SELESAI}{Koreksi multiplisitas pada ablasi}{Untuk tujuh lengan ablasi kami menghitung nilai $p$ permutasi berpasangan per halaman atas rata-rata selisih tiga seed, lalu menerapkan Holm di dalam tiap set uji (7 uji) dan lintas kedua set (14 uji). Dengan koreksi per set, semua efek yang sebelumnya kami sebut terbukti tetap signifikan pada 0,05 dan tidak ada efek lain yang menjadi signifikan. Dengan koreksi gabungan, dua efek terkecil di \textit{Kajawen} tidak lagi signifikan: jarak antar suku kata ($p = 0{,}070$) dan urutan logis ($p = 0{,}053$). Keduanya memang sudah kami tandai rapuh lewat bootstrap hierarkis, jadi kesimpulan naskah tidak berubah. Selang kepercayaan dan nilai $p$ di luar keluarga ablasi tetap tanpa koreksi, dan itu dinyatakan.}{Bab III-D5, IV-H4.}
 
@@ -118,7 +124,7 @@ Penyelaras \textit{Kajawen} sendiri sebuah CRNN & Keberatan ini tetap berlaku un
 
 \section{Hal yang masih terbuka}
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt,parsep=0pt]
-\item Audit oleh pembaca aksara atas label kedua set \textit{Kajawen} dan atas pemilahan halaman cetak dan tulisan tangan NusaAksara.
+\item Pemeriksa kedua untuk pemilahan halaman dan label, supaya kesepakatan antar-pemeriksa dapat dilaporkan, serta audit seluruh label \textit{Kajawen}, bukan hanya sampel.
 \item Kepastian lisensi font latih tambahan, lalu publikasi bobot model.
 \item Baris cetak riil dari sumber selain majalah, supaya perolehan fine-tuning teruji pada jenis huruf lain.
 \end{enumerate}

@@ -142,3 +142,11 @@ def test_workbook_round_trip(tmp_path):
     assert filled["pages"] == {"nusaaksara_hal_1": "cetak", "nusaaksara_hal_2": "tulisan tangan", "nusaaksara_hal_3": ""}
     summary = na.label_summary(filled["labels"], resamples=50)
     assert (summary["yes"], summary["no"], summary["unsure"], summary["blank"]) == (1, 1, 1, 3)
+
+    out = na.export(str(book), tmp_path / "audit_labels.tsv")
+    assert out["verdicts"] == {"match": 1, "differ": 1, "undecided": 1, "not judged": 3}
+    released = (tmp_path / "audit_labels.tsv").read_text(encoding="utf-8").splitlines()
+    assert released[0].split("\t") == ["image_path", "set", "verdict", "problem", "corrected_text"]
+    assert released[1].split("\t") == ["fresh/images/segar1.png", "fresh", "match", "", ""]
+    assert released[2].split("\t") == ["fresh/images/segar2.png", "fresh", "differ", "wrong letter or sign", KA + GA]
+    assert released[4].split("\t")[:3] == ["images/dev1.png", "development", "not judged"]

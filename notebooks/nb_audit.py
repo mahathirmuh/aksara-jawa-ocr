@@ -6,6 +6,8 @@ berkas yang sudah diisi dan menghitung ringkasannya.
 
   python notebooks/nb_audit.py build             # -> out/audit/audit_label_dan_halaman.xlsx (memuat citra NusaAksara: JANGAN di-commit)
   python notebooks/nb_audit.py read FILE [FILE2] # -> out/audit/summary.{json,md}; dua berkas = dua pemeriksa, kesepakatannya ikut dihitung
+  python notebooks/nb_audit.py read FILE --skill="..."   # kemampuan baca pemeriksa dikoreksi (isi berkas tetap dicatat di samping koreksinya)
+  python notebooks/nb_audit.py export FILE       # putusan dan label pembetulan baris Kajawen -> kajawen-lines/data/audit_labels.tsv
 
 Bantu baca Latin memakai alih aksara, tahap di luar OCR, jadi kodenya di `notebooks/` (aturan Scope). Lembar pemilahan halaman tidak
 memuat pemilahan yang sekarang dipakai (pemeriksa menilai tanpa melihatnya).
@@ -478,13 +480,32 @@ def hypotheses() -> dict[str, dict[str, str]]:
     return out
 
 
-def read(paths: list[str]) -> dict:
+VERDICTS = {"Ya": "match", "Tidak": "differ", "Ragu": "undecided", "": "not judged"}
+RELEASE = ROOT / "kajawen-lines" / "data" / "audit_labels.tsv"
+
+
+def export(path: str, target: Path = RELEASE) -> dict:
+    """Putusan pemeriksa per baris Kajawen untuk rilis data (Kajawen domain publik / CC BY-SA; tanpa catatan bebas pemeriksa)."""
+    rows = read_workbook(Path(path))["labels"]
+    folder = {"segar": "fresh/images", "dev": "images"}
+    lines = ["image_path\tset\tverdict\tproblem\tcorrected_text"]
+    for r in rows:
+        problem = {PROBLEMS[0]: "line edge: characters missing or extra", PROBLEMS[1]: "wrong letter or sign",
+                   PROBLEMS[2]: "crop is not one whole line", PROBLEMS[3]: "other", "": ""}[r["problem"]]
+        lines.append("\t".join([f"{folder[r['set']]}/{r['id']}", "fresh" if r["set"] == "segar" else "development", VERDICTS[r["ok"]], problem, r["fixed"]]))
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"file": target.name, "lines": len(rows), "verdicts": dict(Counter(VERDICTS[r["ok"]] for r in rows))}
+
+
+def read(paths: list[str], skill: str | None = None) -> dict:
     import nb_review as nr
 
     table = nr.page_table()
     current = {p: v["kind"] for p, v in table.items()}
     hyps = hypotheses()
     books = [read_workbook(Path(p)) for p in paths]
+    if skill:  # koreksi atas isian pemeriksa: yang tertulis di berkas tetap disimpan
+        books[0]["checker"].update(skill_in_file=books[0]["checker"]["skill"], skill=skill)
     out = {"files": [Path(p).name for p in paths], "checkers": []}
     for book in books:
         entry = {"checker": book["checker"], "labels": {"all": label_summary(book["labels"], {k: v for h in hyps.values() for k, v in h.items()})}}
@@ -500,6 +521,12 @@ def read(paths: list[str]) -> dict:
         if printed:
             pages["printed_cer"]["checker"] = {"script": nr.printed_cer(table, printed, "e", "n"), "latin": nr.printed_cer(table, printed, "le", "ln"),
                                                "pages": len(printed), "lines": sum(table[p]["lines"] for p in printed)}
+        # sensitivitas untuk halaman ragu (ditambahkan sesudah jawaban dilihat): halaman ragu dikeluarkan dari, atau dimasukkan ke, baris cetak
+        unsure = set(pages["unsure"])
+        if unsure:
+            cer = lambda group: {"script": nr.printed_cer(table, group, "e", "n"), "lines": sum(table[p]["lines"] for p in group)}  # noqa: E731
+            pages["printed_cer"]["unsure_removed_from_print"] = cer(now - unsure)
+            pages["printed_cer"]["unsure_added_to_print"] = cer(now | unsure)
         entry["pages"] = pages
         out["checkers"].append(entry)
     if len(books) == 2:
@@ -525,7 +552,8 @@ def markdown(out: dict) -> str:
     lines = ["# Audit label Kajawen dan pemilahan halaman (fase 17)", ""]
     for name, entry in zip(out["files"], out["checkers"]):
         c = entry["checker"]
-        lines += [f"## {name}", "", f"Pemeriksa: {c['name'] or '(tidak diisi)'}; tanggal: {c['date'] or '-'}; membaca aksara Jawa: {c['skill'] or '(tidak diisi)'}", "",
+        lines += [f"## {name}", "", f"Pemeriksa: {c['name'] or '(tidak diisi)'}; tanggal: {c['date'] or '-'}; membaca aksara Jawa: {c['skill'] or '(tidak diisi)'}"
+                  + (f" (di berkas tertulis: {c['skill_in_file']})" if c.get("skill_in_file") else ""), "",
                   "| Set | Baris | Dinilai | Ya | Tidak | Ragu | Baris bermasalah (SK halaman) | Bila Ragu dihitung salah | Derau karakter | CER label (pembetulan) |",
                   "|---|---|---|---|---|---|---|---|---|---|"]
         for key in ("segar", "dev", "all"):
@@ -549,6 +577,10 @@ def markdown(out: dict) -> str:
         if "checker" in cer:
             lines.append(f"CER cetak model resmi: {pct(cer['current']['script'])} ({cer['current']['lines']} baris, pemilahan sekarang) -> "
                          f"{pct(cer['checker']['script'])} ({cer['checker']['lines']} baris, pemilahan pemeriksa); Latin {pct(cer['current']['latin'])} -> {pct(cer['checker']['latin'])}.")
+        if "unsure_removed_from_print" in cer:
+            lines.append(f"Sensitivitas halaman ragu: tanpa halaman ragu yang sekarang cetak {pct(cer['unsure_removed_from_print']['script'])} "
+                         f"({cer['unsure_removed_from_print']['lines']} baris); dengan halaman ragu yang sekarang tulisan tangan ikut cetak "
+                         f"{pct(cer['unsure_added_to_print']['script'])} ({cer['unsure_added_to_print']['lines']} baris).")
         lines.append("")
     if "between_checkers" in out:
         for key, name in (("labels", "label (Ya/Tidak)"), ("pages", "halaman")):
@@ -563,7 +595,10 @@ def main() -> None:
     if cmd == "build":
         print(json.dumps(build(), indent=1))
     elif cmd == "read" and len(sys.argv) in (3, 4):
-        print(markdown(read(sys.argv[2:])))
+        skills = [a.split("=", 1)[1] for a in sys.argv[2:] if a.startswith("--skill=")]
+        print(markdown(read([a for a in sys.argv[2:] if not a.startswith("--skill=")], skills[0] if skills else None)))
+    elif cmd == "export" and len(sys.argv) == 3:
+        print(json.dumps(export(sys.argv[2]), indent=1))
     else:
         raise SystemExit(__doc__)
 

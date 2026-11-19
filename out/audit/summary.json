@@ -7,7 +7,8 @@
    "checker": {
     "name": "Mahathir Muhammad",
     "date": "2026-11-19 00:00:00",
-    "skill": "tidak bisa (membandingkan bentuk)"
+    "skill": "bisa membaca aksara Jawa (keterangan user 2026-11-19: isian di berkas salah pilih)",
+    "skill_in_file": "tidak bisa (membandingkan bentuk)"
    },
    "labels": {
     "all": {
@@ -135,6 +136,14 @@
       "latin": 0.19297560975609757,
       "pages": 72,
       "lines": 308
+     },
+     "unsure_removed_from_print": {
+      "script": 0.1207601370014363,
+      "lines": 267
+     },
+     "unsure_added_to_print": {
+      "script": 0.12639920752847944,
+      "lines": 339
      }
     }
    }

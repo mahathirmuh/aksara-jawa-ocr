@@ -36,7 +36,24 @@ set** was drawn. Use the fresh set for final results and the first set for devel
 
 The fresh pages were selected, rendered, cut and labeled with the same code, the same aligner and the same filters as the first
 set. Each final model of the paper read the fresh set once. Both sets share the same caveats: the transcriptions are mostly not
-proofread, the line boundaries come from a model, and no reader of Javanese script has audited the labels.
+proofread and the line boundaries come from a model. A sample of the labels was audited by one reader (next section).
+
+## Label audit (November 2026)
+
+One reader of Javanese script compared a stratified random sample of 298 kept labels with their crops: five lines from every
+page of the fresh set (210 lines) and two from every page of the development set (88 lines). The sample and the analysis were
+fixed before the reader answered.
+
+| Verdict | Lines | Meaning |
+|---|---|---|
+| `match` | 285 | the label shows what the crop shows |
+| `differ` | 4 | the label carries characters that the crop does not show, each time at a line edge (all four in the fresh set) |
+| `undecided` | 9 | the reader could not decide, in seven cases because of small slanted type |
+
+Faulty labels make up 1.34% of the sampled lines (95% CI over pages 0.32 to 2.71), or 4.36% if every undecided line counts as
+faulty. `data/audit_labels.tsv` lists the 298 lines with their verdict and, for the four faulty lines, the label corrected by
+the reader (`corrected_text`). The released labels are unchanged, so results stay comparable with the paper. Limits: one
+reader, a sample, and no audit of the crops that the filters removed.
 
 ## How the set was built
 
@@ -85,7 +102,7 @@ resample issues when computing confidence intervals (the line-level interval ove
   rest, which bounds the cost of misplaced boundaries at about 0.9 CER points for the paper's official model.
 - **The filters favour lines that a CRNN of the paper's recipe can anchor**, which may favour similar models. The labels
   in `data/alt/` come from aligners with other recipes; the paper reports how its conclusions change with them.
-- **No reader of Javanese script has audited the labels.**
+- **Only a sample of the labels has been audited, by one reader** (298 lines, see "Label audit" above).
 
 ## Licence and attribution
 
