@@ -53,6 +53,7 @@ Notebook ini **memanggil modul dan CLI repo** (`src/`, `scripts/`), tidak menyal
 | 18 | kraken dan pengenal lain pada data yang sama | detik; ±5 jam bila diulang |
 | 19 | Dari mana sisa galat (paper: Diskusi) | detik |
 | 19b | Analisis untuk menjawab review paper (fase 15) | detik |
+| 19c | Set uji segar Kajawen, fine-tune pada baris nyata, koreksi Holm (fase 16) | detik; ±1 jam bila diulang |
 | 20 | Gambar dan PDF paper | menit |
 | 21 | Pencocokan angka paper dengan hasil hitung ulang | detik |
 | 22 | Ringkasan dan langkah berikutnya | – |
@@ -1644,6 +1645,47 @@ if "decode_ablation" in review:
                 f"[{da['delta'][k]['ci95'][0]:+.2f}, {da['delta'][k]['ci95'][1]:+.2f}]" if k in da["delta"] else "-"] for k in da["cer"]])
     for k, paper in {'beam_no_lm': -0.18, 'beam_lm_corpus': -1.43, 'beam_lm_standard': -1.56}.items():
         check(f"ablasi pendekodean: {k}", paper, da["delta"][k]["points"])
+''')
+
+# ----------------------------------------------------------------------------------------------------------------------
+M(r'''
+## 19c. Set uji segar, fine-tune pada baris nyata, dan koreksi Holm (fase 16; paper: skenario keenam)
+
+Menjawab review simulasi Q1 (aturan di CLAUDE.md, ditulis sebelum ada angka). 44 halaman Kajawen lama menjadi set pengembangan; 44 halaman baru menjadi **set uji segar** yang dibaca sekali per model. `ft` = model resmi + 1.000 langkah dengan 1.199 baris nyata, `ftctrl` = sama tanpa baris nyata. Perintah: `bash kajawen-lines/code/run_fresh.sh`, lalu `python scripts/fase16.py holm|split|train|read|analyze`.
+''')
+
+C(r'''
+F16_PATH, HOLM_PATH = RS / "summary_fase16.json", RS / "summary_holm.json"
+if F16_PATH.exists():
+    F16 = load_json(F16_PATH)
+    cf, cn = F16["cer_fresh"], F16["cer_nusaaksara_printed"]
+    mean100 = lambda xs: 100 * float(np.mean(xs))   # noqa: E731
+    show_rows(["model", "set segar Kajawen (tanpa spasi)", "NusaAksara cetak"],
+              [["model resmi (fase9_ctrl)", f"{100 * cf['fase9_ctrl']:.2f}", f"{100 * cn['fase9_ctrl']:.2f}"],
+               ["+ 1.000 langkah tanpa baris nyata (rata-rata 3 seed)", f"{mean100(cf['ftctrl']):.2f}", f"{mean100(cn['ftctrl']):.2f}"],
+               ["+ 1.000 langkah dengan 1.199 baris nyata (rata-rata 3 seed)", f"{mean100(cf['ft']):.2f}", f"{mean100(cn['ft']):.2f}"]])
+    show_rows(["selisih", "rata-rata [SK 95% halaman]"], [[k, eff(e)] for k, e in F16["effects"].items()])
+    print(f"set segar: {F16['fresh']['lines']} baris, {F16['fresh']['pages']} halaman, {F16['fresh']['chars']} karakter")
+    check("set segar: baris", 1758, F16["fresh"]["lines"], 0)
+    check("set segar: model resmi", 8.59, 100 * cf["fase9_ctrl"])
+    check("set segar: fine-tune, rata-rata", 5.68, mean100(cf["ft"]))
+    check("set segar: kontrol, rata-rata", 8.64, mean100(cf["ftctrl"]))
+    check("set segar: ft - ftctrl", -2.97, 100 * F16["effects"]["ft - ftctrl (segar)"]["mean_diff"])
+    check("set segar: ftctrl - resmi", 0.05, 100 * F16["effects"]["ftctrl - fase9_ctrl (segar)"]["mean_diff"])
+    check("terbitan B: ft - ftctrl", -2.45, 100 * F16["effects"]["ft - ftctrl, terbitan B (tidak terlihat)"]["mean_diff"])
+    check("terbitan A: ft - ftctrl", -3.22, 100 * F16["effects"]["ft - ftctrl, terbitan A (terlihat saat fine-tune)"]["mean_diff"])
+    check("NusaAksara cetak: fine-tune, rata-rata", 10.89, mean100(cn["ft"]))
+    check("NusaAksara cetak: kontrol, rata-rata", 12.50, mean100(cn["ftctrl"]))
+    check("NusaAksara cetak: ft - ftctrl", -1.61, 100 * F16["effects"]["ft - ftctrl (NusaAksara cetak)"]["mean_diff"])
+else:
+    print("out/rep_seeds/summary_fase16.json tidak ada: jalankan scripts/fase16.py")
+if HOLM_PATH.exists():
+    HOLM = load_json(HOLM_PATH)["effects"]
+    show_rows(["lengan | set", "selisih", "p permutasi", "p Holm per set (m=7)", "p Holm gabungan (m=14)", "terbukti (Holm)"],
+              [[k, f"{100 * e['mean_diff']:+.2f}", f"{e['p_perm']:.4f}", f"{e['p_holm_set']:.4f}", f"{e['p_holm_joint']:.4f}", "ya" if e["established_holm"] else "tidak"] for k, e in HOLM.items()])
+    check("Holm gabungan: jarak suku kata di Kajawen", 0.070, HOLM["notrack|kajawen"]["p_holm_joint"], 3)
+    check("Holm gabungan: urutan logis di Kajawen", 0.053, HOLM["logical|kajawen"]["p_holm_joint"], 3)
+    assert all(e["established"] == e["established_holm"] for e in HOLM.values()), "Holm per set mengubah status sebuah efek"
 ''')
 
 # ----------------------------------------------------------------------------------------------------------------------
