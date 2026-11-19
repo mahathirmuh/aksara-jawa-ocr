@@ -1,0 +1,130 @@
+% Tanggapan atas 04_Review_CRNN-CTC_AksaraJawa_MAJOR.pdf (review simulasi Q1 dari dosen, 16 November 2026).
+\documentclass[10pt]{article}
+\usepackage[a4paper,top=2.0cm,bottom=2.0cm,left=2.2cm,right=2.2cm,footskip=1.0cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage[indonesian]{babel}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{array,booktabs,longtable,tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,pdftitle={Tanggapan atas Laporan Review Sejawat},pdfauthor={Para penulis}]{hyperref}
+
+\definecolor{muted}{HTML}{55606E}
+\definecolor{rulegray}{HTML}{D5DAE0}
+\definecolor{headtint}{HTML}{EEF1F5}
+\definecolor{okline}{HTML}{1D6B3F}
+\definecolor{okback}{HTML}{F0F8F3}
+\definecolor{partline}{HTML}{A8690F}
+\definecolor{partback}{HTML}{FDF6E6}
+\definecolor{sumline}{HTML}{8A4B08}
+\definecolor{sumback}{HTML}{FFFAEB}
+\definecolor{openline}{HTML}{8E2A2A}
+\definecolor{openback}{HTML}{FBF1F1}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\frenchspacing
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\titleformat{\section}{\fontsize{13}{16}\selectfont\bfseries}{\thesection.}{0.4em}{}[{\color{black}\titlerule[0.7pt]}]
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+
+\newtcolorbox{kartu}[1]{enhanced,colback=#1back,colframe=#1line,boxrule=0pt,leftrule=2.6pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=7pt,after skip=7pt,parbox=false}
+\newcommand{\chip}[2]{\colorbox{#1}{\rule[-1.5pt]{0pt}{8pt}\textcolor{white}{\sffamily\bfseries\fontsize{6.8}{8}\selectfont #2}}}
+\newcommand{\lokasi}[1]{\par\vspace{1pt}{\small\color{muted}\textit{Lokasi di naskah:} #1}}
+% \utama{ok|part}{nomor}{SELESAI|SEBAGIAN}{judul}{isi}{lokasi}
+\newcommand{\utama}[6]{\begin{kartu}{#1}\chip{#1line}{SYARAT #2}\hspace{1pt}\chip{#1line}{#3}\hspace{5pt}{\bfseries #4}\par\vspace{1pt}#5\lokasi{#6}\end{kartu}}
+\newcommand{\st}[1]{\ifstrequal{#1}{ok}{\chip{okline}{SELESAI}}{\ifstrequal{#1}{part}{\chip{partline}{SEBAGIAN}}{\chip{openline}{BELUM}}}}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+{\fontsize{21}{25}\selectfont\bfseries\raggedright\hyphenpenalty=10000 Tanggapan atas Laporan Review Editor dan Reviewer Senior}\par\vspace{-1pt}
+{\color{muted}Simulasi penilaian jurnal bereputasi Q1, Kelas PJJ}
+
+\vspace{4pt}
+\begin{tabular}{@{}L{3.4cm}L{12.7cm}@{}}
+\arrayrulecolor{rulegray}\hline
+\textcolor{muted}{Naskah} & \textit{Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data} \\ \hline
+\textcolor{muted}{Penulis} & D. I. Nareswari, M. Muhammad, D. Sunaryono, B. Amaliah (Institut Teknologi Sepuluh Nopember) \\ \hline
+\textcolor{muted}{Laporan yang ditanggapi} & Keputusan editor \textit{Major Revision}, 16 November 2026 \\ \hline
+\textcolor{muted}{Versi revisi} & 16 halaman, 51 rujukan, 5 gambar, 8 tabel \\ \hline
+\textcolor{muted}{Tanggal tanggapan} & 19 November 2026 \\ \hline
+\end{tabular}
+\arrayrulecolor{black}
+
+\vspace{8pt}
+\begin{tcolorbox}[enhanced,colback=sumback,colframe=sumline,boxrule=1.1pt,arc=0pt,outer arc=0pt,left=9pt,right=9pt,top=7pt,bottom=7pt,parbox=false]
+{\sffamily\fontsize{7.5}{9}\selectfont\color{sumline}R I N G K A S A N}\par\vspace{1pt}
+{\fontsize{13}{16}\selectfont\bfseries Tiga syarat selesai, satu sebagian, satu menunggu pembaca aksara}\par\vspace{2pt}
+Kami berterima kasih atas telaah yang teliti dan adil. Dari lima syarat revisi mayor, tiga telah kami selesaikan dengan eksperimen baru: set validasi riil terpisah dan satu evaluasi final pada data yang tak tersentuh, peningkatan kinerja lewat fine-tuning pada sebagian kecil baris riil, dan koreksi multiplisitas. Rilis bobot sudah disiapkan tetapi belum dipublikasikan. Audit manusia atas label dan pemilahan halaman belum dapat kami lakukan karena belum ada pembaca aksara Jawa di tim, dan hal itu kami nyatakan apa adanya. Aturan analisis setiap eksperimen baru ditulis dan disimpan di repositori sebelum ada angka.
+\end{tcolorbox}
+
+\section{Ringkasan tanggapan}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6cm}L{8.2cm}L{4.6cm}>{\centering\arraybackslash}p{1.7cm}@{}}
+\toprule
+\textbf{No} & \textbf{Syarat revisi mayor} & \textbf{Kelemahan terkait (Bab 4)} & \textbf{Status} \\ \midrule
+1 & Set validasi riil terpisah dan satu evaluasi final bersih & 2 (kontaminasi test set) & \st{ok} \\
+2 & Peningkatan kinerja atau reposisi sebagai baseline & 1 (target tidak tercapai) & \st{ok} \\
+3 & Audit manusia label \textit{Kajawen} dan pemilahan halaman & 3 dan 4 & \st{open} \\
+4 & Koreksi multiplisitas pada ablasi & Bab 3 laporan & \st{ok} \\
+5 & Rilis bobot model & Bab 5 laporan & \st{part} \\ \bottomrule
+\end{tabular}
+
+\section{Tanggapan per syarat}
+
+\utama{ok}{1}{SELESAI}{Set validasi riil terpisah dan satu evaluasi final bersih}{Ke-44 halaman \textit{Kajawen} yang lama (1.859 baris), yang sudah dibaca semua model, kini kami perlakukan sebagai set pengembangan. Set uji baru diambil dari 159 halaman layak yang belum pernah dipakai: dua halaman acak per terbitan dengan aturan pemilihan yang sama, lalu dirender, dipotong, dan dilabeli dengan penyelaras dan saringan yang sama. Hasilnya 1.758 baris (62.426 karakter) pada 42 halaman. Setiap model final membaca set ini tepat satu kali dan tidak ada keputusan yang diambil dari bacaannya. Model usulan mencapai CER 8,59\% (spasi diabaikan, SK 95\% halaman [7,29; 9,98]), hampir sama dengan 8,50\% pada set lama, sehingga angka lama tidak terbukti terangkat oleh pemakaian berulang. NusaAksara tetap kami laporkan sebagai set yang tercemar pengembangan, kini dengan sedikitnya 91 pembacaan.}{Bab III-A3, IV-H8, Tabel II, Tabel IV, abstrak.}
+
+\utama{ok}{2}{SELESAI}{Peningkatan kinerja lewat fine-tuning pada sebagian kecil baris riil}{Kami memilih jalur peningkatan kinerja, mengikuti contoh pekerjaan Pegon yang disebut penelaah. Baris set pengembangan dibagi menurut terbitan: 15 terbitan (1.199 baris) untuk fine-tuning dan 7 terbitan (660 baris) untuk validasi. Dari model usulan, tiga seed dilatih 1.000 langkah dengan resep penuh ditambah baris riil. Tiga seed kontrol dilatih sama persis tanpa baris riil, supaya efek data riil terpisah dari efek tambahan langkah. Laju belajar, jumlah langkah, dan porsi data riil ditetapkan di muka dan tidak disetel.
+
+\vspace{3pt}
+\begin{tabular}{@{}L{7.3cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.2cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Set uji segar \textit{Kajawen}} & \textbf{NusaAksara cetak} \\ \midrule
+Model usulan & 8,59\% & 12,34\% \\
+Kontrol, tanpa baris riil (rata-rata 3 seed) & 8,64\% & 12,50\% \\
+Fine-tuning dengan 1.199 baris riil (rata-rata 3 seed) & 5,68\% & 10,89\% \\ \bottomrule
+\end{tabular}
+\vspace{3pt}
+
+Selisih fine-tuning terhadap kontrol pada set segar $-$2,97 poin (SK 95\% [$-$3,29; $-$2,64], hierarkis [$-$3,38; $-$2,54], $p < 0{,}001$), dengan ketiga seed searah. Tambahan langkah tanpa data riil tidak mengubah apa pun (+0,05 poin). Pada tujuh terbitan yang tidak menyumbang satu pun baris fine-tuning, perolehannya tetap $-$2,45 poin. Perolehan itu juga berpindah ke majalah lain: $-$1,61 poin pada cetak NusaAksara ([$-$2,02; $-$1,17]).
+
+Tiga hal kami nyatakan terbuka di naskah. Target 8\% tetap tidak tercapai pada NusaAksara sesudah fine-tuning. Label fine-tuning dan label uji berasal dari transkripsi yang sama-sama belum di-proofread, sehingga sebagian perolehan di \textit{Kajawen} bisa berupa penyesuaian terhadap konvensi transkripsi. Model usulan yang dilaporkan tidak kami ganti, dan model hasil fine-tuning dilaporkan di sampingnya.}{Bab IV-G, IV-H8, IV-I3, abstrak, kesimpulan.}
+
+\utama{open}{3}{BELUM}{Audit manusia label \textit{Kajawen} dan pemilahan halaman}{Syarat ini belum terpenuhi. Tim kami belum memiliki pembaca aksara Jawa, dan pemeriksaan oleh model lain tidak kami anggap pengganti. Yang tersedia saat ini adalah pengukuran yang membatasi dampaknya: dua pemilahan AI sepakat pada 91 dari 92 halaman ($\kappa = 0{,}97$), pembalikan sampai sembilan halaman memberi rentang CER cetak [11,94; 16,54], tiga penyelaras berbeda memberi kesimpulan faktor yang sama, dan CER tingkat halaman tanpa penyelaras dilaporkan. Naskah menyatakan bahwa semua itu tidak menggantikan audit manusia. Rencana kami: meminta dua pembaca aksara memeriksa secara buta halaman perbatasan dan sampel acak label dari kedua set \textit{Kajawen}, lalu melaporkan tingkat kesepakatan dan menghitung ulang angka utama.}{Bab III-A2, IV-H9, IV-I4, Arah Riset.}
+
+\utama{ok}{4}{SELESAI}{Koreksi multiplisitas pada ablasi}{Untuk tujuh lengan ablasi kami menghitung nilai $p$ permutasi berpasangan per halaman atas rata-rata selisih tiga seed, lalu menerapkan Holm di dalam tiap set uji (7 uji) dan lintas kedua set (14 uji). Dengan koreksi per set, semua efek yang sebelumnya kami sebut terbukti tetap signifikan pada 0,05 dan tidak ada efek lain yang menjadi signifikan. Dengan koreksi gabungan, dua efek terkecil di \textit{Kajawen} tidak lagi signifikan: jarak antar suku kata ($p = 0{,}070$) dan urutan logis ($p = 0{,}053$). Keduanya memang sudah kami tandai rapuh lewat bootstrap hierarkis, jadi kesimpulan naskah tidak berubah. Selang kepercayaan dan nilai $p$ di luar keluarga ablasi tetap tanpa koreksi, dan itu dinyatakan.}{Bab III-D5, IV-H4.}
+
+\utama{part}{5}{SEBAGIAN}{Rilis bobot model}{Kartu model, hash SHA-256, dan skrip rilis sudah kami siapkan di repositori. Bobotnya belum kami publikasikan karena satu hal yang ingin kami selesaikan lebih dulu: tujuh dari sembilan font latih berasal dari katalog yang tidak mencantumkan lisensi, dan kami perlu memastikan bahwa bobot yang dilatih dari render font itu boleh disebarkan. Set uji segar, pembagian fine-tuning, dan seluruh kode eksperimen baru sudah ikut dirilis bersama repositori.}{Ketersediaan Data dan Kode; \texttt{docs/MODEL\_CARD.md}.}
+
+\section{Tanggapan atas catatan lain}
+\begin{longtable}{@{}L{3.6cm}L{12.5cm}@{}}
+\toprule
+\textbf{Catatan penelaah} & \textbf{Tanggapan} \\ \midrule\endhead
+Novelty: recognizer baris bebas-segmentasi pertama pada baris cetak riil & Kami berterima kasih atas penilaian ini. Naskah sengaja tidak memakai klaim ``pertama'', karena klaim negatif tanpa batas sulit dibuktikan. Kontribusi dirumuskan sebagai hal yang diukur: pipeline bebas segmentasi, pemisahan galat pengenalan dari galat alih aksara, dua set \textit{Kajawen}, dan eksperimen terkendali tiga seed. \\
+Kraken menyamai CRNN & Kami sependapat dan mempertahankan pembacaan itu: perolehan berasal dari resep data, bukan dari jaringan. \\
+Target G3 meleset & Abstrak dan kesimpulan menyebut 20,31\% dan 12,34\% serta bahwa target 8\% tidak tercapai. Dengan fine-tuning, set segar \textit{Kajawen} mencapai 5,68\%, tetapi target itu didefinisikan pada NusaAksara dan di sana tetap tidak tercapai (10,89\% pada baris cetak). \\
+Penyelaras \textit{Kajawen} sendiri sebuah CRNN & Keberatan ini tetap berlaku untuk set segar, karena penyelaras dan saringannya sama. Naskah menyebutnya pada keterbatasan. Perbandingan fine-tuning lawan kontrol tidak terpengaruh arahnya, sebab kedua lengan adalah CRNN dengan arsitektur yang sama. \\
+\bottomrule
+\end{longtable}
+
+\section{Hal yang masih terbuka}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt,parsep=0pt]
+\item Audit oleh pembaca aksara atas label kedua set \textit{Kajawen} dan atas pemilahan halaman cetak dan tulisan tangan NusaAksara.
+\item Kepastian lisensi font latih tambahan, lalu publikasi bobot model.
+\item Baris cetak riil dari sumber selain majalah, supaya perolehan fine-tuning teruji pada jenis huruf lain.
+\end{enumerate}
+
+\vspace{6pt}
+Hormat kami,\\
+Para penulis
+
+\end{document}
