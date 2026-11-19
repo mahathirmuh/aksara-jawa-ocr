@@ -54,6 +54,7 @@ Notebook ini **memanggil modul dan CLI repo** (`src/`, `scripts/`), tidak menyal
 | 19 | Dari mana sisa galat (paper: Diskusi) | detik |
 | 19b | Analisis untuk menjawab review paper (fase 15) | detik |
 | 19c | Set uji segar Kajawen, fine-tune pada baris nyata, koreksi Holm (fase 16) | detik; ±1 jam bila diulang |
+| 19d | Audit oleh pembaca aksara: label Kajawen dan pemilahan halaman (fase 17) | detik |
 | 20 | Gambar dan PDF paper | menit |
 | 21 | Pencocokan angka paper dengan hasil hitung ulang | detik |
 | 22 | Ringkasan dan langkah berikutnya | – |
@@ -1686,6 +1687,46 @@ if HOLM_PATH.exists():
     check("Holm gabungan: jarak suku kata di Kajawen", 0.070, HOLM["notrack|kajawen"]["p_holm_joint"], 3)
     check("Holm gabungan: urutan logis di Kajawen", 0.053, HOLM["logical|kajawen"]["p_holm_joint"], 3)
     assert all(e["established"] == e["established_holm"] for e in HOLM.values()), "Holm per set mengubah status sebuah efek"
+''')
+
+# ----------------------------------------------------------------------------------------------------------------------
+M(r'''
+## 19d. Audit oleh pembaca aksara: label Kajawen dan pemilahan halaman (fase 17)
+
+Syarat 3 review simulasi Q1. Lembar isian dibuat `python notebooks/nb_audit.py build` (sampel acak berlapis 298 baris Kajawen; 92 halaman NusaAksara ber-ID acak tanpa pemilahan kami), diisi seorang pembaca aksara Jawa, lalu dibaca `python notebooks/nb_audit.py read BERKAS`. Aturan analisisnya ditulis di CLAUDE.md sebelum ada jawaban. Yang ikut git hanya angka ringkas `out/audit/summary.json` dan putusan per baris Kajawen di `kajawen-lines/data/audit_labels.tsv`: berkas isiannya memuat potongan NusaAksara.
+''')
+
+C(r'''
+AUDIT_PATH = REPO / "out" / "audit" / "summary.json"
+if AUDIT_PATH.exists():
+    AU = load_json(AUDIT_PATH)["checkers"][0]
+    lab, pg = AU["labels"], AU["pages"]
+    span = lambda x: f"[{100 * x[0]:.2f}; {100 * x[1]:.2f}]" if x else ""   # noqa: E731
+    show_rows(["set", "baris", "sesuai", "tidak", "ragu", "baris berlabel salah, % [SK 95% halaman]", "bila ragu dihitung salah, %"],
+              [[k, v["lines"], v["yes"], v["no"], v["unsure"], f"{100 * v['line_error_rate']:.2f} {span(v['line_error_rate_ci95_pages'])}",
+                f"{100 * v['line_error_rate_unsure_as_wrong']:.2f}"] for k, v in lab.items()])
+    print("jenis masalah baris yang tidak sesuai:", lab["all"]["problems"])
+    print(f"label lama terhadap label pembetulan: {100 * lab['all']['label_cer']:.2f}% karakter pada {lab['all']['label_cer_lines']} baris yang diputuskan")
+    print(f"model resmi pada {lab['segar']['model_cer_lines']} baris segar yang diputuskan: {100 * lab['segar']['model_cer_old_labels']:.2f}% (label lama), "
+          f"{100 * lab['segar']['model_cer_fixed_labels']:.2f}% (label pembetulan)")
+    ag, pc = pg["against_current"], pg["printed_cer"]
+    print(f"halaman: {pg['decided']} dari {pg['pages']} diputuskan ({pg['printed']} cetak, {pg['handwritten']} tulisan tangan), "
+          f"sama dengan pemilahan kami pada {ag['agree']} (kappa {ag['kappa']:.2f}); ragu {len(pg['unsure'])}")
+    print(f"CER cetak: {100 * pc['current']['script']:.2f}% -> tanpa halaman ragu yang kami hitung cetak {100 * pc['unsure_removed_from_print']['script']:.2f}%, "
+          f"dengan halaman ragu yang kami hitung tulisan tangan {100 * pc['unsure_added_to_print']['script']:.2f}%")
+    check("audit: baris sampel", 298, lab["all"]["lines"], 0)
+    check("audit: label sesuai", 285, lab["all"]["yes"], 0)
+    check("audit: baris berlabel salah", 1.34, 100 * lab["all"]["line_error_rate"])
+    check("audit: bila ragu dihitung salah", 4.36, 100 * lab["all"]["line_error_rate_unsure_as_wrong"])
+    check("audit: label lama terhadap pembetulan", 0.11, 100 * lab["all"]["label_cer"])
+    check("audit: model resmi, label lama", 7.67, 100 * lab["segar"]["model_cer_old_labels"])
+    check("audit: model resmi, label pembetulan", 7.55, 100 * lab["segar"]["model_cer_fixed_labels"])
+    check("audit: halaman yang diputuskan", 89, pg["decided"], 0)
+    check("audit: halaman sama dengan pemilahan kami", 89, ag["agree"], 0)
+    check("audit: CER cetak tanpa halaman ragu", 12.08, 100 * pc["unsure_removed_from_print"]["script"])
+    check("audit: CER cetak dengan dua halaman contoh", 12.64, 100 * pc["unsure_added_to_print"]["script"])
+else:
+    print("out/audit/summary.json tidak ada: jalankan notebooks/nb_audit.py read pada berkas yang sudah diisi")
 ''')
 
 # ----------------------------------------------------------------------------------------------------------------------
