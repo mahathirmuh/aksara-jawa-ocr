@@ -13,6 +13,7 @@ from PIL import Image
 from torch import nn
 
 from src.dataset import H, to_tensor
+from src.gpu import limit_gpu
 from src.infer import normalize_polarity
 from src.model import CRNN, TransformerCTC
 from src.tokenizer import Tokenizer, nfc
@@ -118,6 +119,7 @@ def build_attn(config: dict) -> AttnRecognizer:
 
 
 def load_attn(path, device: str | torch.device = "cpu") -> tuple[AttnRecognizer, Tokenizer]:
+    limit_gpu(device)
     ckpt = torch.load(path, map_location=device, weights_only=False)
     if ckpt["model_config"].get("arch") != "attn":
         raise ValueError(f"{path} bukan checkpoint attention")

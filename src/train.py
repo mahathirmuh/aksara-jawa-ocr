@@ -24,6 +24,7 @@ from torch.utils.data import DataLoader
 from src.augment import build_augment
 from src.dataset import DOWNSAMPLE, H, TRAIN_FONTS, LengthBucketSampler, SyntheticLines, collate, shaping_ok
 from src.decode import cer, greedy_decode
+from src.gpu import limit_gpu
 from src.model import CRNN, build_model
 from src.real import ConcatLines, RealLines, read_labels
 from src.text_augment import RareText
@@ -138,7 +139,9 @@ def pick_device(name: str) -> torch.device:
             name = "xpu"
         else:
             name = "cpu"
-    return torch.device(name)
+    device = torch.device(name)
+    limit_gpu(device)  # server dipakai bersama: paling banyak 75% memori kartu (AKSARA_GPU_FRACTION)
+    return device
 
 
 def read_split(name: str) -> list[str]:

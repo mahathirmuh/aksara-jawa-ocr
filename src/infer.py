@@ -14,11 +14,13 @@ from PIL import Image, ImageOps
 
 from src.dataset import to_tensor
 from src.decode import greedy_decode
+from src.gpu import limit_gpu
 from src.model import CRNN, build_model
 from src.tokenizer import Tokenizer
 
 
 def load_checkpoint(path, device: str | torch.device = "cpu") -> tuple[CRNN, Tokenizer]:
+    limit_gpu(device)
     ckpt = torch.load(path, map_location=device, weights_only=False)
     tokenizer = Tokenizer(
         [chr(int(cp[2:], 16)) for cp in ckpt["tokenizer"]["charset"]],
