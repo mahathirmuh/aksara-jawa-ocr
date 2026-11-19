@@ -30,6 +30,10 @@ out/rep_seeds/*
 out/kajawen/*
 !out/kajawen/*.json
 !out/kajawen/*.md
+!out/audit/
+out/audit/*
+!out/audit/summary.json
+!out/audit/summary.md
 !out/review/
 out/review/*
 !out/review/*.json

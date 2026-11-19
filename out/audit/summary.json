@@ -1,0 +1,143 @@
+{
+ "files": [
+  "audit_label_dan_halaman_terisi.xlsx"
+ ],
+ "checkers": [
+  {
+   "checker": {
+    "name": "Mahathir Muhammad",
+    "date": "2026-11-19 00:00:00",
+    "skill": "tidak bisa (membandingkan bentuk)"
+   },
+   "labels": {
+    "all": {
+     "lines": 298,
+     "pages": 86,
+     "judged": 298,
+     "blank": 0,
+     "yes": 285,
+     "no": 4,
+     "unsure": 9,
+     "problems": {
+      "Tepi baris: karakter kurang/lebih": 4
+     },
+     "line_error_rate": 0.013422818791946308,
+     "line_error_rate_ci95_pages": [
+      0.0032258064516129032,
+      0.02711864406779661
+     ],
+     "line_error_rate_unsure_as_wrong": 0.0436241610738255,
+     "no_without_count": 0,
+     "char_noise": 0.000583373845405931,
+     "char_noise_ci95_pages": [
+      9.400263207369807e-05,
+      0.0013023442195952714
+     ],
+     "char_noise_lines": 289,
+     "fixed_given": 4,
+     "label_cer": 0.0010706638115631692,
+     "label_cer_ci95_pages": [
+      9.806805923310778e-05,
+      0.002504334424966288
+     ],
+     "label_cer_lines": 289,
+     "model_cer_old_labels": 0.07574137092853671,
+     "model_cer_fixed_labels": 0.07494646680942184,
+     "model_cer_lines": 289
+    },
+    "segar": {
+     "lines": 210,
+     "pages": 42,
+     "judged": 210,
+     "blank": 0,
+     "yes": 197,
+     "no": 4,
+     "unsure": 9,
+     "problems": {
+      "Tepi baris: karakter kurang/lebih": 4
+     },
+     "line_error_rate": 0.01904761904761905,
+     "line_error_rate_ci95_pages": [
+      0.004761904761904762,
+      0.0380952380952381
+     ],
+     "line_error_rate_unsure_as_wrong": 0.06190476190476191,
+     "no_without_count": 0,
+     "char_noise": 0.0008566533409480297,
+     "char_noise_ci95_pages": [
+      0.00013875398917718884,
+      0.0019358407079646017
+     ],
+     "char_noise_lines": 201,
+     "fixed_given": 4,
+     "label_cer": 0.001573001573001573,
+     "label_cer_ci95_pages": [
+      0.0001417635384179189,
+      0.0037121644774414622
+     ],
+     "label_cer_lines": 201,
+     "model_cer_old_labels": 0.07667047401484865,
+     "model_cer_fixed_labels": 0.07550407550407551,
+     "model_cer_lines": 201
+    },
+    "dev": {
+     "lines": 88,
+     "pages": 44,
+     "judged": 88,
+     "blank": 0,
+     "yes": 88,
+     "no": 0,
+     "unsure": 0,
+     "problems": {},
+     "line_error_rate": 0.0,
+     "line_error_rate_ci95_pages": [
+      0.0,
+      0.0
+     ],
+     "line_error_rate_unsure_as_wrong": 0.0,
+     "no_without_count": 0,
+     "char_noise": 0.0,
+     "char_noise_ci95_pages": [
+      0.0,
+      0.0
+     ],
+     "char_noise_lines": 88,
+     "fixed_given": 0
+    }
+   },
+   "pages": {
+    "pages": 92,
+    "decided": 89,
+    "unsure": [
+     "nusaaksara_hal_87",
+     "nusaaksara_hal_88",
+     "nusaaksara_hal_91"
+    ],
+    "blank": 0,
+    "printed": 71,
+    "handwritten": 18,
+    "against_current": {
+     "items": 89,
+     "agree": 89,
+     "percent": 100.0,
+     "kappa": 1.0,
+     "differ": []
+    },
+    "printed_cer": {
+     "current": {
+      "script": 0.1233590540134282,
+      "latin": 0.19297560975609757,
+      "pages": 72,
+      "lines": 308
+     },
+     "checker": {
+      "script": 0.1233590540134282,
+      "latin": 0.19297560975609757,
+      "pages": 72,
+      "lines": 308
+     }
+    }
+   }
+  }
+ ]
+}

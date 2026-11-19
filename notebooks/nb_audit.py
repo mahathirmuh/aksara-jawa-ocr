@@ -522,15 +522,16 @@ def ci(x) -> str:
 
 
 def markdown(out: dict) -> str:
-    lines = ["# Audit manusia: label Kajawen dan pemilahan halaman", ""]
+    lines = ["# Audit label Kajawen dan pemilahan halaman (fase 17)", ""]
     for name, entry in zip(out["files"], out["checkers"]):
         c = entry["checker"]
         lines += [f"## {name}", "", f"Pemeriksa: {c['name'] or '(tidak diisi)'}; tanggal: {c['date'] or '-'}; membaca aksara Jawa: {c['skill'] or '(tidak diisi)'}", "",
-                  "| Set | Baris | Dinilai | Ya | Tidak | Ragu | Baris bermasalah (SK halaman) | Derau karakter | CER label (pembetulan) |", "|---|---|---|---|---|---|---|---|---|"]
+                  "| Set | Baris | Dinilai | Ya | Tidak | Ragu | Baris bermasalah (SK halaman) | Bila Ragu dihitung salah | Derau karakter | CER label (pembetulan) |",
+                  "|---|---|---|---|---|---|---|---|---|---|"]
         for key in ("segar", "dev", "all"):
             s = entry["labels"][key]
             lines.append(f"| {key} | {s['lines']} | {s['judged']} | {s['yes']} | {s['no']} | {s['unsure']} | "
-                         f"{pct(s.get('line_error_rate'))}{ci(s.get('line_error_rate_ci95_pages'))} | {pct(s.get('char_noise'))}{ci(s.get('char_noise_ci95_pages'))} | "
+                         f"{pct(s.get('line_error_rate'))}{ci(s.get('line_error_rate_ci95_pages'))} | {pct(s.get('line_error_rate_unsure_as_wrong'))} | {pct(s.get('char_noise'))}{ci(s.get('char_noise_ci95_pages'))} | "
                          f"{pct(s.get('label_cer'))}{ci(s.get('label_cer_ci95_pages'))} |")
         for key in ("segar", "dev"):
             s = entry["labels"][key]
