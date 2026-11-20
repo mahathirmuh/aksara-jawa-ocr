@@ -1,19 +1,23 @@
 # Model card: aksara-jawa-ocr `fase9_ctrl` (CRNN-CTC, printed Javanese script lines)
 
-Status: **prepared, not yet published**. Publishing the weights is a decision of the authors (the repository is private at the
-time of writing, and the extra training fonts have no stated license, see "Licenses").
+Status: **released in this repository on 2026-11-20** (folder `weights/`) under CC BY-NC 4.0. Seven of the nine training fonts
+have no stated license, see "Licenses".
 
 ## Files
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `fase9_ctrl/last_snapshot.pt` | 53M | `27c4d4d94a44f1720cd7a259e212f4d6ff7679f127bc284805baeceea518e656` |
+| `weights/aksara-jawa-ocr-fase9_ctrl.pt` | 17.6 MiB | `4aea42c5f8507b759f5543f52cd1c1240533f914818176e05fc6fa172a6e566a` |
 
-The checkpoint is a PyTorch `torch.save` dictionary with keys `model` (state dict), `model_config`, `args` (training arguments),
-`step`, `tokenizer` (character set and visual-order table) and `best_cer`. Load it with `src.infer.load_checkpoint`:
+The file is a PyTorch `torch.save` dictionary with keys `model` (state dict), `model_config`, `args` (training arguments),
+`step`, `tokenizer` (character set and visual-order table) and `best_cer`. It is the official training checkpoint
+(`fase9_ctrl/last_snapshot.pt`, 53 MiB, SHA-256 `27c4d4d94a44f1720cd7a259e212f4d6ff7679f127bc284805baeceea518e656`) without the
+optimizer and scheduler state, written by `scripts/release_weights.py`, which checks that every weight tensor is identical.
+Load it with `src.infer.load_checkpoint`:
 
 ```bash
-python -m src.infer out/checkpoints/fase9_ctrl/last_snapshot.pt line.png
+sha256sum -c weights/SHA256SUMS
+python -m src.infer weights/aksara-jawa-ocr-fase9_ctrl.pt line.png
 ```
 
 ## Model
@@ -45,10 +49,12 @@ occur in about 100 training lines each and are mostly not read by this model.
 | G3, NusaAksara, all real lines | 745 | 20.31% |
 | NusaAksara, printed lines only | 308 | 12.34% |
 | NusaAksara, handwritten lines (out of scope) | 437 | 27.96% |
-| Kajawen (1927-1928 magazine), lines kept by the label aligner, spaces ignored | 1,859 | 8.50% |
+| Kajawen (1927-1928 magazine), development lines kept by the label aligner, spaces ignored | 1,859 | 8.50% |
+| Kajawen, fresh test lines (read once), spaces ignored | 1,758 | 8.59% |
 
-The NusaAksara lines were read at least 85 times during development, so those figures are optimistic. The Kajawen labels come from
-unproofread Wikisource transcriptions split by an aligner. No reader of Javanese script has audited the labels or the page classes.
+The NusaAksara lines were read at least 91 times during development, so those figures are optimistic. The Kajawen labels come from
+unproofread Wikisource transcriptions split by an aligner. One reader of Javanese script audited a sample of 298 Kajawen labels
+(four faulty, nine undecided) and sorted the 92 NusaAksara pages blind (89 decided, each as in the split above).
 
 ## Intended use and limits
 
@@ -59,7 +65,8 @@ unproofread Wikisource transcriptions split by an aligner. No reader of Javanese
 
 ## Licenses
 
-- Code: see the repository license. Weights: to be decided by the authors before publication.
+- Code: see the repository license. Weights: CC BY-NC 4.0 (`weights/LICENSE`). The non-commercial terms were chosen because the
+  license status of seven training fonts is open and because the evaluation data are non-commercial.
 - The weights were trained on renderings of Noto Sans Javanese (OFL), Tuladha Jejeg OT (OFL) and seven fonts from the Aksara di
   Nusantara catalog whose licenses are not stated; the catalog fonts are not redistributed, and their SHA-256 hashes are in
   `fonts/extra/SOURCES.md`. NusaAksara (non-commercial license) was used for evaluation only.

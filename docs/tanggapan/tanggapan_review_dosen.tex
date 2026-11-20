@@ -47,7 +47,7 @@
 
 \begin{document}
 
-{\fontsize{21}{25}\selectfont\bfseries\raggedright\hyphenpenalty=10000 Tanggapan atas Laporan Review Editor dan Reviewer Senior}\par\vspace{-1pt}
+{\fontsize{21}{25}\selectfont\bfseries\raggedright\hyphenpenalty=10000 Tanggapan atas Laporan Review Editor dan Reviewer Senior\par}\vspace{-1pt}
 {\color{muted}Simulasi penilaian jurnal bereputasi Q1, Kelas PJJ}
 
 \vspace{4pt}
@@ -56,16 +56,16 @@
 \textcolor{muted}{Naskah} & \textit{Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data} \\ \hline
 \textcolor{muted}{Penulis} & D. I. Nareswari, M. Muhammad, D. Sunaryono, B. Amaliah (Institut Teknologi Sepuluh Nopember) \\ \hline
 \textcolor{muted}{Laporan yang ditanggapi} & Keputusan editor \textit{Major Revision}, 16 November 2026 \\ \hline
-\textcolor{muted}{Versi revisi} & 16 halaman, 51 rujukan, 5 gambar, 8 tabel \\ \hline
-\textcolor{muted}{Tanggal tanggapan} & 19 November 2026 \\ \hline
+\textcolor{muted}{Versi revisi} & 17 halaman, 51 rujukan, 5 gambar, 8 tabel \\ \hline
+\textcolor{muted}{Tanggal tanggapan} & 20 November 2026 \\ \hline
 \end{tabular}
 \arrayrulecolor{black}
 
 \vspace{8pt}
 \begin{tcolorbox}[enhanced,colback=sumback,colframe=sumline,boxrule=1.1pt,arc=0pt,outer arc=0pt,left=9pt,right=9pt,top=7pt,bottom=7pt,parbox=false]
 {\sffamily\fontsize{7.5}{9}\selectfont\color{sumline}R I N G K A S A N}\par\vspace{1pt}
-{\fontsize{13}{16}\selectfont\bfseries Empat syarat selesai, satu sebagian}\par\vspace{2pt}
-Kami berterima kasih atas telaah yang teliti dan adil. Dari lima syarat revisi mayor, empat telah kami selesaikan: set validasi riil terpisah dan satu evaluasi final pada data yang tak tersentuh, peningkatan kinerja lewat fine-tuning pada sebagian kecil baris riil, audit oleh seorang pembaca aksara Jawa atas sampel label \textit{Kajawen} dan atas pemilahan seluruh halaman, serta koreksi multiplisitas. Rilis bobot sudah disiapkan tetapi belum dipublikasikan. Audit itu dikerjakan satu pembaca, dan batasan tersebut kami nyatakan apa adanya. Aturan analisis setiap eksperimen baru ditulis dan disimpan di repositori sebelum ada angka.
+{\fontsize{13}{16}\selectfont\bfseries Kelima syarat selesai, dengan batasan yang dinyatakan}\par\vspace{2pt}
+Kami berterima kasih atas telaah yang teliti dan adil. Kelima syarat revisi mayor telah kami kerjakan: set validasi riil terpisah dan satu evaluasi final pada data yang tak tersentuh, peningkatan kinerja lewat fine-tuning pada sebagian kecil baris riil, audit oleh seorang pembaca aksara Jawa atas sampel label \textit{Kajawen} dan atas pemilahan seluruh halaman, koreksi multiplisitas, serta rilis bobot model. Audit dikerjakan satu pembaca dan bobot dirilis dengan lisensi non-komersial. Kedua batasan itu kami nyatakan apa adanya. Aturan analisis setiap eksperimen baru ditulis dan disimpan di repositori sebelum ada angka.
 \end{tcolorbox}
 
 \section{Ringkasan tanggapan}
@@ -76,7 +76,7 @@ Kami berterima kasih atas telaah yang teliti dan adil. Dari lima syarat revisi m
 2 & Peningkatan kinerja atau reposisi sebagai baseline & 1 (target tidak tercapai) & \st{ok} \\
 3 & Audit manusia label \textit{Kajawen} dan pemilahan halaman & 3 dan 4 & \st{ok} \\
 4 & Koreksi multiplisitas pada ablasi & Bab 3 laporan & \st{ok} \\
-5 & Rilis bobot model & Bab 5 laporan & \st{part} \\ \bottomrule
+5 & Rilis bobot model & Bab 5 laporan & \st{ok} \\ \bottomrule
 \end{tabular}
 
 \section{Tanggapan per syarat}
@@ -109,7 +109,7 @@ Tiga hal kami nyatakan terbuka di naskah. Target 8\% tetap tidak tercapai pada N
 
 \utama{ok}{4}{SELESAI}{Koreksi multiplisitas pada ablasi}{Untuk tujuh lengan ablasi kami menghitung nilai $p$ permutasi berpasangan per halaman atas rata-rata selisih tiga seed, lalu menerapkan Holm di dalam tiap set uji (7 uji) dan lintas kedua set (14 uji). Dengan koreksi per set, semua efek yang sebelumnya kami sebut terbukti tetap signifikan pada 0,05 dan tidak ada efek lain yang menjadi signifikan. Dengan koreksi gabungan, dua efek terkecil di \textit{Kajawen} tidak lagi signifikan: jarak antar suku kata ($p = 0{,}070$) dan urutan logis ($p = 0{,}053$). Keduanya memang sudah kami tandai rapuh lewat bootstrap hierarkis, jadi kesimpulan naskah tidak berubah. Selang kepercayaan dan nilai $p$ di luar keluarga ablasi tetap tanpa koreksi, dan itu dinyatakan.}{Bab III-D5, IV-H4.}
 
-\utama{part}{5}{SEBAGIAN}{Rilis bobot model}{Kartu model, hash SHA-256, dan skrip rilis sudah kami siapkan di repositori. Bobotnya belum kami publikasikan karena satu hal yang ingin kami selesaikan lebih dulu: tujuh dari sembilan font latih berasal dari katalog yang tidak mencantumkan lisensi, dan kami perlu memastikan bahwa bobot yang dilatih dari render font itu boleh disebarkan. Set uji segar, pembagian fine-tuning, dan seluruh kode eksperimen baru sudah ikut dirilis bersama repositori.}{Ketersediaan Data dan Kode; \texttt{docs/MODEL\_CARD.md}.}
+\utama{ok}{5}{SELESAI}{Rilis bobot model}{Bobot model usulan kini dirilis di repositori, pada folder \texttt{weights/}: satu berkas 17,6 MB beserta hash SHA-256, kartu model, dan berkas lisensi. Berkas itu adalah \textit{checkpoint} resmi tanpa keadaan pengoptimal. Skrip rilis memeriksa bahwa setiap tensor bobot sama persis, dan bacaan berkas rilis pada 60 baris \textit{Kajawen} sama dengan bacaan model resmi. Lisensinya CC BY-NC 4.0. Kami memilih syarat non-komersial karena tujuh dari sembilan font latih berasal dari katalog yang tidak mencantumkan lisensi dan karena data evaluasinya non-komersial. Berkas font tidak ikut disebarkan. Set uji segar, pembagian fine-tuning, putusan audit, dan seluruh kode eksperimen ikut dirilis di repositori yang sama.}{Ketersediaan Data dan Kode; \texttt{weights/README.md}; \texttt{docs/MODEL\_CARD.md}.}
 
 \section{Tanggapan atas catatan lain}
 \begin{longtable}{@{}L{3.6cm}L{12.5cm}@{}}
@@ -125,7 +125,7 @@ Penyelaras \textit{Kajawen} sendiri sebuah CRNN & Keberatan ini tetap berlaku un
 \section{Hal yang masih terbuka}
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt,parsep=0pt]
 \item Pemeriksa kedua untuk pemilahan halaman dan label, supaya kesepakatan antar-pemeriksa dapat dilaporkan, serta audit seluruh label \textit{Kajawen}, bukan hanya sampel.
-\item Kepastian lisensi font latih tambahan, lalu publikasi bobot model.
+\item Kepastian lisensi tujuh font latih tambahan. Sampai itu jelas, bobot dirilis dengan lisensi non-komersial.
 \item Baris cetak riil dari sumber selain majalah, supaya perolehan fine-tuning teruji pada jenis huruf lain.
 \end{enumerate}
 

@@ -1,0 +1,12 @@
+Model weights in this folder
+
+Copyright (c) 2026 Dhayu Intan Nareswari, Mahathir Muhammad, Dwi Sunaryono, Bilqis Amaliah
+
+The model weights in this folder are licensed under the Creative Commons Attribution-NonCommercial 4.0 International
+License (CC BY-NC 4.0). You may share and adapt them for non-commercial purposes, provided you give appropriate credit,
+link to the license and indicate whether changes were made.
+
+Full license text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+This license covers the weights only. The code of the repository has its own license. The training fonts are not part of
+this folder and are not redistributed (see docs/MODEL_CARD.md, "Licenses").
