@@ -54,7 +54,7 @@ occur in about 100 training lines each and are mostly not read by this model.
 | Kajawen, fresh pages scored without the aligner (all 2,639 crops of 44 pages against the page transcription; also counts headings and captions) | 44 pages | 19.48% |
 
 The NusaAksara lines were read at least 91 times during development, so those figures are optimistic. The Kajawen labels come from
-unproofread Wikisource transcriptions split by an aligner. One reader of Javanese script audited a sample of 298 Kajawen labels
+unproofread Wikisource transcriptions split by an aligner. One reader of Javanese script, who is not an author, audited a sample of 298 Kajawen labels
 (four faulty, nine undecided) and sorted the 92 NusaAksara pages blind (89 decided, each as in the split above).
 
 ## Intended use and limits

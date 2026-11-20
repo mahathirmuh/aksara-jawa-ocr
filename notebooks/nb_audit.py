@@ -6,7 +6,7 @@ berkas yang sudah diisi dan menghitung ringkasannya.
 
   python notebooks/nb_audit.py build             # -> out/audit/audit_label_dan_halaman.xlsx (memuat citra NusaAksara: JANGAN di-commit)
   python notebooks/nb_audit.py read FILE [FILE2] # -> out/audit/summary.{json,md}; dua berkas = dua pemeriksa, kesepakatannya ikut dihitung
-  python notebooks/nb_audit.py read FILE --skill="..."   # kemampuan baca pemeriksa dikoreksi (isi berkas tetap dicatat di samping koreksinya)
+  python notebooks/nb_audit.py read FILE --skill="..." --name="..."   # isian pemeriksa (kemampuan baca, nama) dikoreksi; isi berkas tetap dicatat di samping koreksinya
   python notebooks/nb_audit.py export FILE       # putusan dan label pembetulan baris Kajawen -> kajawen-lines/data/audit_labels.tsv
 
 Bantu baca Latin memakai alih aksara, tahap di luar OCR, jadi kodenya di `notebooks/` (aturan Scope). Lembar pemilahan halaman tidak
@@ -497,7 +497,7 @@ def export(path: str, target: Path = RELEASE) -> dict:
     return {"file": target.name, "lines": len(rows), "verdicts": dict(Counter(VERDICTS[r["ok"]] for r in rows))}
 
 
-def read(paths: list[str], skill: str | None = None) -> dict:
+def read(paths: list[str], skill: str | None = None, name: str | None = None) -> dict:
     import nb_review as nr
 
     table = nr.page_table()
@@ -506,6 +506,8 @@ def read(paths: list[str], skill: str | None = None) -> dict:
     books = [read_workbook(Path(p)) for p in paths]
     if skill:  # koreksi atas isian pemeriksa: yang tertulis di berkas tetap disimpan
         books[0]["checker"].update(skill_in_file=books[0]["checker"]["skill"], skill=skill)
+    if name:
+        books[0]["checker"].update(name_in_file=books[0]["checker"]["name"], name=name)
     out = {"files": [Path(p).name for p in paths], "checkers": []}
     for book in books:
         entry = {"checker": book["checker"], "labels": {"all": label_summary(book["labels"], {k: v for h in hyps.values() for k, v in h.items()})}}
@@ -552,7 +554,7 @@ def markdown(out: dict) -> str:
     lines = ["# Audit label Kajawen dan pemilahan halaman (fase 17)", ""]
     for name, entry in zip(out["files"], out["checkers"]):
         c = entry["checker"]
-        lines += [f"## {name}", "", f"Pemeriksa: {c['name'] or '(tidak diisi)'}; tanggal: {c['date'] or '-'}; membaca aksara Jawa: {c['skill'] or '(tidak diisi)'}"
+        lines += [f"## {name}", "", f"Pemeriksa: {c['name'] or '(tidak diisi)'}" + (f" (di berkas tertulis: {c['name_in_file']})" if c.get("name_in_file") else "") + f"; tanggal: {c['date'] or '-'}; membaca aksara Jawa: {c['skill'] or '(tidak diisi)'}"
                   + (f" (di berkas tertulis: {c['skill_in_file']})" if c.get("skill_in_file") else ""), "",
                   "| Set | Baris | Dinilai | Ya | Tidak | Ragu | Baris bermasalah (SK halaman) | Bila Ragu dihitung salah | Derau karakter | CER label (pembetulan) |",
                   "|---|---|---|---|---|---|---|---|---|---|"]
@@ -594,9 +596,9 @@ def main() -> None:
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "build":
         print(json.dumps(build(), indent=1))
-    elif cmd == "read" and len(sys.argv) in (3, 4):
-        skills = [a.split("=", 1)[1] for a in sys.argv[2:] if a.startswith("--skill=")]
-        print(markdown(read([a for a in sys.argv[2:] if not a.startswith("--skill=")], skills[0] if skills else None)))
+    elif cmd == "read" and len([a for a in sys.argv[2:] if not a.startswith("--")]) in (1, 2):
+        option = lambda key: next((a.split("=", 1)[1] for a in sys.argv[2:] if a.startswith(f"--{key}=")), None)  # noqa: E731
+        print(markdown(read([a for a in sys.argv[2:] if not a.startswith("--")], option("skill"), option("name"))))
     elif cmd == "export" and len(sys.argv) == 3:
         print(json.dumps(export(sys.argv[2]), indent=1))
     else:

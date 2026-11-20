@@ -56,7 +56,7 @@ recomputes the official figures (8.50% and 8.59%) from the released files alone.
 
 ## Label audit (November 2026)
 
-One reader of Javanese script compared a stratified random sample of 298 kept labels with their crops: five lines from every
+One reader of Javanese script, who is not an author of the paper, compared a stratified random sample of 298 kept labels with their crops: five lines from every
 page of the fresh set (210 lines) and two from every page of the development set (88 lines). The sample and the analysis were
 fixed before the reader answered.
 

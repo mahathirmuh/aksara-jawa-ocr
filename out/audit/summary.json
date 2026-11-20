@@ -5,10 +5,11 @@
  "checkers": [
   {
    "checker": {
-    "name": "Mahathir Muhammad",
+    "name": "seorang pembaca aksara Jawa, bukan salah satu penulis (keterangan user 2026-11-20: nama di berkas salah isi)",
     "date": "2026-11-19 00:00:00",
     "skill": "bisa membaca aksara Jawa (keterangan user 2026-11-19: isian di berkas salah pilih)",
-    "skill_in_file": "tidak bisa (membandingkan bentuk)"
+    "skill_in_file": "tidak bisa (membandingkan bentuk)",
+    "name_in_file": "Mahathir Muhammad"
    },
    "labels": {
     "all": {

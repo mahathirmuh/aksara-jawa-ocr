@@ -2,7 +2,7 @@
 
 ## audit_label_dan_halaman_terisi.xlsx
 
-Pemeriksa: Mahathir Muhammad; tanggal: 2026-11-19 00:00:00; membaca aksara Jawa: bisa membaca aksara Jawa (keterangan user 2026-11-19: isian di berkas salah pilih) (di berkas tertulis: tidak bisa (membandingkan bentuk))
+Pemeriksa: seorang pembaca aksara Jawa, bukan salah satu penulis (keterangan user 2026-11-20: nama di berkas salah isi) (di berkas tertulis: Mahathir Muhammad); tanggal: 2026-11-19 00:00:00; membaca aksara Jawa: bisa membaca aksara Jawa (keterangan user 2026-11-19: isian di berkas salah pilih) (di berkas tertulis: tidak bisa (membandingkan bentuk))
 
 | Set | Baris | Dinilai | Ya | Tidak | Ragu | Baris bermasalah (SK halaman) | Bila Ragu dihitung salah | Derau karakter | CER label (pembetulan) |
 |---|---|---|---|---|---|---|---|---|---|
