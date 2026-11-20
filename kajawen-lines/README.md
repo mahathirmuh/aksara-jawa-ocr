@@ -20,6 +20,7 @@ read it once, after development had ended.
 Image paths in all TSV files are relative to `data/`.
 | `source/` | the Wikisource transcriptions (`wikitext.json`, with revision ids), the page selection and render metadata |
 | `code/` | page selection, page rendering, line segmentation and label alignment |
+| `predictions/` | the reading of every crop by every model of the paper, one TSV per model (see "Model predictions") |
 
 ## Development set and fresh test set (November 2026)
 
@@ -29,7 +30,7 @@ set** was drawn. Use the fresh set for final results and the first set for devel
 | Path | What it is |
 |---|---|
 | `data/fresh/labels.tsv` | the fresh test set: 1,758 lines (62,426 characters) from 44 further pages, two per issue (42 pages kept at least one line) |
-| `data/fresh/images/`, `labels_all.tsv`, `lines.jsonl`, `manifest.json` | as for the first set |
+| `data/fresh/images/`, `labels_all.tsv`, `lines.jsonl`, `manifest.json` | as for the first set: all 2,639 line crops of the 44 pages, every labelled crop with its status, every crop with its position |
 | `data/ft_train.tsv` | 1,199 development lines from 15 randomly chosen issues, used for fine-tuning in the paper |
 | `data/ft_val.tsv` | 660 development lines from the other seven issues, used to pick the fine-tuned checkpoint |
 | `source/selection_fresh.json` | the fresh page selection (same rule, seed 1, pages of the first set excluded) |
@@ -37,6 +38,21 @@ set** was drawn. Use the fresh set for final results and the first set for devel
 The fresh pages were selected, rendered, cut and labeled with the same code, the same aligner and the same filters as the first
 set. Each final model of the paper read the fresh set once. Both sets share the same caveats: the transcriptions are mostly not
 proofread and the line boundaries come from a model. A sample of the labels was audited by one reader (next section).
+
+Scored without the aligner (all 2,639 crops of each of the 44 fresh pages joined and compared with the page transcription, script
+characters only), the official model reaches 19.48% (95% CI over issues 15.79-23.46) against 8.59% on the kept lines. Fine-tuning
+lowers the page-level figure by 3.23 points against controls (95% CI over issues -3.66 to -2.83), so that gain does not depend on
+which lines the aligner kept.
+
+## Model predictions
+
+`predictions/dev/<model>.tsv` and `predictions/fresh/<model>.tsv` hold the greedy reading of every crop (`image`, `prediction`),
+in page, column and line order. File names match `data/images/` and `data/fresh/images/`. Every CER, confidence interval and
+p-value of the paper on these lines can be recomputed from these files and the label files: remove spaces from the prediction,
+sum edits over lines and resample pages or issues. The official model is `fase9_ctrl`. `rep_*`, `attn_*`, `kraken*` are the
+three-seed arms, `ft_s*` the fine-tuned seeds and `ftctrl_s*` their controls. Six arms added later (`rep_bare_s*`,
+`rep_nodrop_s*`) read only the 1,865 labeled development crops. `scripts/release_predictions.py check` in the repository
+recomputes the official figures (8.50% and 8.59%) from the released files alone.
 
 ## Label audit (November 2026)
 
