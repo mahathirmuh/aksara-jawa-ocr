@@ -1,0 +1,39 @@
+{
+ "lines": 308,
+ "threads": 4,
+ "warmup_lines": 20,
+ "passes": 3,
+ "checkpoint": "aksara-jawa-ocr-fase9_ctrl.pt",
+ "cpu": "12th Gen Intel(R) Core(TM) i7-12700",
+ "torch": "2.15.0+cu132",
+ "load_average_before": 1.04736328125,
+ "load_average_after": 2.5810546875,
+ "seconds": {
+  "recognition": {
+   "median": 0.03993337750216597,
+   "p95": 0.05845634100114694,
+   "mean": 0.04119667621092627,
+   "max": 0.08245451399852755
+  },
+  "transliteration": {
+   "median": 2.056949961115606e-05,
+   "p95": 2.415999915683642e-05,
+   "mean": 2.04534351652981e-05,
+   "max": 2.7469002816360444e-05
+  },
+  "total": {
+   "median": 0.039952563998667756,
+   "p95": 0.05847827500110725,
+   "mean": 0.041217129646091574,
+   "max": 0.08247428000322543
+  }
+ },
+ "width_at_height_96": {
+  "median": 1136.5,
+  "p95": 1546
+ },
+ "output_characters": {
+  "median": 32.0,
+  "p95": 43
+ }
+}
