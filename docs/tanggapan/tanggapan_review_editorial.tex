@@ -56,7 +56,7 @@
 \textcolor{muted}{Naskah} & \textit{Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data} \\ \hline
 \textcolor{muted}{Penulis} & D. I. Nareswari, M. Muhammad, D. Sunaryono, B. Amaliah (Institut Teknologi Sepuluh Nopember) \\ \hline
 \textcolor{muted}{Laporan yang ditanggapi} & Keputusan \textit{Major Revision}, 16 November 2026, atas naskah versi 16 halaman \\ \hline
-\textcolor{muted}{Versi revisi} & 17 halaman, 51 rujukan, 5 gambar, 9 tabel \\ \hline
+\textcolor{muted}{Versi revisi} & 17 halaman, 52 rujukan, 5 gambar, 9 tabel \\ \hline
 \textcolor{muted}{Tanggal tanggapan} & 20 November 2026 \\ \hline
 \end{tabular}
 \arrayrulecolor{black}
@@ -116,7 +116,9 @@ CER halaman model usulan 19,48\% (SK 95\% atas terbitan [15,79; 23,46]). Angka i
 
 \utama{ok}{4}{SELESAI}{Inferensi banyak kontras dan unit generalisasi}{Aturan analisis tiap lengan tiga seed ditulis sebelum latihan, titik akhir utama skenario fine-tuning ditetapkan di muka, dan analisis yang ditambahkan sesudahnya ditandai di naskah. Untuk tujuh lengan ablasi kami menghitung nilai $p$ permutasi berpasangan per halaman lalu menerapkan Holm di dalam tiap set uji (7 uji) dan lintas kedua set (14 uji). Dengan koreksi per set semua efek yang disebut terbukti tetap signifikan. Dengan koreksi gabungan dua efek terkecil di \textit{Kajawen} gugur: jarak antar suku kata ($p = 0{,}070$) dan urutan logis ($p = 0{,}053$). Keduanya juga tidak bertahan pada bootstrap hierarkis, dan naskah tidak lagi menyebutnya terbukti secara umum. Bootstrap hierarkis atas seed dan halaman dilaporkan di samping setiap selang, dan untuk \textit{Kajawen} juga bootstrap atas terbitan. Tabel VIII yang baru menampilkan CER tiap seed. Batasan naskah menyebut bahwa tiga seed terlalu sedikit untuk menggambarkan sebaran hasil latihan dan bahwa baris uji cetak hanya berasal dari dua majalah.}{Bab III-D5, III-D6, IV-H4, Tabel VII, Tabel VIII, IV-I4.}
 
-\utama{ok}{5}{SELESAI}{Novelty dan keadilan pembanding}{Naskah tidak memakai klaim ``pertama''. Kontribusi dirumuskan sebagai resep data dan evaluasi yang dapat diulang. Kraken, yang dilatih pada data dan anggaran yang sama, kini disebut pembanding setara, dan hasilnya yang kompetitif kami baca sebagai bukti bahwa perolehan berasal dari resep data. VLM dan Tesseract disajikan sebagai rujukan diagnostik, dengan catatan bahwa Tesseract tidak punya model aksara Jawa dan bahwa protokol satu VLM berbeda dari panggilan API tunggal. Urutan visual ditulis sebagai pilihan desain yang tidak wajib: selisihnya terhadap urutan logis kecil dan arahnya berbeda antara dua sumber. Judul dipertahankan, dan abstrak hanya menyebut urutan visual sebagai cara model membaca, tanpa klaim keunggulan.}{Bab I, IV-D, IV-H3, IV-H5, IV-H7, IV-I3.}
+\utama{ok}{5}{SELESAI}{Novelty dan keadilan pembanding}{Naskah tidak memakai klaim ``pertama''. Kontribusi dirumuskan sebagai resep data dan evaluasi yang dapat diulang. Kraken, yang dilatih pada data dan anggaran yang sama, kini disebut pembanding setara, dan hasilnya yang kompetitif kami baca sebagai bukti bahwa perolehan berasal dari resep data. VLM dan Tesseract disajikan sebagai rujukan diagnostik, dengan catatan bahwa Tesseract tidak punya model aksara Jawa dan bahwa protokol satu VLM berbeda dari panggilan API tunggal. Urutan visual ditulis sebagai pilihan desain yang tidak wajib: selisihnya terhadap urutan logis kecil dan arahnya berbeda antara dua sumber. Judul dipertahankan, dan abstrak hanya menyebut urutan visual sebagai cara model membaca, tanpa klaim keunggulan.
+
+Rujukan [S2] (Hidayatullah dkk., INTEK 7(2), 2024) kini dikutip di tinjauan pustaka. Menurut naskahnya, model CTC itu dilatih pada sekitar 25.000 kata dari indeks Wikikamus yang dirender dengan satu font, lalu diuji pada kata hasil render (973 dari 1.000 kata terbaca persis), tanpa CER dan tanpa citra nyata. Bersama Yuhri dkk. [S3], naskah kini menyebut dua pengenal bebas segmentasi yang lebih dulu ada, keduanya pada kata sintetis.}{Bab I, II-F, IV-D, IV-H3, IV-H5, IV-H7, IV-I3.}
 
 \newpage
 \section{Tanggapan atas audit signifikansi (Bab 5 laporan)}
@@ -142,7 +144,7 @@ Catatan verifikasi & Bacaan setiap model atas setiap potongan \textit{Kajawen} d
 2. Urutan visual di abstrak & Abstrak tidak menyiratkan keunggulan urutan visual. Bab IV-H5 menyebutnya pilihan desain. & \st{ok} \\
 3. Halaman 0--86 dan 92 halaman & Dijelaskan: nomor halaman berjalan dari 0 sampai 92 dan nomor 63 tidak ada, jadi 92 halaman. Kunci halaman itu yang dipakai bootstrap. & \st{ok} \\
 4. Lisensi font & Naskah kini menulis bahwa katalog tidak mencantumkan lisensi dan bahwa kami tidak membaca diamnya katalog sebagai izin. Asal dan hash SHA-256 tiap berkas font dicatat di repositori, dan berkas font tidak disebarkan. Izin tertulis belum kami peroleh. & \st{part} \\
-5. Bobot, akses kode, rincian VLM & Bobot model usulan dirilis di folder \texttt{weights/} dengan kartu model dan lisensi CC BY-NC 4.0. Naskah mencatat pengenal model, tanggal kueri, hash prompt, dan perbedaan protokol VLM. Repositori masih privat selama masa penelitian dan akan dibuka untuk umum sesudahnya. & \st{part} \\
+5. Bobot, akses kode, rincian VLM & Bobot model usulan dirilis di folder \texttt{weights/} dengan kartu model dan lisensi CC BY-NC 4.0. Naskah mencatat pengenal model, tanggal kueri, hash prompt, dan perbedaan protokol VLM. Repositori kini terbuka untuk umum. & \st{ok} \\
 6. Waktu baca dan footer & Diukur ulang pada CPU yang menganggur (4 thread, 20 baris pemanasan, 308 baris cetak, lebar median 1.137 piksel): median 0,040 detik dan p95 0,058 detik per baris, alih aksara sekitar 0,02 milidetik. Angka lama dibuang. Footer templat dihapus. & \st{ok} \\
 \bottomrule
 \end{longtable}
@@ -156,7 +158,7 @@ P0 & Bekukan sistem, pisahkan NusaAksara dari uji yang belum disentuh & Selesai 
 P0 & Verifikasi manusia atas kelas halaman, label, batas baris, dan sampel yang ditolak penyelaras & Kelas halaman dan sampel label oleh satu pembaca. Sampel yang ditolak penyelaras: lembar subset emas siap, belum dilabeli & \st{part} \\
 P1 & Ulang metrik aksara dan Latin pada \textit{holdout} emas, koreksi multipel, ketidakpastian hierarkis & Holm dan hierarkis selesai. Metrik pada subset emas menunggu labelnya. CER Latin untuk \textit{Kajawen} belum mungkin karena belum ada alih aksara Latin oleh manusia & \st{part} \\
 P1 & Pertajam novelty resep data, hasil negatif urutan visual, kraken sebagai pembanding utama & Selesai (temuan 5) & \st{ok} \\
-P2 & Rilis bobot, generator, manifes font, asal label, bacaan mentah, pembagian data, audit pemakaian set uji & Semuanya ada di repositori. Izin font belum ada, dan repositori belum publik & \st{part} \\
+P2 & Rilis bobot, generator, manifes font, asal label, bacaan mentah, pembagian data, audit pemakaian set uji & Semuanya ada di repositori, yang kini terbuka untuk umum. Izin font belum ada & \st{part} \\
 \bottomrule
 \end{longtable}
 
@@ -164,10 +166,9 @@ P2 & Rilis bobot, generator, manifes font, asal label, bacaan mentah, pembagian 
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt,parsep=0pt]
 \item Pemeriksa kedua dengan adjudikasi, untuk kelas halaman dan label.
 \item Label subset emas (132 potongan acak sebelum saringan) oleh pembaca aksara, lalu metrik pada subset itu.
-\item Rujukan [S2] (Hidayatullah dkk., INTEK 7(2), 2024). Kami belum berhasil membuka naskahnya dari jaringan kami, sehingga belum mengutip dan belum membandingkan. Rujukan itu akan ditambahkan ke tinjauan pustaka sesudah naskahnya kami baca.
 \item Izin tertulis untuk tujuh font latih tambahan, atau penggantinya dengan font berlisensi jelas.
 \item Alih aksara Latin oleh manusia untuk baris \textit{Kajawen}, supaya CER Latin dapat diukur di luar NusaAksara.
-\item Sumber cetak ketiga di luar dua majalah, dan pembukaan repositori untuk umum.
+\item Sumber cetak ketiga di luar dua majalah.
 \end{enumerate}
 
 \vspace{6pt}
