@@ -51,6 +51,7 @@ occur in about 100 training lines each and are mostly not read by this model.
 | NusaAksara, handwritten lines (out of scope) | 437 | 27.96% |
 | Kajawen (1927-1928 magazine), development lines kept by the label aligner, spaces ignored | 1,859 | 8.50% |
 | Kajawen, fresh test lines (read once), spaces ignored | 1,758 | 8.59% |
+| Kajawen, fresh pages scored without the aligner (all 2,639 crops of 44 pages against the page transcription; also counts headings and captions) | 44 pages | 19.48% |
 
 The NusaAksara lines were read at least 91 times during development, so those figures are optimistic. The Kajawen labels come from
 unproofread Wikisource transcriptions split by an aligner. One reader of Javanese script audited a sample of 298 Kajawen labels

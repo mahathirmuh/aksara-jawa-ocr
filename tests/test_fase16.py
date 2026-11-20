@@ -34,3 +34,35 @@ def test_finetune_args_keep_the_full_recipe_and_use_real_validation():
     assert fase16.FT_ARGS[fase16.FT_ARGS.index("--steps") + 1] == "1000"
     assert "--real-val" in fase16.FT_ARGS and "--real-train" not in fase16.FT_ARGS
     assert fase16.FT_ARGS[fase16.FT_ARGS.index("--train-lines") + 1] == rs.FULL[rs.FULL.index("--train-lines") + 1]
+
+
+def test_fresh_page_rows_join_all_crops_in_reading_order(tmp_path, monkeypatch):
+    """Fase 18: CER halaman memakai SEMUA potongan (juga yang ditolak penyelaras), urut kolom lalu baris, tanpa spasi dan angka."""
+    import json
+
+    ka, ga, na = "ꦏ", "ꦒ", "ꦤ"
+    fresh, pred, extra = tmp_path / "fresh", tmp_path / "pred", tmp_path / "extra"
+    for d in (fresh, pred, extra):
+        d.mkdir()
+    crops = [("1927-01-01_p02", 1, 0, "c"), ("1927-01-01_p02", 0, 1, "b"), ("1927-01-01_p02", 0, 0, "a"), ("1928-02-02_p03", 0, 0, "d")]
+    (fresh / "all_lines.jsonl").write_text("".join(json.dumps({"page": p, "image": f"{p}/{n}.png", "col": c, "idx": i, "status": "kept"}) + "\n"
+                                                    for p, c, i, n in crops), encoding="utf-8")
+    monkeypatch.setattr(fase16, "FRESH", fresh)
+    monkeypatch.setattr(fase16, "FRESH_PRED", pred)
+    monkeypatch.setattr(fase16, "FRESH_EXTRA", extra)
+    assert [r["image"].split("/")[1] for r in fase16.fresh_crops()] == ["a.png", "b.png", "c.png", "d.png"]
+
+    line = lambda name, hyp: json.dumps({"image": f"images/{name}.png", "hyp": hyp}) + "\n"  # noqa: E731
+    (pred / "m.jsonl").write_text(line("a", ka + " " + ga) + line("d", na + "꧑"), encoding="utf-8")  # berlabel: jalur lain, nama sama
+    (extra / "m.jsonl").write_text(line("b", "x" + na) + line("c", ka), encoding="utf-8")  # potongan yang ditolak penyelaras
+    assert fase16.fresh_readings("m") == {"a.png": ka + " " + ga, "d.png": na + "꧑", "b.png": "x" + na, "c.png": ka}
+
+    refs = {"1927-01-01_p02": ka + ga + na + ka, "1928-02-02_p03": ga, "1928-02-02_p09": ka * 3}
+    got = {r["page"]: r for r in fase16.fresh_page_rows("m", refs)}
+    assert (got["1927-01-01_p02"]["edits"], got["1927-01-01_p02"]["hyp_len"], got["1927-01-01_p02"]["issue"]) == (0, 4, "1927-01-01")
+    assert (got["1928-02-02_p03"]["edits"], got["1928-02-02_p03"]["hyp_len"]) == (1, 1)  # angka Jawa dibuang, na lawan ga
+    assert (got["1928-02-02_p09"]["edits"], got["1928-02-02_p09"]["hyp_len"]) == (3, 0)  # halaman tanpa potongan tetap dihitung
+
+
+def test_page_models_are_the_seven_final_models():
+    assert fase16.FINAL_MODELS == ["fase9_ctrl", "ft_s1", "ftctrl_s1", "ft_s2", "ftctrl_s2", "ft_s3", "ftctrl_s3"]

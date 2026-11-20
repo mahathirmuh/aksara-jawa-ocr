@@ -5,6 +5,8 @@
   python scripts/fase16.py train     # syarat 1: ft_s1..3 dan ftctrl_s1..3 dari fase9_ctrl (GPU, satu per satu)
   python scripts/fase16.py read      # set segar (sekali per model), NusaAksara cetak, sintetis satu baris
   python scripts/fase16.py analyze   # titik akhir -> out/rep_seeds/summary_fase16.{json,md}
+  python scripts/fase16.py page-read # fase 18: potongan set segar yang belum dibaca (868 per model), sekali per model
+  python scripts/fase16.py page      # fase 18: CER halaman tanpa penyelaras di set segar -> out/rep_seeds/summary_fase16_page.{json,md}
 """
 
 import argparse
@@ -269,12 +271,122 @@ def analyze() -> dict:
     return out
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# Fase 18: CER halaman tanpa penyelaras di set segar (aturan di CLAUDE.md, ditetapkan sebelum ada angka)
+
+FRESH_EXTRA = ROOT / "out" / "kajawen_fresh" / "pred_extra"
+FRESH_CROPS = ROOT / "kajawen-lines" / "code" / "lines"
+FINAL_MODELS = [OFFICIAL] + [f"{a}_s{s}" for s in SEEDS for a in ("ft", "ftctrl")]
+
+
+def fresh_crops() -> list[dict]:
+    """Semua potongan halaman set segar (sebelum saringan penyelaras), urut halaman, kolom, baris."""
+    rows = [json.loads(line) for line in (FRESH / "all_lines.jsonl").read_text(encoding="utf-8").splitlines()]
+    return sorted(rows, key=lambda r: (r["page"], r["col"], r["idx"]))
+
+
+def fresh_readings(name: str) -> dict[str, str]:
+    """Nama berkas potongan -> bacaan model: bacaan set segar (potongan berlabel) ditambah bacaan potongan sisanya."""
+    out = {}
+    for path in (FRESH_PRED / f"{name}.jsonl", FRESH_EXTRA / f"{name}.jsonl"):
+        if path.exists():
+            for line in path.read_text(encoding="utf-8").splitlines():
+                r = json.loads(line)
+                out[Path(r["image"]).name] = r["hyp"]
+    return out
+
+
+def read_fresh_rest(name: str) -> int:
+    """Potongan set segar yang belum pernah dibaca model ini dibaca SEKALI (berkas yang sudah ada tidak ditulis ulang)."""
+    out = FRESH_EXTRA / f"{name}.jsonl"
+    if out.exists():
+        return 0
+    import torch
+    from PIL import Image
+
+    have = fresh_readings(name)
+    todo = [c for c in fresh_crops() if Path(c["image"]).name not in have]
+    torch.set_num_threads(4)
+    read = load_reader(best_checkpoint(name))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".part")
+    with tmp.open("w", encoding="utf-8") as f:
+        for c in todo:
+            f.write(json.dumps({"image": c["image"], "page": c["page"], "status": c["status"], "hyp": read(Image.open(FRESH_CROPS / c["image"]))},
+                               ensure_ascii=False) + "\n")
+    tmp.rename(out)
+    say(f"{name}: {len(todo)} potongan set segar yang belum dibaca kini dibaca")
+    return len(todo)
+
+
+def run_page_read() -> None:
+    for name in FINAL_MODELS:
+        read_fresh_rest(name)
+
+
+def fresh_page_rows(name: str, refs: dict[str, str]) -> list[dict]:
+    """Satu baris per halaman: suntingan antara gabungan bacaan semua potongan halaman dan transkripsi halaman."""
+    from rapidfuzz.distance import Levenshtein
+
+    import kajawen_checks as kc
+
+    have = fresh_readings(name)
+    hyp: dict[str, str] = {}
+    for c in fresh_crops():
+        hyp[c["page"]] = hyp.get(c["page"], "") + kc.keep(have[Path(c["image"]).name])
+    return [{"page": p, "issue": kc.issue_of(p), "ref": ref, "edits": Levenshtein.distance(ref, hyp.get(p, "")), "hyp_len": len(hyp.get(p, ""))}
+            for p, ref in sorted(refs.items())]
+
+
+def fresh_page_texts() -> dict[str, str]:
+    import kajawen_checks as kc
+    from kajawen_text import clean
+
+    manifest = json.loads((ROOT / "kajawen-lines" / "data" / "fresh" / "manifest.json").read_text(encoding="utf-8"))
+    wiki = json.loads((ROOT / "kajawen-lines" / "source" / "wikitext.json").read_text(encoding="utf-8"))
+    return {key: kc.keep(clean(wiki[src["title"]]["content"])) for key, src in manifest["sources"].items()}
+
+
+def analyze_page() -> dict:
+    import kajawen_checks as kc
+
+    refs = fresh_page_texts()
+    rows = {name: fresh_page_rows(name, refs) for name in FINAL_MODELS}
+    rate = lambda rs: sum(r["edits"] for r in rs) / sum(len(r["ref"]) for r in rs)  # noqa: E731
+    official = rows[OFFICIAL]
+    out = {"pages": len(refs), "issues": len({r["issue"] for r in official}), "ref_chars": sum(len(r["ref"]) for r in official),
+           "hyp_chars": sum(r["hyp_len"] for r in official), "crops": len(fresh_crops()),
+           "official": {"cer": rate(official), "ci95_issues": kc.cluster_ci(official, "issue"), "ci95_pages": kc.cluster_ci(official, "page")},
+           "cer": {arm: [rate(rows[f"{arm}_s{s}"]) for s in SEEDS] for arm in ("ft", "ftctrl")}, "effects": {}}
+    arm = lambda a: {s: rows[f"{a}_s{s}"] for s in SEEDS}  # noqa: E731
+    same = {s: official for s in SEEDS}
+    for label, a, b in (("ft - ftctrl", arm("ft"), arm("ftctrl")), ("ftctrl - fase9_ctrl", arm("ftctrl"), same), ("ft - fase9_ctrl", arm("ft"), same)):
+        out["effects"][label] = {"issues": kc.paired_clusters(a, b, "issue"), "pages": kc.paired_clusters(a, b, "page")}
+    (OUT / "summary_fase16_page.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    pct = lambda x: f"{100 * x:.2f}"  # noqa: E731
+    span = lambda c: f"[{100 * c[0]:+.2f}, {100 * c[1]:+.2f}]"  # noqa: E731
+    lines = [f"CER halaman tanpa penyelaras, set segar: {out['pages']} halaman, {out['issues']} terbitan, {out['crops']} potongan, "
+             f"{out['ref_chars']} karakter rujukan ({out['hyp_chars']} karakter bacaan model resmi).", "",
+             f"Model resmi: {pct(out['official']['cer'])}% SK terbitan [{pct(out['official']['ci95_issues'][0])}, {pct(out['official']['ci95_issues'][1])}], "
+             f"SK halaman [{pct(out['official']['ci95_pages'][0])}, {pct(out['official']['ci95_pages'][1])}]",
+             "ft: " + " / ".join(pct(v) for v in out["cer"]["ft"]) + "; ftctrl: " + " / ".join(pct(v) for v in out["cer"]["ftctrl"]), "",
+             "| selisih | per seed | rata-rata | SK terbitan | SK halaman | terbukti (terbitan) |", "|---|---|---|---|---|---|"]
+    for label, e in out["effects"].items():
+        i = e["issues"]
+        lines.append(f"| {label} | {' / '.join(f'{100 * d:+.2f}' for d in i['diff_per_seed'])} | {100 * i['mean_diff']:+.2f} | {span(i['ci95'])} | "
+                     f"{span(e['pages']['ci95'])} | {'ya' if i['established'] else 'tidak'} |")
+    (OUT / "summary_fase16_page.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+    return out
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["holm", "split", "train", "read", "analyze"])
+    p.add_argument("command", choices=["holm", "split", "train", "read", "analyze", "page-read", "page"])
     a = p.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    {"holm": analyze_holm, "split": split_issues, "train": run_train, "read": run_read, "analyze": analyze}[a.command]()
+    {"holm": analyze_holm, "split": split_issues, "train": run_train, "read": run_read, "analyze": analyze,
+     "page-read": run_page_read, "page": analyze_page}[a.command]()
 
 
 if __name__ == "__main__":
