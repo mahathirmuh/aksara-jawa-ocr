@@ -55,6 +55,7 @@ Notebook ini **memanggil modul dan CLI repo** (`src/`, `scripts/`), tidak menyal
 | 19b | Analisis untuk menjawab review paper (fase 15) | detik |
 | 19c | Set uji segar Kajawen, fine-tune pada baris nyata, koreksi Holm (fase 16) | detik; ±1 jam bila diulang |
 | 19d | Audit oleh pembaca aksara: label Kajawen dan pemilahan halaman (fase 17) | detik |
+| 19e | Subset emas Kajawen: 132 potongan acak sebelum saringan, dilabeli pembaca kedua (fase 18) | detik |
 | 20 | Gambar dan PDF paper | menit |
 | 21 | Pencocokan angka paper dengan hasil hitung ulang | detik |
 | 22 | Ringkasan dan langkah berikutnya | – |
@@ -1750,6 +1751,39 @@ if AUDIT_PATH.exists():
     check("audit: CER cetak dengan dua halaman contoh", 12.64, 100 * pc["unsure_added_to_print"]["script"])
 else:
     print("out/audit/summary.json tidak ada: jalankan notebooks/nb_audit.py read pada berkas yang sudah diisi")
+''')
+
+M(r'''
+## 19e. Subset emas Kajawen: baris yang diundi sebelum saringan penyelaras (fase 18)
+
+Baris uji Kajawen adalah baris yang bisa dilabeli penyelaras, jadi lebih mudah daripada sisanya. Untuk mengukurnya, 132 potongan diundi acak dari semua 2.639 potongan halaman set segar SEBELUM saringan apa pun (`python notebooks/nb_gold.py build`, seed 2; aturan analisis di CLAUDE.md ditulis sebelum ada label). Pembaca aksara Jawa kedua melihat tiap potongan dengan label penyelaras sebagai draf, tanpa status saringan, lalu menerima draf atau menulis labelnya. `python notebooks/nb_gold.py read BERKAS` menghitung CER model resmi pada baris emas; yang ikut git hanya ringkasan `out/audit/gold_summary.json` dan putusan per potongan di `kajawen-lines/data/fresh/gold_subset.tsv`.
+''')
+
+C(r'''
+GOLD_PATH = REPO / "out" / "audit" / "gold_summary.json"
+if GOLD_PATH.exists():
+    GD = load_json(GOLD_PATH)
+    span = lambda x: f"[{100 * x[0]:.2f}; {100 * x[1]:.2f}]" if x else ""   # noqa: E731
+    show_rows(["kelompok", "potongan", "baris emas", "karakter", "CER model resmi tanpa spasi, % [SK 95% halaman]", "CER draf penyelaras, %", "draf persis, %"],
+              [[name, v["crops"], v["gold_lines"], v["gold_chars"], f"{100 * v['model_cer']:.2f} {span(v['model_cer_ci95_pages'])}",
+                f"{100 * v['draft_cer']:.2f}", f"{100 * v['draft_exact']:.1f}"]
+               for name, v in (("semua", GD["all"]), ("lolos saringan", GD["kept"]), ("ditolak saringan", GD["rejected"]))])
+    print("jenis potongan:", GD["all"]["kinds"])
+    print(f"baris teks tanpa label akhir: {GD['all']['text_lines_without_label']} (semuanya ditolak saringan: {GD['rejected']['text_lines_without_label']})")
+    ov = GD.get("overlap_with_label_audit", {})
+    print(f"baris yang juga dinilai pembaca audit label (bagian 19d): {ov.get('lines', 0)}, keputusan sama pada {ov.get('agree', 0)}")
+    check("subset emas: potongan", 132, GD["all"]["crops"], 0)
+    check("subset emas: baris emas", 122, GD["all"]["gold_lines"], 0)
+    check("subset emas: baris teks tanpa label", 5, GD["all"]["text_lines_without_label"], 0)
+    check("subset emas: model resmi, semua", 9.49, 100 * GD["all"]["model_cer"])
+    check("subset emas: model resmi, lolos saringan", 7.98, 100 * GD["kept"]["model_cer"])
+    check("subset emas: model resmi, ditolak saringan", 13.54, 100 * GD["rejected"]["model_cer"])
+    check("subset emas: draf persis, lolos saringan", 96.6, 100 * GD["kept"]["draft_exact"], 1)
+    check("subset emas: draf persis, ditolak saringan", 64.7, 100 * GD["rejected"]["draft_exact"], 1)
+    check("subset emas: baris bersama dengan audit label", 11, ov.get("lines", 0), 0)
+    check("subset emas: keputusan dua pembaca sama", 11, ov.get("agree", 0), 0)
+else:
+    print("out/audit/gold_summary.json tidak ada: jalankan notebooks/nb_gold.py read pada berkas yang sudah diisi")
 ''')
 
 # ----------------------------------------------------------------------------------------------------------------------
