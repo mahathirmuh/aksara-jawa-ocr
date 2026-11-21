@@ -108,3 +108,19 @@ def test_placeholder_cells_count_as_empty():
     assert ng.entered("Ya") == "Ya" and ng.entered(None) == "" and ng.entered("ꦏ(ꦒ)") == "ꦏ(ꦒ)"
     row = {"kind": ng.KINDS[0], "ok": ng.entered("Tidak ada draf"), "gold": ng.plain(ng.entered("(BELUM DIISI: perlu diisi manual)")), "draft": ""}
     assert ng.final_label(row) is None
+
+
+def test_export_writes_one_row_per_crop_with_the_final_label(tmp_path, monkeypatch):
+    rows = [{"id": "a.png", "page": "p1", "status": "kept", "kind": ng.KINDS[0], "ok": "Ya", "gold": "", "draft": "ꦏꦒ"},
+            {"id": "b.png", "page": "p1", "status": "free_boundary", "kind": ng.KINDS[1], "ok": "Tidak", "gold": "ꦒ", "draft": "ꦏ"},
+            {"id": "c.png", "page": "p1", "status": "no_match", "kind": ng.KINDS[0], "ok": "Tidak ada draf", "gold": "", "draft": ""},
+            {"id": "d.png", "page": "p1", "status": "no_match", "kind": ng.KINDS[2], "ok": "", "gold": "", "draft": ""}]
+    monkeypatch.setattr(ng, "read_workbook", lambda path: {"rows": rows, "checker": {}})
+    out = ng.export("x.xlsx", tmp_path / "gold.tsv")
+    assert out == {"file": "gold.tsv", "crops": 4, "gold_lines": 2}
+    lines = [line.split("\t") for line in (tmp_path / "gold.tsv").read_text(encoding="utf-8").splitlines()]
+    assert lines[0] == ["image_path", "filter_status", "crop_kind", "label_source", "gold_text"]
+    assert lines[1] == ["fresh/images/a.png", "kept", "line", "aligner label confirmed by the reader", "ꦏꦒ"]
+    assert lines[2] == ["fresh/images/b.png", "free_boundary", "cut or merged line", "reader", "ꦒ"]
+    assert lines[3] == ["fresh/images/c.png", "no_match", "line", "", ""]
+    assert lines[4] == ["fresh/images/d.png", "no_match", "not Javanese script", "", ""]

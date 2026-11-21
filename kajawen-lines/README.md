@@ -71,6 +71,24 @@ faulty. `data/audit_labels.tsv` lists the 298 lines with their verdict and, for 
 the reader (`corrected_text`). The released labels are unchanged, so results stay comparable with the paper. Limits: one
 reader, a sample, and no audit of the crops that the filters removed.
 
+## Gold subset (November 2026)
+
+The kept lines are the ones the aligner could label, so they are easier than the rest. To measure that, 132 crops were drawn at
+random from all 2,639 crops of the fresh pages before any filter (seed 2), with the analysis fixed in advance. One reader of
+Javanese script, who is not an author of the paper, saw each crop with the aligner label as a draft and without the filter status,
+then accepted the draft or wrote the label. `data/fresh/gold_subset.tsv` lists the 132 crops: `filter_status`, `crop_kind`
+(`line`, `cut or merged line`, `not Javanese script`, `illegible`), `label_source` and `gold_text`.
+
+| Group | Gold lines | CER of the official model, spaces removed | Aligner label exactly right |
+|---|---|---|---|
+| all gold lines | 122 | 9.49% (95% CI over pages 7.55-11.51) | 87.7% |
+| kept by the filters | 88 | 7.98% (6.35-9.63) | 96.6% |
+| removed by the filters | 34 | 13.54% (8.70-19.26) | 64.7% |
+
+Of the 132 crops, 127 are text lines, four are not Javanese script and one is illegible. Five text lines without a usable draft
+stayed unlabeled; all five were removed by the filters, so 13.54% is probably too low. The sheet was filled in with the help of an
+AI assistant and the reader confirmed each row, so the gold labels are not independent of the drafts. One reader, 132 crops.
+
 ## How the set was built
 
 1. **Pages.** From each of 22 issues, two pages were drawn at random (seed 0) among the pages with at least 1,500

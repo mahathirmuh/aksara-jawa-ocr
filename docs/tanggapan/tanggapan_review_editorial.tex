@@ -56,7 +56,7 @@
 \textcolor{muted}{Naskah} & \textit{Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data} \\ \hline
 \textcolor{muted}{Penulis} & D. I. Nareswari, M. Muhammad, D. Sunaryono, B. Amaliah (Institut Teknologi Sepuluh Nopember) \\ \hline
 \textcolor{muted}{Laporan yang ditanggapi} & Keputusan \textit{Major Revision}, 16 November 2026, atas naskah versi 16 halaman \\ \hline
-\textcolor{muted}{Versi revisi} & 17 halaman, 52 rujukan, 5 gambar, 9 tabel \\ \hline
+\textcolor{muted}{Versi revisi} & 18 halaman, 52 rujukan, 5 gambar, 9 tabel \\ \hline
 \textcolor{muted}{Tanggal tanggapan} & 20 November 2026 \\ \hline
 \end{tabular}
 \arrayrulecolor{black}
@@ -64,8 +64,8 @@
 \vspace{8pt}
 \begin{tcolorbox}[enhanced,colback=sumback,colframe=sumline,boxrule=1.1pt,arc=0pt,outer arc=0pt,left=9pt,right=9pt,top=7pt,bottom=7pt,parbox=false]
 {\sffamily\fontsize{7.5}{9}\selectfont\color{sumline}R I N G K A S A N}\par\vspace{1pt}
-{\fontsize{13}{16}\selectfont\bfseries Tiga temuan mayor selesai, dua sebagian}\par\vspace{2pt}
-Kami berterima kasih atas laporan yang teliti. Naskah yang ditelaah adalah versi 16 halaman. Sejak itu naskah mendapat set uji segar yang dibaca satu kali, koreksi Holm, audit oleh seorang pembaca aksara Jawa, rilis bobot, dan penyuntingan atas semua catatan pelaporan. Dua temuan baru terjawab sebagian, dan kami menyatakannya apa adanya: pemeriksa manusia baru satu orang, dan subset emas yang diambil sebelum saringan model sudah disiapkan tetapi belum dilabeli. Aturan analisis setiap eksperimen baru ditulis dan disimpan di repositori sebelum ada angka.
+{\fontsize{13}{16}\selectfont\bfseries Empat temuan mayor selesai, satu sebagian}\par\vspace{2pt}
+Kami berterima kasih atas laporan yang teliti. Naskah yang ditelaah adalah versi 16 halaman. Sejak itu naskah mendapat set uji segar yang dibaca satu kali, koreksi Holm, audit oleh seorang pembaca aksara Jawa, rilis bobot, dan penyuntingan atas semua catatan pelaporan. Subset emas yang diambil sebelum saringan model sudah dilabeli seorang pembaca aksara. Satu temuan baru terjawab sebagian, dan kami menyatakannya apa adanya: setiap pemeriksaan manusia dikerjakan satu orang, tanpa pemeriksa kedua dan adjudikasi. Aturan analisis setiap eksperimen baru ditulis dan disimpan di repositori sebelum ada angka.
 \end{tcolorbox}
 
 \section{Ringkasan tanggapan}
@@ -74,7 +74,7 @@ Kami berterima kasih atas laporan yang teliti. Naskah yang ditelaah adalah versi
 \textbf{No} & \textbf{Temuan mayor} & \textbf{Yang dikerjakan} & \textbf{Status} \\ \midrule
 1 & Set uji NusaAksara menjadi data pengembangan & Direklasifikasi sebagai tolok ukur pengembangan. Model dibekukan lalu membaca set uji segar satu kali & \st{ok} \\
 2 & Label dan subset cetak belum diverifikasi manusia & Pemilahan buta 92 halaman dan audit 298 label oleh satu pembaca aksara & \st{part} \\
-3 & Seleksi \textit{Kajawen} bergantung pada model & CER halaman tanpa penyelaras pada set segar. Lembar subset emas siap, belum dilabeli & \st{part} \\
+3 & Seleksi \textit{Kajawen} bergantung pada model & Subset emas 132 potongan acak sebelum saringan, dilabeli pembaca. CER halaman tanpa penyelaras & \st{ok} \\
 4 & Banyak kontras dan unit generalisasi & Holm, bootstrap hierarkis, tabel tiap seed, generalisasi dibatasi dua majalah & \st{ok} \\
 5 & Novelty dan keadilan pembanding & Kraken sebagai pembanding setara. VLM dan Tesseract sebagai rujukan diagnostik & \st{ok} \\ \bottomrule
 \end{tabular}
@@ -96,9 +96,9 @@ Dua batasan kami nyatakan. Set segar berasal dari majalah yang sama dengan set p
 
 \textbf{Yang belum.} Penelaah meminta dua pembaca dengan adjudikasi. Pemeriksa kami baru satu orang, sehingga kesepakatan antar-pemeriksa belum dapat dilaporkan. Naskah kini menyebut kedua pemilahan AI sebagai penilaian mesin, bukan bukti akurasi pemilahan.}{Bab III-A2, IV-H9, IV-H10, IV-I4.}
 
-\utama{part}{3}{SEBAGIAN}{Seleksi \textit{Kajawen} bergantung pada model}{Keberatan ini benar dan berlaku juga untuk set segar: hanya 1.758 dari 2.639 potongan yang lolos saringan penyelaras. Kami menjawabnya dengan dua cara.
+\utama{ok}{3}{SELESAI}{Seleksi \textit{Kajawen} bergantung pada model}{Keberatan ini benar dan berlaku juga untuk set segar: hanya 1.758 dari 2.639 potongan yang lolos saringan penyelaras. Kami menjawabnya dengan dua cara.
 
-\textbf{Skor tanpa penyelaras, sudah selesai.} Setiap model final membaca 868 potongan set segar di luar baris berlabel, satu kali, dengan aturan analisis yang ditulis sebelum pembacaan itu. Bacaan semua 2.639 potongan tiap halaman digabung dan dibandingkan dengan transkripsi halaman. Angka ini tidak memakai label baris maupun saringan.
+\textbf{Skor tanpa penyelaras.} Setiap model final membaca 868 potongan set segar di luar baris berlabel, satu kali, dengan aturan analisis yang ditulis sebelum pembacaan itu. Bacaan semua 2.639 potongan tiap halaman digabung dan dibandingkan dengan transkripsi halaman. Angka ini tidak memakai label baris maupun saringan.
 
 \vspace{3pt}
 \begin{tabular}{@{}L{7.3cm}>{\centering\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{3.4cm}@{}}
@@ -112,7 +112,19 @@ Fine-tuning dengan 1.199 baris riil (rata-rata 3 seed) & 5,68\% & 16,32\% \\ \bo
 
 CER halaman model usulan 19,48\% (SK 95\% atas terbitan [15,79; 23,46]). Angka itu ikut menghitung judul, keterangan gambar, dan potongan yang bukan teks isi. Selisih fine-tuning terhadap kontrol pada tingkat halaman $-$3,23 poin (SK 95\% atas terbitan [$-$3,66; $-$2,83], ketiga seed searah), dibandingkan $-$2,97 poin pada baris yang lolos saringan. Perolehan fine-tuning jadi tidak bergantung pada baris yang dipilih penyelaras.
 
-\textbf{Subset emas, sudah disiapkan dan belum dilabeli.} Kami mengundi 132 potongan secara acak sederhana dari seluruh 2.639 potongan set segar sebelum saringan apa pun, termasuk potongan yang ditolak. Aturan analisisnya sudah ditulis: CER model usulan pada baris emas, dipisah antara strata lolos dan strata ditolak, serta mutu batas dan label penyelaras terhadap label emas. Lembar kerjanya menunggu pembaca aksara. Sebelum itu selesai, naskah tidak mengklaim CER seluruh baris cetak, dan kalimat tentang dua angka yang mengapitnya kini diikuti pernyataan bahwa itu bukan batas matematis.}{Bab IV-H6, IV-H8, IV-I4, Kesimpulan.}
+\textbf{Subset emas.} Kami mengundi 132 potongan secara acak sederhana dari seluruh 2.639 potongan set segar sebelum saringan apa pun, termasuk potongan yang ditolak, dan aturan analisisnya ditulis sebelum ada label. Seorang pembaca aksara Jawa di luar tim penulis menilai tiap potongan terhadap citranya, dengan label penyelaras sebagai draf dan tanpa melihat status saringan. Dari 132 potongan, 127 adalah baris teks, 4 bukan teks aksara Jawa, dan 1 tidak terbaca. Label emas ada untuk 122 baris: draf diterima pada 107 baris dan diganti pada 15 baris. Lima baris tanpa draf yang layak tetap tidak berlabel.
+
+\vspace{3pt}
+\begin{tabular}{@{}L{5.2cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{4.0cm}>{\centering\arraybackslash}p{3.2cm}@{}}
+\toprule
+\textbf{Kelompok} & \textbf{Baris emas} & \textbf{CER model usulan} & \textbf{Label penyelaras persis benar} \\ \midrule
+Semua baris emas & 122 & 9,49\% [7,55; 11,51] & 87,7\% \\
+Lolos saringan & 88 & 7,98\% [6,35; 9,63] & 96,6\% \\
+Ditolak saringan & 34 & 13,54\% [8,70; 19,26] & 64,7\% \\ \bottomrule
+\end{tabular}
+\vspace{3pt}
+
+Keberatan penelaah terbukti benar: baris yang ditolak saringan lebih sulit bagi model (+5,56 poin) dan label penyelarasnya lebih buruk. Naskah kini menyatakan bahwa 8,59\% hanya berlaku untuk baris yang lolos, dan bahwa pada baris emas yang diambil sebelum saringan angkanya 9,49\%. Tiga batasan kami nyatakan. Kelima baris tanpa label semuanya baris yang ditolak, sehingga 13,54\% kemungkinan terlalu rendah. Lembar isian dikerjakan dengan bantuan asisten AI dan tiap barisnya dipastikan pembaca, sehingga label emas tidak bebas dari draf. Pembacanya satu orang dan sampelnya 132 potongan.}{Bab IV-H6, IV-H8, IV-H9, IV-I4, Kesimpulan.}
 
 \utama{ok}{4}{SELESAI}{Inferensi banyak kontras dan unit generalisasi}{Aturan analisis tiap lengan tiga seed ditulis sebelum latihan, titik akhir utama skenario fine-tuning ditetapkan di muka, dan analisis yang ditambahkan sesudahnya ditandai di naskah. Untuk tujuh lengan ablasi kami menghitung nilai $p$ permutasi berpasangan per halaman lalu menerapkan Holm di dalam tiap set uji (7 uji) dan lintas kedua set (14 uji). Dengan koreksi per set semua efek yang disebut terbukti tetap signifikan. Dengan koreksi gabungan dua efek terkecil di \textit{Kajawen} gugur: jarak antar suku kata ($p = 0{,}070$) dan urutan logis ($p = 0{,}053$). Keduanya juga tidak bertahan pada bootstrap hierarkis, dan naskah tidak lagi menyebutnya terbukti secara umum. Bootstrap hierarkis atas seed dan halaman dilaporkan di samping setiap selang, dan untuk \textit{Kajawen} juga bootstrap atas terbitan. Tabel VIII yang baru menampilkan CER tiap seed. Batasan naskah menyebut bahwa tiga seed terlalu sedikit untuk menggambarkan sebaran hasil latihan dan bahwa baris uji cetak hanya berasal dari dua majalah.}{Bab III-D5, III-D6, IV-H4, Tabel VII, Tabel VIII, IV-I4.}
 
@@ -120,7 +132,6 @@ CER halaman model usulan 19,48\% (SK 95\% atas terbitan [15,79; 23,46]). Angka i
 
 Rujukan [S2] (Hidayatullah dkk., INTEK 7(2), 2024) kini dikutip di tinjauan pustaka. Menurut naskahnya, model CTC itu dilatih pada sekitar 25.000 kata dari indeks Wikikamus yang dirender dengan satu font, lalu diuji pada kata hasil render (973 dari 1.000 kata terbaca persis), tanpa CER dan tanpa citra nyata. Bersama Yuhri dkk. [S3], naskah kini menyebut dua pengenal bebas segmentasi yang lebih dulu ada, keduanya pada kata sintetis.}{Bab I, II-F, IV-D, IV-H3, IV-H5, IV-H7, IV-I3.}
 
-\newpage
 \section{Tanggapan atas audit signifikansi (Bab 5 laporan)}
 \begin{longtable}{@{}L{4.6cm}L{11.5cm}@{}}
 \toprule
@@ -155,8 +166,8 @@ Catatan verifikasi & Bacaan setiap model atas setiap potongan \textit{Kajawen} d
 \toprule
 \textbf{Butir} & \textbf{Permintaan} & \textbf{Keadaan sekarang} & \textbf{Status} \\ \midrule\endhead
 P0 & Bekukan sistem, pisahkan NusaAksara dari uji yang belum disentuh & Selesai dengan set uji segar \textit{Kajawen} (temuan 1) & \st{ok} \\
-P0 & Verifikasi manusia atas kelas halaman, label, batas baris, dan sampel yang ditolak penyelaras & Kelas halaman dan sampel label oleh satu pembaca. Sampel yang ditolak penyelaras: lembar subset emas siap, belum dilabeli & \st{part} \\
-P1 & Ulang metrik aksara dan Latin pada \textit{holdout} emas, koreksi multipel, ketidakpastian hierarkis & Holm dan hierarkis selesai. Metrik pada subset emas menunggu labelnya. CER Latin untuk \textit{Kajawen} belum mungkin karena belum ada alih aksara Latin oleh manusia & \st{part} \\
+P0 & Verifikasi manusia atas kelas halaman, label, batas baris, dan sampel yang ditolak penyelaras & Kelas halaman, sampel label, dan subset emas yang memuat potongan yang ditolak penyelaras, masing-masing oleh satu pembaca. Kesepakatan antar-pemeriksa belum ada & \st{part} \\
+P1 & Ulang metrik aksara dan Latin pada \textit{holdout} emas, koreksi multipel, ketidakpastian hierarkis & Holm dan hierarkis selesai. CER aksara pada subset emas 9,49\%. CER Latin untuk \textit{Kajawen} belum mungkin karena belum ada alih aksara Latin oleh manusia & \st{part} \\
 P1 & Pertajam novelty resep data, hasil negatif urutan visual, kraken sebagai pembanding utama & Selesai (temuan 5) & \st{ok} \\
 P2 & Rilis bobot, generator, manifes font, asal label, bacaan mentah, pembagian data, audit pemakaian set uji & Semuanya ada di repositori, yang kini terbuka untuk umum. Izin font belum ada & \st{part} \\
 \bottomrule
@@ -165,7 +176,7 @@ P2 & Rilis bobot, generator, manifes font, asal label, bacaan mentah, pembagian 
 \section{Hal yang masih terbuka}
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt,parsep=0pt]
 \item Pemeriksa kedua dengan adjudikasi, untuk kelas halaman dan label.
-\item Label subset emas (132 potongan acak sebelum saringan) oleh pembaca aksara, lalu metrik pada subset itu.
+\item Label untuk lima baris subset emas yang belum terisi, dan subset emas yang lebih besar.
 \item Izin tertulis untuk tujuh font latih tambahan, atau penggantinya dengan font berlisensi jelas.
 \item Alih aksara Latin oleh manusia untuk baris \textit{Kajawen}, supaya CER Latin dapat diukur di luar NusaAksara.
 \item Sumber cetak ketiga di luar dua majalah.

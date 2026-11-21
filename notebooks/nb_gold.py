@@ -305,6 +305,22 @@ def read(path: str) -> dict:
     return out
 
 
+KIND_EN = dict(zip(KINDS, ("line", "cut or merged line", "not Javanese script", "illegible")))
+EXPORT = ROOT / "kajawen-lines" / "data" / "fresh" / "gold_subset.tsv"
+
+
+def export(path: str, target: Path = EXPORT) -> dict:
+    """Putusan pemeriksa per potongan untuk dirilis: jenis potongan, status saringan, dan label emas (kosong bila tidak ada)."""
+    rows = read_workbook(Path(path))["rows"]
+    lines = ["\t".join(["image_path", "filter_status", "crop_kind", "label_source", "gold_text"])]
+    for r in rows:
+        truth = final_label(r)
+        source = "" if truth is None else "reader" if r["gold"] else "aligner label confirmed by the reader"
+        lines.append("\t".join([f"fresh/images/{r['id']}", r["status"], KIND_EN.get(r["kind"], "not judged"), source, truth or ""]))
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"file": target.name, "crops": len(rows), "gold_lines": sum(final_label(r) is not None for r in rows)}
+
+
 def markdown(out: dict) -> str:
     c = out["checker"]
     lines = ["# Subset emas Kajawen (fase 18)", "", f"Berkas: {out['file']}. Pemeriksa: {c['name'] or '(tidak diisi)'}; tanggal: {c['date'] or '-'}; "
@@ -326,6 +342,8 @@ def main() -> None:
         print(json.dumps(build(), indent=1))
     elif cmd == "read" and len(sys.argv) == 3:
         print(markdown(read(sys.argv[2])))
+    elif cmd == "export" and len(sys.argv) == 3:
+        print(json.dumps(export(sys.argv[2]), indent=1))
     else:
         raise SystemExit(__doc__)
 

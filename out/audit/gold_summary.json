@@ -1,0 +1,82 @@
+{
+ "file": "subset_emas_kajawen_terisi (1).xlsx",
+ "checker": {
+  "name": "Affandi",
+  "date": "2026-11-21",
+  "skill": "Mampu"
+ },
+ "sample_by_status": {
+  "kept": 88,
+  "non_javanese": 7,
+  "no_match": 9,
+  "short": 1,
+  "free_boundary": 21,
+  "aligner_cer": 2,
+  "tall": 4
+ },
+ "all": {
+  "crops": 132,
+  "pages": 44,
+  "kinds": {
+   "Satu baris aksara utuh": 124,
+   "Baris terpotong atau tergabung": 3,
+   "Bukan teks aksara Jawa": 4,
+   "Tidak terbaca": 1
+  },
+  "gold_lines": 122,
+  "gold_chars": 4078,
+  "text_lines_without_label": 5,
+  "model_cer": 0.09489946051986267,
+  "model_cer_ci95_pages": [
+   0.07547169811320754,
+   0.11505922165820642
+  ],
+  "model_cer_lines": 122,
+  "draft_cer": 0.016184404119666502,
+  "draft_exact": 0.8770491803278688,
+  "draft_lines": 122
+ },
+ "kept": {
+  "crops": 88,
+  "pages": 36,
+  "kinds": {
+   "Satu baris aksara utuh": 87,
+   "Baris terpotong atau tergabung": 1
+  },
+  "gold_lines": 88,
+  "gold_chars": 2970,
+  "text_lines_without_label": 0,
+  "model_cer": 0.0797979797979798,
+  "model_cer_ci95_pages": [
+   0.06346749226006192,
+   0.0962962962962963
+  ],
+  "model_cer_lines": 88,
+  "draft_cer": 0.003367003367003367,
+  "draft_exact": 0.9659090909090909,
+  "draft_lines": 88
+ },
+ "rejected": {
+  "crops": 44,
+  "pages": 27,
+  "kinds": {
+   "Baris terpotong atau tergabung": 2,
+   "Satu baris aksara utuh": 37,
+   "Bukan teks aksara Jawa": 4,
+   "Tidak terbaca": 1
+  },
+  "gold_lines": 34,
+  "gold_chars": 1108,
+  "text_lines_without_label": 5,
+  "model_cer": 0.13537906137184116,
+  "model_cer_ci95_pages": [
+   0.0870488322717622,
+   0.19257086999022482
+  ],
+  "model_cer_lines": 34,
+  "draft_cer": 0.05054151624548736,
+  "draft_exact": 0.6470588235294118,
+  "draft_lines": 34
+ },
+ "rejected_minus_kept": 0.055581081573861366
+}

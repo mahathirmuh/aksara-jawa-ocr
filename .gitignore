@@ -34,6 +34,8 @@ out/kajawen/*
 out/audit/*
 !out/audit/summary.json
 !out/audit/summary.md
+!out/audit/gold_summary.json
+!out/audit/gold_summary.md
 !out/review/
 out/review/*
 !out/review/*.json

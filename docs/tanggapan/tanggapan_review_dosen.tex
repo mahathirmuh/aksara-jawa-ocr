@@ -56,7 +56,7 @@
 \textcolor{muted}{Naskah} & \textit{Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data} \\ \hline
 \textcolor{muted}{Penulis} & D. I. Nareswari, M. Muhammad, D. Sunaryono, B. Amaliah (Institut Teknologi Sepuluh Nopember) \\ \hline
 \textcolor{muted}{Laporan yang ditanggapi} & Keputusan editor \textit{Major Revision}, 16 November 2026 \\ \hline
-\textcolor{muted}{Versi revisi} & 17 halaman, 52 rujukan, 5 gambar, 9 tabel \\ \hline
+\textcolor{muted}{Versi revisi} & 18 halaman, 52 rujukan, 5 gambar, 9 tabel \\ \hline
 \textcolor{muted}{Tanggal tanggapan} & 20 November 2026 \\ \hline
 \end{tabular}
 \arrayrulecolor{black}
@@ -118,7 +118,7 @@ Tiga hal kami nyatakan terbuka di naskah. Target 8\% tetap tidak tercapai pada N
 Novelty: recognizer baris bebas-segmentasi pertama pada baris cetak riil & Kami berterima kasih atas penilaian ini. Naskah sengaja tidak memakai klaim ``pertama'', karena klaim negatif tanpa batas sulit dibuktikan. Kontribusi dirumuskan sebagai hal yang diukur: pipeline bebas segmentasi, pemisahan galat pengenalan dari galat alih aksara, dua set \textit{Kajawen}, dan eksperimen terkendali tiga seed. \\
 Kraken menyamai CRNN & Kami sependapat dan mempertahankan pembacaan itu: perolehan berasal dari resep data, bukan dari jaringan. \\
 Target G3 meleset & Abstrak dan kesimpulan menyebut 20,31\% dan 12,34\% serta bahwa target 8\% tidak tercapai. Dengan fine-tuning, set segar \textit{Kajawen} mencapai 5,68\%, tetapi target itu didefinisikan pada NusaAksara dan di sana tetap tidak tercapai (10,89\% pada baris cetak). \\
-Penyelaras \textit{Kajawen} sendiri sebuah CRNN & Keberatan ini tetap berlaku untuk set segar, karena penyelaras dan saringannya sama. Naskah menyebutnya pada keterbatasan. Perbandingan fine-tuning lawan kontrol tidak terpengaruh arahnya, sebab kedua lengan adalah CRNN dengan arsitektur yang sama. \\
+Penyelaras \textit{Kajawen} sendiri sebuah CRNN & Keberatan ini tetap berlaku untuk set segar, karena penyelaras dan saringannya sama. Naskah menyebutnya pada keterbatasan, dan kini mengukurnya: pada subset emas 132 potongan yang diundi sebelum saringan dan dilabeli seorang pembaca aksara, CER model usulan 7,98\% pada baris yang lolos saringan dan 13,54\% pada baris yang ditolak (9,49\% pada semua 122 baris emas). Perbandingan fine-tuning lawan kontrol tidak terpengaruh arahnya, dan tetap terbukti bila halaman dinilai tanpa penyelaras ($-$3,23 poin). \\
 \bottomrule
 \end{longtable}
 
