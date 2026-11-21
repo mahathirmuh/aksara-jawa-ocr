@@ -37,11 +37,23 @@ def test_cuda_device_gets_the_limit(monkeypatch):
     calls = []
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.cuda, "set_per_process_memory_fraction", lambda fraction, device: calls.append((fraction, str(device))))
+    monkeypatch.setattr(torch.cuda, "current_device", lambda: 3)
     monkeypatch.delenv(gpu.ENV, raising=False)
     assert gpu.limit_gpu("cuda:0") == 0.70
     monkeypatch.setenv(gpu.ENV, "0.6")
     assert gpu.limit_gpu(torch.device("cuda")) == 0.6
-    assert calls == [(0.70, "cuda:0"), (0.6, "cuda")]
+    assert calls == [(0.70, "0"), (0.6, "3")]   # "cuda" tanpa nomor -> kartu aktif, bukan objek device yang ditolak torch
+
+
+def test_limit_works_on_a_real_gpu_without_an_index():
+    """Regresi 2026-11-21: torch.cuda.set_per_process_memory_fraction menolak torch.device("cuda") tanpa nomor, sehingga
+    semua training di GPU gagal sejak batas dipasang. Tiruan di test lain tidak menangkapnya; test ini memakai torch asli."""
+    import pytest
+
+    if not torch.cuda.is_available():
+        pytest.skip("tanpa CUDA")
+    assert gpu.limit_gpu("cuda") == gpu.gpu_fraction()
+    assert gpu.limit_gpu(torch.device("cuda", 0)) == gpu.gpu_fraction()
 
 
 def test_training_and_loading_apply_the_limit(monkeypatch):

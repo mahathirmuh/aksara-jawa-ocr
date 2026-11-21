@@ -140,7 +140,7 @@ def pick_device(name: str) -> torch.device:
         else:
             name = "cpu"
     device = torch.device(name)
-    limit_gpu(device)  # server dipakai bersama: paling banyak 75% memori kartu (AKSARA_GPU_FRACTION)
+    limit_gpu(device)  # server dipakai bersama: paling banyak 70% memori kartu (AKSARA_GPU_FRACTION)
     return device
 
 

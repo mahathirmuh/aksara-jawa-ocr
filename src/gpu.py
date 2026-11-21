@@ -27,5 +27,7 @@ def limit_gpu(device: str | torch.device) -> float | None:
     if device.type != "cuda" or not torch.cuda.is_available():
         return None
     fraction = gpu_fraction()
-    torch.cuda.set_per_process_memory_fraction(fraction, device)
+    # torch menolak "cuda" tanpa nomor di sini (ValueError), padahal itu perangkat bawaan src.train: beri nomor kartu aktif
+    index = device.index if device.index is not None else torch.cuda.current_device()
+    torch.cuda.set_per_process_memory_fraction(fraction, index)
     return fraction
