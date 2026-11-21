@@ -1,4 +1,4 @@
-"""Batas memori GPU proses proyek (src/gpu.py): bawaan 75%, hanya untuk CUDA yang tersedia."""
+"""Batas memori GPU proses proyek (src/gpu.py): bawaan 70%, hanya untuk CUDA yang tersedia."""
 
 import pytest
 import torch
@@ -8,9 +8,9 @@ from src import gpu
 
 def test_default_fraction_is_three_quarters(monkeypatch):
     monkeypatch.delenv(gpu.ENV, raising=False)
-    assert gpu.gpu_fraction() == 0.75
+    assert gpu.gpu_fraction() == 0.70
     monkeypatch.setenv(gpu.ENV, " ")
-    assert gpu.gpu_fraction() == 0.75
+    assert gpu.gpu_fraction() == 0.70
 
 
 def test_fraction_from_environment_and_its_bounds(monkeypatch):
@@ -38,10 +38,10 @@ def test_cuda_device_gets_the_limit(monkeypatch):
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.cuda, "set_per_process_memory_fraction", lambda fraction, device: calls.append((fraction, str(device))))
     monkeypatch.delenv(gpu.ENV, raising=False)
-    assert gpu.limit_gpu("cuda:0") == 0.75
+    assert gpu.limit_gpu("cuda:0") == 0.70
     monkeypatch.setenv(gpu.ENV, "0.6")
     assert gpu.limit_gpu(torch.device("cuda")) == 0.6
-    assert calls == [(0.75, "cuda:0"), (0.6, "cuda")]
+    assert calls == [(0.70, "cuda:0"), (0.6, "cuda")]
 
 
 def test_training_and_loading_apply_the_limit(monkeypatch):

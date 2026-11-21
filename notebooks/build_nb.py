@@ -128,6 +128,7 @@ LAUNCH = None              # None = tidak meluncurkan training. Nama resep dari 
 WAIT_FOR_TRAINING = False  # True: sel pemantau bagian 8 menunggu sampai training yang diluncurkan selesai
 CHECKPOINT = None          # None = dipilih otomatis di bagian 9 (model resmi bila ada); atau path ke berkas .pt
 GPU = 0                    # indeks GPU untuk training dan inferensi. None = tanpa GPU: kernel dan semua subproses di CPU (latihan hafal jadi berjam-jam)
+KERNEL_GPU = True          # False: kernel notebook di CPU dan hanya subproses (training, evaluasi, test) yang memakai GPU, jadi tidak ada konteks CUDA yang menganggur di antara sel
 WORKERS = 8                # worker render DataLoader saat training: render on-the-fly di CPU adalah bottleneck
 MY_IMAGE = None            # path PNG/JPG satu baris aksara Jawa milik Anda untuk dicoba di bagian 10
 SHOW_NUSAAKSARA = False    # True: tampilkan contoh citra dan label NusaAksara di bagian 9 (lisensi non-komersial: jangan sebar notebook yang memuatnya)
@@ -149,7 +150,7 @@ from PIL import Image
 # FP32 penuh di GPU NVIDIA. cuDNN memakai TF32 (mantissa 10 bit) untuk konvolusi DAN LSTM secara bawaan, sedangkan model
 # resmi dilatih di iGPU Intel dengan FP32. Diset sebelum CUDA dimuat; berlaku untuk kernel ini dan semua subproses.
 os.environ.setdefault("NVIDIA_TF32_OVERRIDE", "0")
-if GPU is None:   # GPU disembunyikan dari kernel ini (sebelum torch dimuat) dan, lewat SUBPROCESS_ENV, dari semua subproses
+if GPU is None or not KERNEL_GPU:   # GPU disembunyikan dari kernel ini (sebelum torch dimuat); subproses mengikuti SUBPROCESS_ENV
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
 
@@ -312,7 +313,10 @@ if CUDA:
                 f"{sh(['nvidia-smi', '--query-gpu=driver_version', '--format=csv,noheader', '-i', str(GPU)])}; "
                 f"dipakai sekarang {sh(['nvidia-smi', '--query-gpu=memory.used,utilization.gpu', '--format=csv,noheader', '-i', str(GPU)])}")
 else:
-    gpu_text = "tidak dipakai (GPU = None): semua dijalankan di CPU" if GPU is None else "TIDAK ADA: training akan sangat lambat di CPU"
+    gpu_text = ("tidak dipakai (GPU = None): semua dijalankan di CPU" if GPU is None else
+                "TIDAK ADA: training akan sangat lambat di CPU" if KERNEL_GPU else
+                f"kernel di CPU (KERNEL_GPU = False); subproses memakai GPU {GPU}: "
+                f"{sh(['nvidia-smi', '--query-gpu=name,memory.total,driver_version', '--format=csv,noheader', '-i', str(GPU)])}")
 ENV_INFO = {
     "commit": sh(["git", "-c", f"safe.directory={REPO}", "-C", str(REPO), "log", "-1", "--format=%h %ad %s", "--date=short"]),
     "repo bisa ditulis": "ya" if WRITABLE else f"TIDAK -> sudo chown -R $USER:$USER {REPO}",
@@ -1837,6 +1841,9 @@ note = TIMES.get("RUN_NOTE", "")
 assert '"' not in note and "\\" not in note, "RUN_NOTE tidak boleh memuat tanda kutip ganda atau garis miring terbalik"
 assert text.count("__RUN_NOTE__") == 1
 text = text.replace("__RUN_NOTE__", f"\\n> {note}\\n" if note else "")
+if "KERNEL_GPU" in TIMES:   # KERNEL_GPU=False: kernel di CPU, subproses di GPU
+    assert text.count("KERNEL_GPU = True  ") == 1
+    text = text.replace("KERNEL_GPU = True  ", f"KERNEL_GPU = {TIMES['KERNEL_GPU']}  ".ljust(19), 1)
 if "GPU" in TIMES:   # GPU=None: eksekusi tanpa GPU
     assert text.count("GPU = 0  ") == 1
     text = text.replace("GPU = 0  ", f"GPU = {TIMES['GPU']}  ".ljust(9), 1)

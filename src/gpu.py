@@ -1,7 +1,7 @@
 """Batas pemakaian GPU untuk proses proyek ini. Server GPU dipakai bersama, jadi satu proses tidak boleh menghabiskannya.
 
 Yang bisa dibatasi tanpa hak admin hanya MEMORI: `limit_gpu` membatasi memori CUDA proses ini ke sebagian memori kartu
-(bawaan 75%, ubah lewat variabel lingkungan AKSARA_GPU_FRACTION, 1 = tanpa batas). Alokasi yang melewati batas gagal
+(bawaan 70%, ubah lewat variabel lingkungan AKSARA_GPU_FRACTION, 1 = tanpa batas). Alokasi yang melewati batas gagal
 dengan galat kehabisan memori di proses ini saja. Batas DAYA kartu (`nvidia-smi -pl`) dan batas beban butuh admin.
 """
 
@@ -10,7 +10,7 @@ import os
 import torch
 
 ENV = "AKSARA_GPU_FRACTION"
-DEFAULT_FRACTION = 0.75
+DEFAULT_FRACTION = 0.70
 
 
 def gpu_fraction() -> float:
