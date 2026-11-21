@@ -38,6 +38,7 @@ def test_cuda_device_gets_the_limit(monkeypatch):
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.cuda, "set_per_process_memory_fraction", lambda fraction, device: calls.append((fraction, str(device))))
     monkeypatch.setattr(torch.cuda, "current_device", lambda: 3)
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda index: (100, 100))   # kartu kosong: batas sendiri yang berlaku
     monkeypatch.delenv(gpu.ENV, raising=False)
     assert gpu.limit_gpu("cuda:0") == 0.70
     monkeypatch.setenv(gpu.ENV, "0.6")
@@ -52,8 +53,8 @@ def test_limit_works_on_a_real_gpu_without_an_index():
 
     if not torch.cuda.is_available():
         pytest.skip("tanpa CUDA")
-    assert gpu.limit_gpu("cuda") == gpu.gpu_fraction()
-    assert gpu.limit_gpu(torch.device("cuda", 0)) == gpu.gpu_fraction()
+    assert 0 < gpu.limit_gpu("cuda") <= gpu.gpu_fraction()   # lebih kecil bila pemakai lain sedang memakai kartu
+    assert 0 < gpu.limit_gpu(torch.device("cuda", 0)) <= gpu.gpu_fraction()
 
 
 def test_training_and_loading_apply_the_limit(monkeypatch):
@@ -69,3 +70,25 @@ def test_training_and_loading_apply_the_limit(monkeypatch):
         with pytest.raises(FileNotFoundError):
             loader("tidak-ada.pt", "cpu")
     assert seen == ["cpu", "cpu", "cpu"]
+
+
+def test_shared_ceiling_leaves_room_for_other_users(monkeypatch):
+    """Permintaan user 2026-11-21: pemakaian memori kartu oleh semua proses tidak boleh melewati 75%."""
+    import pytest
+
+    assert gpu.room_fraction(0.70, 0.0, 0.75) == 0.70                      # kartu kosong: batas sendiri
+    assert gpu.room_fraction(0.70, 0.30, 0.75) == pytest.approx(0.45)      # pemakai lain 30%: sisa sampai 75%
+    assert gpu.room_fraction(0.20, 0.30, 0.75) == 0.20
+    with pytest.raises(RuntimeError, match="GPU sudah terpakai"):
+        gpu.room_fraction(0.70, 0.72, 0.75)
+    calls = []
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "current_device", lambda: 0)
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda index: (56, 100))   # 44% sudah terpakai
+    monkeypatch.setattr(torch.cuda, "set_per_process_memory_fraction", lambda fraction, device: calls.append(fraction))
+    monkeypatch.delenv(gpu.ENV, raising=False)
+    monkeypatch.delenv(gpu.CEILING_ENV, raising=False)
+    assert gpu.limit_gpu("cuda") == pytest.approx(0.31) and calls == [pytest.approx(0.31)]
+    monkeypatch.setenv(gpu.CEILING_ENV, "1.5")
+    with pytest.raises(ValueError):
+        gpu.gpu_ceiling()
