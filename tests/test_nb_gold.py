@@ -137,3 +137,24 @@ def test_reader_overlap_compares_verdicts_of_the_two_readers(tmp_path):
     rows = [row("a.png", ""), row("b.png", "ꦒ", "Tidak"), row("c.png", "ꦒ", "Tidak"), row("d.png", ""), row("e.png", "")]
     assert ng.reader_overlap(rows, audit) == {"lines": 4, "agree": 2, "both_accept": 1}
     assert ng.reader_overlap(rows, tmp_path / "tidak_ada.tsv") == {"lines": 0}
+
+
+def test_supplement_fills_only_rows_it_answers(monkeypatch):
+    base = [{"id": "a.png", "page": "p", "status": "kept", "kind": ng.KINDS[0], "ok": "Ya", "gold": "", "draft": "ꦏ", "note": ""},
+            {"id": "b.png", "page": "p", "status": "no_match", "kind": ng.KINDS[0], "ok": "Tidak ada draf", "gold": "", "draft": "", "note": "kosong"},
+            {"id": "c.png", "page": "p", "status": "no_match", "kind": ng.KINDS[0], "ok": "Tidak ada draf", "gold": "", "draft": "", "note": ""},
+            {"id": "d.png", "page": "p", "status": "no_match", "kind": ng.KINDS[0], "ok": "Tidak ada draf", "gold": "", "draft": "", "note": ""}]
+    extra = [{"id": "b.png", "page": "p", "status": "no_match", "kind": ng.KINDS[0], "ok": "Tidak ada draf", "gold": "ꦒꦏ", "draft": "", "note": "diisi"},
+             {"id": "c.png", "page": "p", "status": "no_match", "kind": ng.KINDS[3], "ok": "", "gold": "", "draft": "", "note": ""},
+             {"id": "d.png", "page": "p", "status": "no_match", "kind": ng.KINDS[0], "ok": "Tidak ada draf", "gold": "", "draft": "", "note": ""},
+             {"id": "a.png", "page": "p", "status": "kept", "kind": ng.KINDS[0], "ok": "", "gold": "", "draft": "ꦏ", "note": ""},
+             {"id": "x.png", "page": "p", "status": "kept", "kind": ng.KINDS[0], "ok": "Ya", "gold": "ꦏ", "draft": "ꦏ", "note": ""}]
+    books = {"utama.xlsx": {"rows": base, "checker": {"name": "A"}}, "susulan.xlsx": {"rows": extra, "checker": {"name": "B"}}}
+    monkeypatch.setattr(ng, "read_workbook", lambda path: books[path.name])
+    rows, checker = ng.merged_rows(["utama.xlsx", "susulan.xlsx"])
+    got = {r["id"]: r for r in rows}
+    assert checker == {"name": "A"} and list(got) == ["a.png", "b.png", "c.png", "d.png"]      # baris asing di susulan diabaikan
+    assert (got["b.png"]["gold"], got["b.png"]["note"], got["b.png"]["status"]) == ("ꦒꦏ", "diisi", "no_match")
+    assert got["c.png"]["kind"] == ng.KINDS[3] and ng.final_label(got["c.png"]) is None      # dinyatakan tidak terbaca
+    assert got["d.png"] == base[3] and got["a.png"] == base[0]                                 # tanpa jawaban baru: tidak berubah
+    assert ng.merged_rows(["utama.xlsx"])[0] == base

@@ -154,7 +154,8 @@ def write_workbook(path: Path, items: list[dict], texts: dict[str, str], latin=N
         keep.append(img)
         ws.add_image(img, f"{col(G_IMG)}{i}")
         ws.row_dimensions[i].height = picture.height * 0.75 + 6
-        values = {G_NO: i - 1, G_DRAFT: item["draft"], G_BEFORE: item["before"], G_AFTER: item["after"], G_PAGE: item["page"], G_ID: item["id"]}
+        values = {G_NO: i - 1, G_DRAFT: item["draft"], G_BEFORE: item["before"], G_AFTER: item["after"], G_PAGE: item["page"], G_ID: item["id"],
+                  G_KIND: item.get("kind"), G_OK: item.get("ok")}   # kind/ok: jawaban yang sudah ada (lembar susulan), kalau tidak kosong
         for c in range(1, G_ID + 1):
             cell = ws.cell(i, c, values.get(c))
             cell.alignment, cell.border = wrap, thin
@@ -309,13 +310,47 @@ def reader_overlap(rows: list[dict], audit: Path = AUDIT) -> dict:
     return {"lines": len(shared), "agree": agree, "both_accept": sum(first[r["id"]][0] == "match" and not r["gold"] for r in shared)}
 
 
-def read(path: str) -> dict:
-    book = read_workbook(Path(path))
-    rows = book["rows"]
+MISSING = OUT / "subset_emas_baris_belum_berlabel.xlsx"
+
+
+def missing(path: str, target: Path = MISSING) -> dict:
+    """Lembar susulan: hanya baris teks yang belum punya label akhir di berkas terisi, dengan jenis dan jawaban draf yang
+    sudah diberikan terisi kembali. Pemeriksa tinggal menulis label emasnya (menyalin dari lembar transkripsi halaman)."""
+    import nb_helpers as nb
+
+    crops = all_crops()
+    around = neighbours(crops)
+    source = {Path(c["image"]).name: c for c in crops}
+    todo = [r for r in read_workbook(Path(path))["rows"] if r["kind"] in KINDS[:2] and final_label(r) is None]
+    items = []
+    for r in todo:
+        c = source[r["id"]]
+        items.append({"id": r["id"], "page": c["page"], "status": c["status"], "path": CROPS / c["image"], "draft": c["label"] or "",
+                      "before": around[c["image"]][0], "after": around[c["image"]][1], "kind": r["kind"], "ok": r["ok"] or None})
+    out = write_workbook(target, items, page_texts({i["page"] for i in items}), latin=nb.to_latin)
+    out.update(file=str(target.relative_to(ROOT)), lines=len(items))
+    return out
+
+
+def merged_rows(paths: list[str]) -> tuple[list[dict], dict]:
+    """Baris berkas pertama, dengan jawaban berkas susulan menggantikan baris ber-ID sama yang di sana diberi label emas atau
+    dinyatakan bukan baris teks. Baris susulan tanpa jawaban baru tidak mengubah apa pun."""
+    book = read_workbook(Path(paths[0]))
+    rows = {r["id"]: r for r in book["rows"]}
+    for extra in paths[1:]:
+        for r in read_workbook(Path(extra))["rows"]:
+            if r["id"] in rows and (r["gold"] or r["kind"] in KINDS[2:]):
+                rows[r["id"]] = dict(rows[r["id"]], kind=r["kind"], ok=r["ok"], gold=r["gold"], note=r["note"])
+    return list(rows.values()), book["checker"]
+
+
+def read(path: str, *extra: str) -> dict:
+    rows, checker = merged_rows([path, *extra])
+    book = {"checker": checker}
     hyps = official_reads(rows)
     kept = [r for r in rows if r["status"] == "kept"]
     rejected = [r for r in rows if r["status"] != "kept"]
-    out = {"file": Path(path).name, "checker": book["checker"], "sample_by_status": dict(Counter(r["status"] for r in rows)),
+    out = {"file": Path(path).name, "supplements": [Path(e).name for e in extra], "checker": book["checker"], "sample_by_status": dict(Counter(r["status"] for r in rows)),
            "all": summary(rows, hyps), "kept": summary(kept, hyps), "rejected": summary(rejected, hyps)}
     out["overlap_with_label_audit"] = reader_overlap(rows)
     if "model_cer" in out["kept"] and "model_cer" in out["rejected"]:
@@ -330,9 +365,9 @@ KIND_EN = dict(zip(KINDS, ("line", "cut or merged line", "not Javanese script", 
 EXPORT = ROOT / "kajawen-lines" / "data" / "fresh" / "gold_subset.tsv"
 
 
-def export(path: str, target: Path = EXPORT) -> dict:
+def export(path: str, target: Path = EXPORT, extra: tuple[str, ...] = ()) -> dict:
     """Putusan pemeriksa per potongan untuk dirilis: jenis potongan, status saringan, dan label emas (kosong bila tidak ada)."""
-    rows = read_workbook(Path(path))["rows"]
+    rows = merged_rows([path, *extra])[0]
     lines = ["\t".join(["image_path", "filter_status", "crop_kind", "label_source", "gold_text"])]
     for r in rows:
         truth = final_label(r)
@@ -364,10 +399,12 @@ def main() -> None:
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "build":
         print(json.dumps(build(), indent=1))
-    elif cmd == "read" and len(sys.argv) == 3:
-        print(markdown(read(sys.argv[2])))
-    elif cmd == "export" and len(sys.argv) == 3:
-        print(json.dumps(export(sys.argv[2]), indent=1))
+    elif cmd == "read" and len(sys.argv) >= 3:
+        print(markdown(read(*sys.argv[2:])))
+    elif cmd == "export" and len(sys.argv) >= 3:
+        print(json.dumps(export(sys.argv[2], extra=tuple(sys.argv[3:])), indent=1))
+    elif cmd == "missing" and len(sys.argv) == 3:
+        print(json.dumps(missing(sys.argv[2]), indent=1))
     else:
         raise SystemExit(__doc__)
 
