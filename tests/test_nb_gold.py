@@ -100,3 +100,11 @@ def test_workbook_round_trip_hides_the_filter_status(tmp_path):
     got = ng.read_workbook(book)["rows"]
     assert [(r["id"], r["status"], r["page"]) for r in got[:2]] == [("c0.png", "free_boundary", "p0"), ("c1.png", "kept", "p1")]
     assert [ng.final_label(r) for r in got] == [KA + GA, KA * 2, None, None]
+
+
+def test_placeholder_cells_count_as_empty():
+    """Keterangan dalam kurung yang ditulis pengisi di sel label atau pilihan bukan label: sel itu kosong."""
+    assert ng.entered("(kosong: draf sudah sesuai)") == "" and ng.entered(" (BELUM DIISI: perlu diisi manual) ") == ""
+    assert ng.entered("Ya") == "Ya" and ng.entered(None) == "" and ng.entered("ꦏ(ꦒ)") == "ꦏ(ꦒ)"
+    row = {"kind": ng.KINDS[0], "ok": ng.entered("Tidak ada draf"), "gold": ng.plain(ng.entered("(BELUM DIISI: perlu diisi manual)")), "draft": ""}
+    assert ng.final_label(row) is None

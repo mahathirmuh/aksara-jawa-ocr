@@ -216,6 +216,13 @@ def plain(text: str) -> str:
     return "".join(ch for ch in unicodedata.normalize("NFC", text) if not ch.isspace() and ch not in "​‌‍")
 
 
+def entered(value) -> str:
+    """Isi sel tanpa tulisan pengganti: sel yang seluruhnya berupa keterangan dalam kurung ("(kosong: draf sudah sesuai)",
+    "(BELUM DIISI: perlu diisi manual)") dianggap kosong, karena itu keterangan pengisi dan bukan label atau pilihan."""
+    text = na.clean(value)
+    return "" if text.startswith("(") and text.endswith(")") else text
+
+
 def read_workbook(path: Path) -> dict:
     from openpyxl import load_workbook
 
@@ -227,7 +234,8 @@ def read_workbook(path: Path) -> dict:
             continue
         ident = na.clean(row[G_ID - 1])
         rows.append({"id": ident, "page": info[ident][0], "status": info[ident][1], "kind": na.clean(row[G_KIND - 1]),
-                     "ok": na.clean(row[G_OK - 1]), "gold": plain(na.clean(row[G_GOLD - 1])), "draft": plain(na.clean(row[G_DRAFT - 1]))})
+                     "ok": entered(row[G_OK - 1]), "gold": plain(entered(row[G_GOLD - 1])), "draft": plain(entered(row[G_DRAFT - 1])),
+                     "note": na.clean(row[G_NOTE - 1])})
     head = {na.clean(a): na.clean(b) for a, b in wb[SHEET_HELP].iter_rows(max_col=2, values_only=True) if a}
     return {"rows": rows, "checker": {"name": head.get("Nama pemeriksa", ""), "date": head.get("Tanggal pemeriksaan", ""),
                                       "skill": head.get("Kemampuan membaca aksara Jawa", "")}}
