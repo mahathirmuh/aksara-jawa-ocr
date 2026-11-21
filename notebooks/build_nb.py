@@ -20,7 +20,7 @@ def C(src: str) -> None:
 M(r'''
 # OCR Aksara Jawa Cetak — notebook lengkap paper
 ### CRNN-CTC urutan visual + transliterasi Latin, data latih sintetis. Mengikuti `docs/paper_v4/main.tex`. Server Linux + GPU NVIDIA: lingkungan, render, tokenizer, korpus, dataset, model, training, evaluasi, inferensi
-
+__RUN_NOTE__
 | Identitas | Isian |
 |---|---|
 | Nama / NRP / kelas | ... |
@@ -127,7 +127,7 @@ RUN_OVERFIT = True         # Fase 4a: overfit 32 sampel (beberapa menit)
 LAUNCH = None              # None = tidak meluncurkan training. Nama resep dari bagian 8: "smoke", "base", "lanjutan", ...
 WAIT_FOR_TRAINING = False  # True: sel pemantau bagian 8 menunggu sampai training yang diluncurkan selesai
 CHECKPOINT = None          # None = dipilih otomatis di bagian 9 (model resmi bila ada); atau path ke berkas .pt
-GPU = 0                    # indeks GPU untuk training dan inferensi
+GPU = 0                    # indeks GPU untuk training dan inferensi. None = tanpa GPU: kernel dan semua subproses di CPU (latihan hafal jadi berjam-jam)
 WORKERS = 8                # worker render DataLoader saat training: render on-the-fly di CPU adalah bottleneck
 MY_IMAGE = None            # path PNG/JPG satu baris aksara Jawa milik Anda untuk dicoba di bagian 10
 SHOW_NUSAAKSARA = False    # True: tampilkan contoh citra dan label NusaAksara di bagian 9 (lisensi non-komersial: jangan sebar notebook yang memuatnya)
@@ -149,6 +149,8 @@ from PIL import Image
 # FP32 penuh di GPU NVIDIA. cuDNN memakai TF32 (mantissa 10 bit) untuk konvolusi DAN LSTM secara bawaan, sedangkan model
 # resmi dilatih di iGPU Intel dengan FP32. Diset sebelum CUDA dimuat; berlaku untuk kernel ini dan semua subproses.
 os.environ.setdefault("NVIDIA_TF32_OVERRIDE", "0")
+if GPU is None:   # GPU disembunyikan dari kernel ini (sebelum torch dimuat) dan, lewat SUBPROCESS_ENV, dari semua subproses
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
 
 def find_repo() -> Path:
@@ -175,7 +177,7 @@ try:
 except ImportError:
     NODE_HOME = None
 os.environ["PATH"] = f"{Path(PY).parent}{os.pathsep}{os.environ['PATH']}"
-SUBPROCESS_ENV = {"PYTHONUNBUFFERED": "1", "CUDA_VISIBLE_DEVICES": str(GPU)}
+SUBPROCESS_ENV = {"PYTHONUNBUFFERED": "1", "CUDA_VISIBLE_DEVICES": "" if GPU is None else str(GPU)}
 
 
 def npm_cmd() -> list[str]:
@@ -310,7 +312,7 @@ if CUDA:
                 f"{sh(['nvidia-smi', '--query-gpu=driver_version', '--format=csv,noheader', '-i', str(GPU)])}; "
                 f"dipakai sekarang {sh(['nvidia-smi', '--query-gpu=memory.used,utilization.gpu', '--format=csv,noheader', '-i', str(GPU)])}")
 else:
-    gpu_text = "TIDAK ADA: training akan sangat lambat di CPU"
+    gpu_text = "tidak dipakai (GPU = None): semua dijalankan di CPU" if GPU is None else "TIDAK ADA: training akan sangat lambat di CPU"
 ENV_INFO = {
     "commit": sh(["git", "-c", f"safe.directory={REPO}", "-C", str(REPO), "log", "-1", "--format=%h %ad %s", "--date=short"]),
     "repo bisa ditulis": "ya" if WRITABLE else f"TIDAK -> sudo chown -R $USER:$USER {REPO}",
@@ -1680,6 +1682,23 @@ if F16_PATH.exists():
     check("NusaAksara cetak: ft - ftctrl", -1.61, 100 * F16["effects"]["ft - ftctrl (NusaAksara cetak)"]["mean_diff"])
 else:
     print("out/rep_seeds/summary_fase16.json tidak ada: jalankan scripts/fase16.py")
+PAGE_PATH = RS / "summary_fase16_page.json"   # fase 18: set segar dinilai TANPA penyelaras (semua potongan tiap halaman lawan transkripsi halaman)
+if PAGE_PATH.exists():
+    PG = load_json(PAGE_PATH)
+    pe = PG["effects"]["ft - ftctrl"]["issues"]
+    show_rows(["CER halaman tanpa penyelaras, set segar", "nilai"],
+              [["halaman / terbitan / potongan", f"{PG['pages']} / {PG['issues']} / {PG['crops']}"],
+               ["model resmi [SK 95% terbitan]", f"{100 * PG['official']['cer']:.2f} [{100 * PG['official']['ci95_issues'][0]:.2f}; {100 * PG['official']['ci95_issues'][1]:.2f}]"],
+               ["fine-tune, tiap seed", " / ".join(f"{100 * v:.2f}" for v in PG["cer"]["ft"])],
+               ["kontrol, tiap seed", " / ".join(f"{100 * v:.2f}" for v in PG["cer"]["ftctrl"])],
+               ["ft - ftctrl [SK 95% terbitan]", f"{100 * pe['mean_diff']:+.2f} [{100 * pe['ci95'][0]:+.2f}; {100 * pe['ci95'][1]:+.2f}], terbukti: {'ya' if pe['established'] else 'tidak'}"]])
+    check("set segar, halaman: potongan", 2639, PG["crops"], 0)
+    check("set segar, halaman: model resmi", 19.48, 100 * PG["official"]["cer"])
+    check("set segar, halaman: ft - ftctrl", -3.23, 100 * pe["mean_diff"])
+    check("set segar, halaman: ftctrl - resmi", 0.07, 100 * PG["effects"]["ftctrl - fase9_ctrl"]["issues"]["mean_diff"])
+    assert pe["established"], "selisih fine-tune tingkat halaman tidak lagi terbukti"
+else:
+    print("out/rep_seeds/summary_fase16_page.json tidak ada: jalankan scripts/fase16.py page-read lalu page")
 if HOLM_PATH.exists():
     HOLM = load_json(HOLM_PATH)["effects"]
     show_rows(["lengan | set", "selisih", "p permutasi", "p Holm per set (m=7)", "p Holm gabungan (m=14)", "terbukti (Holm)"],
@@ -1814,6 +1833,13 @@ TIMES = dict(arg.split("=", 1) for arg in sys.argv[2:])
 text = nbformat.writes(nb)
 for key in ("T_CORPUS", "T_OVERFIT", "T_EVAL", "T_LM", "T_TEST", "T_BASE"):
     text = text.replace(f"__{key}__", TIMES.get(key, "" if key == "T_BASE" else "menit"))
+note = TIMES.get("RUN_NOTE", "")
+assert '"' not in note and "\\" not in note, "RUN_NOTE tidak boleh memuat tanda kutip ganda atau garis miring terbalik"
+assert text.count("__RUN_NOTE__") == 1
+text = text.replace("__RUN_NOTE__", f"\\n> {note}\\n" if note else "")
+if "GPU" in TIMES:   # GPU=None: eksekusi tanpa GPU
+    assert text.count("GPU = 0  ") == 1
+    text = text.replace("GPU = 0  ", f"GPU = {TIMES['GPU']}  ".ljust(9), 1)
 assert "__T_" not in text, "placeholder waktu tersisa"
 nb = nbformat.reads(text, as_version=4)
 nbformat.validate(nb)
