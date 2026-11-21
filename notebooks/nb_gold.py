@@ -289,6 +289,26 @@ def official_reads(rows: list[dict]) -> dict[str, str]:
     return hyps
 
 
+AUDIT = ROOT / "kajawen-lines" / "data" / "audit_labels.tsv"
+
+
+def reader_overlap(rows: list[dict], audit: Path = AUDIT) -> dict:
+    """Baris yang juga ada di sampel audit fase 17 (pembaca lain): apakah kedua pembaca memutuskan hal yang sama.
+
+    Sama = keduanya menerima label, atau keduanya menolak dan menulis pembetulan yang sama. Post hoc: irisan dua sampel acak
+    ini kecil dan tidak direncanakan, jadi hanya dilaporkan, bukan angka kesepakatan."""
+    if not audit.exists():
+        return {"lines": 0}
+    first = {}
+    for line in audit.read_text(encoding="utf-8").splitlines()[1:]:
+        image, _, verdict, _, fixed = (line.split("\t") + [""] * 5)[:5]
+        first[Path(image).name] = (verdict, plain(fixed))
+    shared = [r for r in rows if r["id"] in first and r["kind"] in KINDS[:2] and final_label(r) is not None]
+    second = lambda r: ("differ", r["gold"]) if r["gold"] else ("match", "")  # noqa: E731
+    agree = sum(first[r["id"]][0] == second(r)[0] and (second(r)[0] == "match" or first[r["id"]][1] == second(r)[1]) for r in shared)
+    return {"lines": len(shared), "agree": agree, "both_accept": sum(first[r["id"]][0] == "match" and not r["gold"] for r in shared)}
+
+
 def read(path: str) -> dict:
     book = read_workbook(Path(path))
     rows = book["rows"]
@@ -297,6 +317,7 @@ def read(path: str) -> dict:
     rejected = [r for r in rows if r["status"] != "kept"]
     out = {"file": Path(path).name, "checker": book["checker"], "sample_by_status": dict(Counter(r["status"] for r in rows)),
            "all": summary(rows, hyps), "kept": summary(kept, hyps), "rejected": summary(rejected, hyps)}
+    out["overlap_with_label_audit"] = reader_overlap(rows)
     if "model_cer" in out["kept"] and "model_cer" in out["rejected"]:
         out["rejected_minus_kept"] = out["rejected"]["model_cer"] - out["kept"]["model_cer"]
     OUT.mkdir(parents=True, exist_ok=True)
@@ -331,6 +352,9 @@ def markdown(out: dict) -> str:
         lines.append(f"| {name} | {s['crops']} | {s['gold_lines']} | {s['gold_chars']} | {na.pct(s.get('model_cer'))}{na.ci(s.get('model_cer_ci95_pages'))} | "
                      f"{na.pct(s.get('draft_cer'))} | {na.pct(s.get('draft_exact'), 1)} |")
     lines += ["", "Jenis potongan (semua): " + ", ".join(f"{k} {v}" for k, v in out["all"]["kinds"].items()) + "."]
+    o = out.get("overlap_with_label_audit", {})
+    if o.get("lines"):
+        lines.append(f"Baris yang juga dinilai pembaca audit label: {o['lines']}; keputusan sama pada {o['agree']} (keduanya menerima label: {o['both_accept']}).")
     if "rejected_minus_kept" in out:
         lines.append(f"Ditolak - lolos: {100 * out['rejected_minus_kept']:+.2f} poin (deskriptif).")
     return "\n".join(lines) + "\n"

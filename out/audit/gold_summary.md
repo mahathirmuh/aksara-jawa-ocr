@@ -9,4 +9,5 @@ Berkas: subset_emas_kajawen_terisi (1).xlsx. Pemeriksa: Affandi; tanggal: 2026-1
 | ditolak saringan | 44 | 34 | 1108 | 13.54% [8.70; 19.26] | 5.05% | 64.7% |
 
 Jenis potongan (semua): Satu baris aksara utuh 124, Baris terpotong atau tergabung 3, Bukan teks aksara Jawa 4, Tidak terbaca 1.
+Baris yang juga dinilai pembaca audit label: 11; keputusan sama pada 11 (keduanya menerima label: 11).
 Ditolak - lolos: +5.56 poin (deskriptif).

@@ -78,5 +78,10 @@
   "draft_exact": 0.6470588235294118,
   "draft_lines": 34
  },
+ "overlap_with_label_audit": {
+  "lines": 11,
+  "agree": 11,
+  "both_accept": 11
+ },
  "rejected_minus_kept": 0.055581081573861366
 }

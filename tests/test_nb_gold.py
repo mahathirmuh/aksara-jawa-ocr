@@ -124,3 +124,16 @@ def test_export_writes_one_row_per_crop_with_the_final_label(tmp_path, monkeypat
     assert lines[2] == ["fresh/images/b.png", "free_boundary", "cut or merged line", "reader", "ꦒ"]
     assert lines[3] == ["fresh/images/c.png", "no_match", "line", "", ""]
     assert lines[4] == ["fresh/images/d.png", "no_match", "not Javanese script", "", ""]
+
+
+def test_reader_overlap_compares_verdicts_of_the_two_readers(tmp_path):
+    audit = tmp_path / "audit_labels.tsv"
+    audit.write_text("image_path\tset\tverdict\tproblem\tcorrected_text\n"
+                     "fresh/images/a.png\tfresh\tmatch\t\t\n"
+                     "fresh/images/b.png\tfresh\tdiffer\tline edge\tꦒ\n"
+                     "fresh/images/c.png\tfresh\tmatch\t\t\n"
+                     "fresh/images/e.png\tfresh\tundecided\t\t\n", encoding="utf-8")
+    row = lambda i, gold, ok="Ya": {"id": i, "page": "p", "status": "kept", "kind": ng.KINDS[0], "ok": ok, "gold": gold, "draft": "ꦏ"}  # noqa: E731
+    rows = [row("a.png", ""), row("b.png", "ꦒ", "Tidak"), row("c.png", "ꦒ", "Tidak"), row("d.png", ""), row("e.png", "")]
+    assert ng.reader_overlap(rows, audit) == {"lines": 4, "agree": 2, "both_accept": 1}
+    assert ng.reader_overlap(rows, tmp_path / "tidak_ada.tsv") == {"lines": 0}
