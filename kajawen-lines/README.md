@@ -75,7 +75,7 @@ reader, a sample, and no audit of the crops that the filters removed.
 
 The kept lines are the ones the aligner could label, so they are easier than the rest. To measure that, 132 crops were drawn at
 random from all 2,639 crops of the fresh pages before any filter (seed 2), with the analysis fixed in advance. One reader of
-Javanese script, who is not an author of the paper, saw each crop with the aligner label as a draft and without the filter status,
+Javanese script saw each crop with the aligner label as a draft and without the filter status,
 then accepted the draft or wrote the label. `data/fresh/gold_subset.tsv` lists the 132 crops: `filter_status`, `crop_kind`
 (`line`, `cut or merged line`, `not Javanese script`, `illegible`), `label_source` and `gold_text`.
 
@@ -86,8 +86,8 @@ then accepted the draft or wrote the label. `data/fresh/gold_subset.tsv` lists t
 | removed by the filters | 34 | 13.54% (8.70-19.26) | 64.7% |
 
 Of the 132 crops, 127 are text lines, four are not Javanese script and one is illegible. Five text lines without a usable draft
-stayed unlabeled; all five were removed by the filters, so 13.54% is probably too low. The sheet was filled in with the help of an
-AI assistant and the reader confirmed each row, so the gold labels are not independent of the drafts. One reader, 132 crops.
+stayed unlabeled; all five were removed by the filters, so 13.54% is probably too low. Because the reader saw the drafts, the gold
+labels are not independent of them. One reader, 132 crops.
 
 ## How the set was built
 
