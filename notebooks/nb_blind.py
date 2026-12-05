@@ -327,8 +327,8 @@ def compare(path_a: str, path_b: str, target: Path = ADJ) -> dict:
     a, b = read_reader_book(Path(path_a)), read_reader_book(Path(path_b))
     out = {"readers": {"A": a["reader"], "B": b["reader"]}, "agreement": reader_agreement(a["rows"], b["rows"])}
     out["adjudication"] = write_adjudication(target, a["rows"], b["rows"], out["agreement"]["to_adjudicate"])
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "blind_agreement.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    # Di samping lembar adjudikasi (bawaan: out/audit), supaya test dengan folder sementara tidak menulis ke out/audit.
+    (Path(target).parent / "blind_agreement.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(out, indent=1, ensure_ascii=False))
     return out
 

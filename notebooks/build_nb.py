@@ -56,6 +56,7 @@ Notebook ini **memanggil modul dan CLI repo** (`src/`, `scripts/`), tidak menyal
 | 19c | Set uji segar Kajawen, fine-tune pada baris nyata, koreksi Holm (fase 16) | detik; ±1 jam bila diulang |
 | 19d | Audit oleh pembaca aksara: label Kajawen dan pemilahan halaman (fase 17) | detik |
 | 19e | Subset emas Kajawen: 132 potongan acak sebelum saringan, dilabeli pembaca kedua (fase 18) | detik |
+| 19f | Review round 2: tiga model pada subset emas, kebocoran teks, audit berbobot, manifes potongan (fase 19) | detik |
 | 20 | Gambar dan PDF paper | menit |
 | 21 | Pencocokan angka paper dengan hasil hitung ulang | detik |
 | 22 | Ringkasan dan langkah berikutnya | – |
@@ -1784,6 +1785,127 @@ if GOLD_PATH.exists():
     check("subset emas: keputusan dua pembaca sama", 11, ov.get("agree", 0), 0)
 else:
     print("out/audit/gold_summary.json tidak ada: jalankan notebooks/nb_gold.py read pada berkas yang sudah diisi")
+''')
+
+M(r'''
+## 19f. Review round 2: tiga model pada subset emas, kebocoran teks, audit berbobot, manifes potongan (fase 19)
+
+Analisis untuk laporan penelaah putaran kedua. Semuanya dihitung `python scripts/fase19.py all` dari berkas rilis saja (`kajawen-lines/data`, `kajawen-lines/predictions`), tanpa pembacaan model baru; aturannya ditulis di CLAUDE.md sebelum ada angka. Sel ini menghitung ulang taksiran titiknya dari berkas rilis, mencocokkannya dengan ringkasan `out/rep_seeds/summary_fase19.json` (selang kepercayaan dari 10.000 resampel ada di ringkasan itu), lalu mencocokkan ringkasan dengan angka paper. Bacaan model untuk subset emas dibuat sebelum label emasnya ada. Transkripsi buta ganda (90 potongan, `notebooks/nb_blind.py`) baru berupa lembar isian: belum ada angkanya.
+''')
+
+C(r'''
+FASE19_PATH = RS / "summary_fase19.json"
+if FASE19_PATH.exists():
+    if str(REPO / "scripts") not in sys.path:
+        sys.path.append(str(REPO / "scripts"))
+    import fase19 as f19
+    import nb_blind
+
+    F19 = load_json(FASE19_PATH)
+    first_check = len(CHECKS)
+    m3 = lambda xs: 100 * float(np.mean(xs))   # noqa: E731
+    seeds3 = lambda xs: " / ".join(f"{100 * x:.2f}" for x in xs)   # noqa: E731
+    ci = lambda x: f"[{100 * x[0]:+.2f}; {100 * x[1]:+.2f}]" if x else ""   # noqa: E731
+    ID = {"all": "semua", "kept": "lolos saringan", "rejected": "ditolak saringan", "fresh": "segar", "development": "pengembangan",
+          "both": "keduanya", "dev": "pengembangan"}
+
+    # Hitung ulang dari berkas rilis: taksiran titik tidak bergantung pada jumlah resampel bootstrap.
+    again = {"gold": f19.analyze_gold(resamples=200), "leak": f19.analyze_leak(resamples=200), "audit": f19.analyze_audit(resamples=200)}
+    for part, block in (("gold", F19["gold"]["cer"]), ("leak", F19["leak"]["cer"])):
+        for group, v in block.items():
+            for model in ("fase9_ctrl", "ft", "ftctrl"):
+                if model in v:
+                    assert np.allclose(again[part]["cer"][group][model], v[model]), (part, group, model)
+    for name, v in F19["audit"].items():
+        if isinstance(v, dict):
+            assert abs(again["audit"][name]["weighted_share"] - v["weighted_share"]) < 1e-12, name
+    print("taksiran titik dari berkas rilis sama dengan summary_fase19.json (subset emas, kebocoran teks, audit berbobot)")
+
+    G = F19["gold"]
+    print(f"\n(a) Subset emas: {G['gold_lines']} baris berlabel dari {G['text_lines']} baris teks ({G['crops']} potongan); "
+          f"sumber label {G['label_source']}; baris teks tanpa label {G['text_lines_without_label']}")
+    show_rows(["kelompok", "baris", "halaman", "karakter", "model resmi, %", "fine-tune (seed 1 / 2 / 3), %", "kontrol (seed 1 / 2 / 3), %"],
+              [[ID[k], v["lines"], v["pages"], v["chars"], f"{100 * v['fase9_ctrl']:.2f}", f"{seeds3(v['ft'])} (rata-rata {m3(v['ft']):.2f})",
+                f"{seeds3(v['ftctrl'])} (rata-rata {m3(v['ftctrl']):.2f})"] for k, v in G["cer"].items()])
+    show_rows(["selisih (CER tanpa spasi, poin)", "rata-rata", "SK 95% halaman", "SK 95% terbitan", "SK 95% hierarkis", "p permutasi", "terbukti"],
+              [[k, f"{100 * e['mean_diff']:+.2f}", ci(e["ci95_pages"]), ci(e.get("ci95_issues")), ci(e.get("ci95_hier")),
+                f"{e['p_perm']:.4f}" if "p_perm" in e else "", "ya" if e["established"] else "tidak"] for k, e in G["effects"].items()])
+
+    L = F19["leak"]
+    lp = L["pages"]
+    print(f"\n(c) Kebocoran teks: halaman segar yang juga halaman pengembangan {lp['fresh_also_in_dev']}; "
+          f"halaman segar bersebelahan dengan halaman fine-tune {lp['fresh_adjacent_to_ft_train']} (dengan halaman validasi {lp['fresh_adjacent_to_ft_val']}); "
+          f"baris segar yang ditandai {L['lines_flagged']}")
+    show_rows(["teks", "baris", "label sama persis", f"{L['ngram']}-gram", "ada di teks pembanding", "porsi, %"],
+              [[k, v["lines"], v["identical_lines"], v["ngrams"], v["ngrams_found"], f"{100 * v['share']:.2f}"]
+               for k, v in (("baris segar di baris fine-tune", L["fresh_in_ft_train"]), ("baris segar di baris validasi", L["fresh_in_ft_val"]),
+                            ("baris validasi di baris fine-tune", L["ft_val_in_ft_train"]))])
+    show_rows(["fine-tune - kontrol", "baris", "rata-rata", "SK 95% halaman", "terbukti"],
+              [[k, e["lines"], f"{100 * e['mean_diff']:+.2f}", ci(e["ci95_pages"]), "ya" if e["established"] else "tidak"] for k, e in L["effects"].items()])
+
+    A = F19["audit"]
+    print("\n(d) Label yang tidak sesuai citra, dibobot ke jumlah baris tiap halaman")
+    show_rows(["set", "halaman", "baris dinilai", "baris berlabel", "porsi sampel, %", "berbobot, % [SK 95% halaman]", "bila ragu dihitung salah, % [SK 95% halaman]"],
+              [[ID[k], v["pages"], v["judged"], v["kept_lines"], f"{100 * v['sample_share']:.2f}",
+                f"{100 * v['weighted_share']:.2f} [{100 * v['weighted_ci95_pages'][0]:.2f}; {100 * v['weighted_ci95_pages'][1]:.2f}]",
+                f"{100 * v['weighted_share_with_undecided']:.2f} [{100 * v['weighted_ci95_pages_with_undecided'][0]:.2f}; {100 * v['weighted_ci95_pages_with_undecided'][1]:.2f}]"]
+               for k, v in A.items() if isinstance(v, dict)])
+
+    print("\n(e) Satu status akhir per potongan (kajawen-lines/data/crop_manifest.tsv dan data/fresh/crop_manifest.tsv)")
+    MAN = {which: f19.manifest_rows(which) for which in ("fresh", "dev")}
+    roles = {which: {} for which in MAN}
+    for which, rows_ in MAN.items():
+        for r in rows_:
+            roles[which][r["role"]] = roles[which].get(r["role"], 0) + 1
+    show_rows(["set", "potongan", "peran", "jumlah"], [[ID[which], len(MAN[which]), role, n] for which in MAN for role, n in sorted(roles[which].items())])
+    files = F19["manifest"]["fresh"]["prediction_files"]
+    print(f"berkas bacaan set segar yang memuat tiap potongan tepat sekali: {sum(v['covers_every_crop_once'] for v in files.values())} dari {len(files)}")
+
+    table = f19.evidence_table().strip().splitlines()
+    paper_tex = (REPO / "docs" / "paper_v4" / "main.tex").read_text(encoding="utf-8")
+    in_paper = sum(row in paper_tex for row in table)
+    print(f"\n(f) Tabel bukti (kriteria tiga seed, p Holm, selang hierarkis): {in_paper} dari {len(table)} baris sama persis dengan main.tex")
+    blind = nb_blind.sample()
+    print(f"(b) Transkripsi buta ganda: {len(blind)} potongan ({sum(i['stratum'] == 'kept' for i in blind)} lolos saringan, "
+          f"{sum(i['stratum'] == 'rejected' for i in blind)} ditolak), {len(nb_blind.seen_before())} potongan dikeluarkan karena pernah dilihat pembaca; belum diisi")
+
+    e_all, e_kept, e_rej = (G["effects"][f"ft - ftctrl ({k})"] for k in ("all", "kept", "rejected"))
+    check("fase 19 emas: fine-tune, rata-rata", 6.26, m3(G["cer"]["all"]["ft"]))
+    check("fase 19 emas: kontrol, rata-rata", 9.88, m3(G["cer"]["all"]["ftctrl"]))
+    check("fase 19 emas: fine-tune - kontrol", -3.62, 100 * e_all["mean_diff"])
+    check("fase 19 emas: SK halaman, bawah", -4.60, 100 * e_all["ci95_pages"][0])
+    check("fase 19 emas: SK halaman, atas", -2.73, 100 * e_all["ci95_pages"][1])
+    check("fase 19 emas: SK terbitan, bawah", -4.35, 100 * e_all["ci95_issues"][0])
+    check("fase 19 emas: SK terbitan, atas", -2.95, 100 * e_all["ci95_issues"][1])
+    check("fase 19 emas: SK hierarkis, bawah", -4.67, 100 * e_all["ci95_hier"][0])
+    check("fase 19 emas: SK hierarkis, atas", -2.68, 100 * e_all["ci95_hier"][1])
+    check("fase 19 emas: lolos saringan, fine-tune - kontrol", -3.00, 100 * e_kept["mean_diff"])
+    check("fase 19 emas: ditolak saringan, fine-tune - kontrol", -5.29, 100 * e_rej["mean_diff"])
+    check("fase 19 emas: kontrol - resmi", 0.39, 100 * G["effects"]["ftctrl - fase9_ctrl (all)"]["mean_diff"])
+    check("fase 19 emas: baris teks", 127, G["text_lines"], 0)
+    check("fase 19 emas: draf yang diterima pembaca", 107, G["label_source"]["aligner label confirmed by the reader"], 0)
+    check("fase 19 kebocoran: label sama persis", 0, L["fresh_in_ft_train"]["identical_lines"], 0)
+    check("fase 19 kebocoran: 12-gram segar di fine-tune", 4.36, 100 * L["fresh_in_ft_train"]["share"])
+    check("fase 19 kebocoran: 12-gram validasi di fine-tune", 4.38, 100 * L["ft_val_in_ft_train"]["share"])
+    check("fase 19 kebocoran: halaman bersebelahan", 10, lp["fresh_adjacent_to_ft_train"], 0)
+    check("fase 19 kebocoran: tanpa baris yang ditandai", -2.97, 100 * L["effects"]["ft - ftctrl (without flagged lines)"]["mean_diff"])
+    check("fase 19 kebocoran: halaman tidak bersebelahan", -3.01, 100 * L["effects"]["ft - ftctrl (pages not adjacent to ft_train)"]["mean_diff"])
+    check("fase 19 kebocoran: halaman bersebelahan, selisih", -2.85, 100 * L["effects"]["ft - ftctrl (pages adjacent to ft_train)"]["mean_diff"])
+    check("fase 19 audit berbobot: set segar", 1.76, 100 * A["fresh"]["weighted_share"])
+    check("fase 19 audit berbobot: kedua set", 0.86, 100 * A["both"]["weighted_share"])
+    check("fase 19 audit berbobot: set segar, ragu dihitung salah", 5.97, 100 * A["fresh"]["weighted_share_with_undecided"])
+    check("fase 19 audit berbobot: kedua set, ragu dihitung salah", 2.90, 100 * A["both"]["weighted_share_with_undecided"])
+    check("fase 19 manifes: baris uji set segar", 1758, roles["fresh"]["test line (primary metric)"], 0)
+    check("fase 19 manifes: hanya saringan CER penyelaras", 13, roles["fresh"]["sensitivity only (aligner CER filter)"], 0)
+    check("fase 19 manifes: hanya skor halaman", 868, roles["fresh"]["page-level scoring only"], 0)
+    check("fase 19 manifes: potongan set segar", 2639, len(MAN["fresh"]), 0)
+    check("fase 19 tabel bukti: baris sama dengan paper", 7, in_paper, 0)
+    check("fase 19 transkripsi buta: potongan sampel", 90, len(blind), 0)
+    mine = CHECKS[first_check:]
+    good = sum(abs(round(value, digits) - paper) < max(tol, 0.5 * 10 ** (-digits)) + 1e-9 for _, paper, value, digits, tol in mine)
+    print(f"\n{good} dari {len(mine)} butir fase 19 cocok dengan paper (ikut daftar bagian 21)")
+else:
+    print("out/rep_seeds/summary_fase19.json tidak ada: jalankan python scripts/fase19.py all")
 ''')
 
 # ----------------------------------------------------------------------------------------------------------------------
