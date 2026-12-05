@@ -1,0 +1,174 @@
+% Tanggapan atas 02_Review_Dhayu_Mahathir_OCR.pdf (review editorial round 2, 22 November 2026, atas naskah versi 18 halaman).
+\documentclass[10pt]{article}
+\usepackage[a4paper,top=2.0cm,bottom=2.0cm,left=2.2cm,right=2.2cm,footskip=1.0cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage[indonesian]{babel}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{array,booktabs,longtable,tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,pdftitle={Tanggapan atas Laporan Review Sejawat},pdfauthor={Para penulis}]{hyperref}
+
+\definecolor{muted}{HTML}{55606E}
+\definecolor{rulegray}{HTML}{D5DAE0}
+\definecolor{headtint}{HTML}{EEF1F5}
+\definecolor{okline}{HTML}{1D6B3F}
+\definecolor{okback}{HTML}{F0F8F3}
+\definecolor{partline}{HTML}{A8690F}
+\definecolor{partback}{HTML}{FDF6E6}
+\definecolor{sumline}{HTML}{8A4B08}
+\definecolor{sumback}{HTML}{FFFAEB}
+\definecolor{openline}{HTML}{8E2A2A}
+\definecolor{openback}{HTML}{FBF1F1}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\frenchspacing
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\titleformat{\section}{\fontsize{13}{16}\selectfont\bfseries}{\thesection.}{0.4em}{}[{\color{black}\titlerule[0.7pt]}]
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+
+\newtcolorbox{kartu}[1]{enhanced,colback=#1back,colframe=#1line,boxrule=0pt,leftrule=2.6pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=7pt,after skip=7pt,parbox=false}
+\newcommand{\chip}[2]{\colorbox{#1}{\rule[-1.5pt]{0pt}{8pt}\textcolor{white}{\sffamily\bfseries\fontsize{6.8}{8}\selectfont #2}}}
+\newcommand{\lokasi}[1]{\par\vspace{1pt}{\small\color{muted}\textit{Lokasi di naskah:} #1}}
+% \utama{ok|part}{butir}{SELESAI|SEBAGIAN}{judul}{isi}{lokasi}
+\newcommand{\utama}[6]{\begin{kartu}{#1}\chip{#1line}{#2}\hspace{1pt}\chip{#1line}{#3}\hspace{5pt}{\bfseries #4}\par\vspace{1pt}#5\lokasi{#6}\end{kartu}}
+\newcommand{\st}[1]{\ifstrequal{#1}{ok}{\chip{okline}{SELESAI}}{\ifstrequal{#1}{part}{\chip{partline}{SEBAGIAN}}{\chip{openline}{BELUM}}}}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+{\fontsize{21}{25}\selectfont\bfseries\raggedright\hyphenpenalty=10000 Tanggapan atas Review Editorial Round 2\par}\vspace{-1pt}
+{\color{muted}Review naskah 02\_Review\_Dhayu\_Mahathir\_OCR, Kelas PJJ}
+
+\vspace{4pt}
+\begin{tabular}{@{}L{3.4cm}L{12.7cm}@{}}
+\arrayrulecolor{rulegray}\hline
+\textcolor{muted}{Naskah} & \textit{Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data} \\ \hline
+\textcolor{muted}{Penulis} & D. I. Nareswari, M. Muhammad, D. Sunaryono, B. Amaliah (Institut Teknologi Sepuluh Nopember) \\ \hline
+\textcolor{muted}{Laporan yang ditanggapi} & Keputusan \textit{Major Revision}, round 2, 22 November 2026, atas naskah versi 18 halaman \\ \hline
+\textcolor{muted}{Versi revisi} & 52 rujukan, 5 gambar, 10 tabel (Tabel VIII baru) \\ \hline
+\textcolor{muted}{Tanggal tanggapan} & 6 Desember 2026 \\ \hline
+\end{tabular}
+\arrayrulecolor{black}
+
+\vspace{8pt}
+\begin{tcolorbox}[enhanced,colback=sumback,colframe=sumline,boxrule=1.1pt,arc=0pt,outer arc=0pt,left=9pt,right=9pt,top=7pt,bottom=7pt,parbox=false]
+{\sffamily\fontsize{7.5}{9}\selectfont\color{sumline}R I N G K A S A N}\par\vspace{1pt}
+{\fontsize{13}{16}\selectfont\bfseries Syarat P1 dan P2 selesai, syarat P0 terjawab sebagian}\par\vspace{2pt}
+Kami berterima kasih atas telaah round 2. Semua analisis yang dapat dihitung dari data yang sudah ada kami kerjakan, dengan aturan yang ditulis sebelum angkanya dihitung. Model \textit{fine-tuned}, kontrol, dan model usulan kini dinilai pada label emas yang sama: selisih \textit{fine-tuned} terhadap kontrol $-$3,62 poin (SK 95\% halaman [$-$4,60; $-$2,73]), dan pada baris yang ditolak penyelaras $-$5,29 poin. Selisih 13 potongan sudah direkonsiliasi, manifes potongan dirilis, kebocoran teks diperiksa, dan klaim naskah dibatasi pada halaman baru dari terbitan yang dikenal.
+
+Satu hal belum selesai dan tidak kami tutupi: transkripsi buta oleh dua pembaca dengan adjudikasi. Sampel, lembar isian, dan aturan analisisnya sudah ditetapkan, tetapi pengisiannya menunggu dua pembaca aksara Jawa. Sampai itu selesai, label emas kami masih mengikuti draf penyelaras, dan naskah menyatakannya demikian.
+\end{tcolorbox}
+
+\section{Ringkasan tanggapan}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.9cm}L{5.7cm}L{6.9cm}>{\centering\arraybackslash}p{1.7cm}@{}}
+\toprule
+\textbf{Butir} & \textbf{Syarat} & \textbf{Yang dikerjakan} & \textbf{Status} \\ \midrule
+P0 & Uji klaim primer dengan label independen & Tiga model pada label emas yang sama, estimand dan cakupan dinyatakan. Transkripsi buta ganda disiapkan, belum diisi & \st{part} \\
+P1 & Rekonsiliasi 13 potongan dan manifes & 2.639 = 1.758 + 13 + 868. Manifes satu status per potongan dirilis untuk kedua set & \st{ok} \\
+P1 & Status \textit{development}/\textit{test} tunggal & NusaAksara dan 1.859 baris \textit{Kajawen} lama = pengembangan. Hanya halaman segar yang konfirmatori & \st{ok} \\
+P1 & Kebocoran teks antarhalaman & Tidak ada label yang sama. Tumpang-tindih 12-gram 4,36\%. Efek bertahan tanpa halaman bersebelahan & \st{ok} \\
+P1 & Efek berpasangan dan SK hierarkis pada set segar dan emas & Dilaporkan untuk baris lolos, subset emas, dan tiap strata & \st{ok} \\
+P1 & Batas klaim generalisasi & ``Halaman baru dari terbitan yang dikenal''. Tidak ada klaim terbitan baru & \st{ok} \\
+P2 & \textit{Established} lawan Holm dan hierarkis & Tabel VIII baru memisahkan ketiga bacaan & \st{ok} \\
+P2 & Kata-kata Latin, kraken, DOI dan tanggal & Selisih diagnostik. Kraken bawaan dan langkah 4 disebut terpisah. \textit{Placeholder} dibuang & \st{ok} \\
+P2 & Akses artefak dan izin font & Daftar artefak dan arsip penelaah. Izin tertulis font belum ada & \st{part} \\ \bottomrule
+\end{tabular}
+
+\newpage
+\section{Syarat P0: uji klaim primer dengan label independen}
+
+\utama{part}{P0}{SEBAGIAN}{Model usulan, \textit{fine-tuned}, dan kontrol pada label yang sama}{Penelaah benar bahwa subset emas pada versi sebelumnya hanya menilai model usulan. Rencana analisis subset itu memang hanya menyebut model usulan, sehingga penilaian dua lengan lain adalah penyimpangan dari rencana. Kami menandainya demikian di naskah. Aturannya ditulis sebelum dihitung, dan bacaan ketujuh model dibuat pada 20 November 2026 untuk skor halaman, sehari sebelum label emas ada. Tidak ada pembacaan baru.
+
+\vspace{3pt}
+\begin{tabular}{@{}L{3.3cm}>{\centering\arraybackslash}p{1.1cm}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{4.1cm}@{}}
+\toprule
+\textbf{Kelompok} & \textbf{Baris} & \textbf{Usulan} & \textbf{\textit{Fine-tuned}} & \textbf{Kontrol} & \textbf{\textit{Fine-tuned} $-$ kontrol} \\ \midrule
+Semua baris emas & 122 & 9,49\% & 6,26\% & 9,88\% & $-$3,62 [$-$4,60; $-$2,73] \\
+Lolos saringan & 88 & 7,98\% & 5,39\% & 8,38\% & $-$3,00 [$-$3,84; $-$2,12] \\
+Ditolak saringan & 34 & 13,54\% & 8,60\% & 13,90\% & $-$5,29 [$-$7,74; $-$3,20] \\ \bottomrule
+\end{tabular}
+\vspace{3pt}
+
+CER dengan spasi diabaikan. \textit{Fine-tuned} dan kontrol adalah rata-rata tiga seed (6,60 / 6,13 / 6,06\% dan 10,23 / 9,47 / 9,96\%). Selang dalam kurung adalah SK 95\% \textit{bootstrap} halaman. Untuk semua baris emas, SK atas terbitan [$-$4,35; $-$2,95] dan SK hierarkis (seed dan halaman) [$-$4,67; $-$2,68]. Ketiga seed searah di setiap kelompok. Perolehan \textit{fine-tuning} jadi tidak lebih kecil pada baris yang dibuang penyelaras. Kontrol terhadap model usulan +0,39 poin (per seed +0,74 / $-$0,02 / +0,47), tidak memenuhi kriteria.
+
+\textbf{Estimand dan cakupan.} Estimand subset ini adalah CER tanpa spasi pada baris teks aksara Jawa di antara semua potongan halaman segar, sebelum saringan apa pun. Label emas mencakup 122 dari 127 baris teks dalam sampel, dan 34 dari 39 baris pada strata yang ditolak. Kelima baris tanpa label semuanya baris yang ditolak.
+
+\textbf{Yang belum.} Dari 122 label emas, 107 adalah draf penyelaras yang diterima pembaca yang melihat draf itu. Label ini belum independen. Untuk transkripsi buta ganda kami menetapkan rancangan berikut sebelum ada satu jawaban pun:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt,parsep=0pt]
+\item Populasi: 2.639 potongan halaman segar dikurangi 331 potongan yang label atau drafnya pernah dilihat seorang pembaca (subset emas dan sampel audit).
+\item Sampel berlapis, benih acak 3: 30 potongan yang lolos saringan dan 60 potongan yang ditolak, termasuk yang tanpa draf.
+\item Tiap pembaca mendapat berkas sendiri dengan urutan acak berbeda. Isinya hanya citra potongan: tanpa draf, tanpa label, tanpa transkripsi halaman, tanpa alih aksara. Alasan wajib diisi untuk ``bukan teks aksara Jawa'' dan ``tidak terbaca''.
+\item Kesepakatan dihitung sebelum adjudikasi (kappa jenis potongan, CER antar-pembaca, porsi transkripsi yang sama persis). Adjudikator hanya menerima potongan yang berbeda dan mencatat alasannya.
+\item Titik akhir utama: selisih \textit{fine-tuned} terhadap kontrol, CER berbobot lapis, dengan SK halaman, terbitan, dan hierarkis. Bacaan model sudah dirilis sebelum sampel ini ditarik.
+\end{itemize}
+Lembar isian (\texttt{notebooks/nb\_blind.py}) sudah dibuat. Pengisiannya memerlukan dua pembaca aksara Jawa dan seorang adjudikator, dan belum dikerjakan. Naskah menyatakan hal ini di bagian audit, batasan, kesimpulan, dan arah riset.}{Bab IV-H9, IV-I4, Kesimpulan butir 5 dan 6, arah riset butir 5.}
+
+\section{Syarat P1: analisis yang wajib dilengkapi}
+
+\utama{ok}{P1-a}{SELESAI}{Selisih 13 potongan dan manifes}{Selisihnya bukan deduplikasi. Berkas label set segar memuat 1.771 baris: 1.758 baris yang lolos semua saringan dan 13 baris yang labelnya gagal pada batas CER penyelaras. Ke-13 baris itu tidak masuk metrik utama, tetapi sudah dibaca bersama baris yang lolos sebagai analisis sensitivitas. Maka untuk skor halaman tiap model tinggal membaca 868 potongan: 2.639 = 1.758 + 13 + 868. Naskah kini menuliskannya. Kami merilis \texttt{crop\_manifest.tsv} untuk kedua set, dengan satu status akhir dan satu peran per potongan (baris uji, sensitivitas saja, skor halaman saja, baris \textit{fine-tuning}, baris validasi), dan memeriksa bahwa berkas bacaan ketujuh model memuat setiap potongan tepat satu kali.}{Bab III-A3, IV-H8, pernyataan ketersediaan.}
+
+\utama{ok}{P1-b}{SELESAI}{Status \textit{development} dan \textit{test} tunggal}{NusaAksara dan 1.859 baris \textit{Kajawen} lama kini disebut data pengembangan di semua tempat: Tabel I, Tabel II (kolom \textit{Use}), Tabel IV, Tabel VII, judul subbagian (``Evaluation Data'', ``Second Printed Source''), dan teks. Frasa ``read once'' untuk set lama dibuang. Naskah menyatakan bahwa hasil pada kedua set itu eksploratori dan hanya halaman segar yang konfirmatori.}{Bab III-A, Tabel I, II, IV, VII.}
+
+\utama{ok}{P1-c}{SELESAI}{Kebocoran teks dan baris antarhalaman}{Diperiksa dari label yang dirilis, dengan ambang yang ditetapkan sebelum dihitung. Tidak ada halaman segar yang juga halaman pengembangan. Tidak ada label baris segar yang sama dengan label \textit{fine-tuning} atau validasi. Dari 12-gram karakter baris segar, 4,36\% muncul di baris \textit{fine-tuning}, setara dengan baris validasi dari tujuh terbitan lain (4,38\%). Sepuluh halaman segar bersebelahan dengan halaman \textit{fine-tuning} pada terbitan yang sama.
+
+\vspace{3pt}
+\begin{tabular}{@{}L{9.0cm}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Baris set segar} & \textbf{Baris} & \textbf{\textit{Fine-tuned} $-$ kontrol} \\ \midrule
+Semua baris yang lolos & 1.758 & $-$2,97 [$-$3,29; $-$2,64] \\
+Tanpa 9 baris yang $\geq$ 50\% 12-gramnya ada di baris \textit{fine-tuning} & 1.749 & $-$2,97 [$-$3,29; $-$2,64] \\
+Halaman yang tidak bersebelahan dengan halaman \textit{fine-tuning} & 1.295 & $-$3,01 [$-$3,40; $-$2,59] \\
+Halaman yang bersebelahan & 463 & $-$2,85 [$-$3,28; $-$2,40] \\ \bottomrule
+\end{tabular}
+\vspace{3pt}
+
+Efeknya tidak bergantung pada teks yang sama atau halaman yang bersebelahan.}{Bab IV-H8.}
+
+\utama{ok}{P1-d}{SELESAI}{Batas klaim: halaman baru dari terbitan yang dikenal}{Kami sependapat. Lima belas terbitan menyumbang baris \textit{fine-tuning} dan tujuh terbitan lain menyumbang baris validasi yang memilih \textit{checkpoint}, sehingga tidak ada terbitan yang ditahan dari pelatihan dan pemilihan model sekaligus. Naskah kini menulis bahwa set segar menahan halaman, bukan terbitan atau publikasi, dan bahwa hasil pada tujuh terbitan ($-$2,45 poin) tidak berbicara tentang terbitan baru. Kami tidak mengklaim generalisasi ke terbitan, publikasi, atau jenis huruf baru. Uji seperti itu masuk arah riset.}{Bab III-A3, III-C (skenario keenam), IV-H8, IV-I4, Kesimpulan butir 6.}
+
+\section{Syarat P2: penyajian dan akses}
+
+\begin{longtable}{@{}L{4.2cm}L{9.7cm}>{\centering\arraybackslash}p{1.6cm}@{}}
+\toprule
+\textbf{Catatan} & \textbf{Tanggapan} & \textbf{Status} \\ \midrule\endhead
+\textit{Established} lawan Holm dan hierarkis & Tabel VIII baru menaruh tiga bacaan tiap efek ablasi berdampingan: kriteria yang ditetapkan di muka, nilai $p$ Holm (7 dan 14 uji), dan SK hierarkis. Bintang di Tabel VII kini hanya berarti kriteria itu. Dua efek terkecil di \textit{Kajawen} (jarak suku kata, urutan logis) ditulis memenuhi kriteria tetapi tidak pasti pada dua bacaan lain, dan naskah tidak bertumpu padanya. & \st{ok} \\
+Nonsignifikan bukan ekuivalen & Naskah menulis bahwa tidak ada uji ekuivalensi dan tidak ada margin yang ditetapkan. Selisih urutan visual dan logis disebut kecil dengan arah berbeda antar set ($-$0,37 dan +0,26 poin), bukan bukti kesetaraan. & \st{ok} \\
+Tiga seed dari satu \textit{checkpoint} dasar & Dinyatakan di metode dan batasan: SK hierarkis meremehkan variasi antara riwayat latihan yang independen. & \st{ok} \\
+Proporsi audit & 4/298 kini disebut porsi sampel dengan alokasi tetap per halaman. Taksiran berbobot jumlah baris: 1,76\% [0,39; 3,66] pada set segar dan 0,86\% [0,19; 1,77] pada kedua set (5,97\% dan 2,90\% bila baris ragu dihitung salah). & \st{ok} \\
+``Sekitar 63\%'' & Kesimpulan butir 3 ditulis ulang: selisih 12,21 poin adalah selisih diagnostik, bukan bagian penyebab, karena kedua sumber galat tidak aditif. & \st{ok} \\
+Kraken di abstrak & Abstrak menyebut jaringan bawaan (dalam 2,1 poin) dan langkah lebar 4 (2,5 poin lebih baik pada satu set, 1,1 lebih buruk pada set lain) secara terpisah. Kesimpulan menyebut keempat angkanya. & \st{ok} \\
+\textit{Baseline} awal & Perbandingan dengan \textit{baseline} 1.500 langkah disebut demonstrasi ujung ke ujung yang mencampur resep dan lama latihan. Pernyataan kausal bertumpu pada eksperimen anggaran setara. & \st{ok} \\
+Latin tanpa \textit{holdout} baru & Kami memilih alternatif kedua penelaah: validasi independen dibatasi pada pengenalan aksara, dan semua angka Latin dinyatakan eksploratori (abstrak, hasil, batasan, kesimpulan). Alih aksara Latin oleh manusia untuk \textit{Kajawen} masuk arah riset. & \st{ok} \\
+Skor halaman & Ditulis sebagai triangulasi dan pandangan kedua atas efek yang sama, bukan pengganti label yang diperiksa pembaca dan bukan batas matematis. & \st{ok} \\
+Target G3 & Tetap dilaporkan gagal pada setiap angka NusaAksara, juga sesudah \textit{fine-tuning} (10,89\%). Naskah menulis bahwa angka \textit{Kajawen} memakai titik akhir lain dan tidak menyangkut G3. Hasil negatif dipertahankan. & \st{ok} \\
+\textit{Placeholder} DOI dan tanggal & Diganti keterangan bahwa naskah sedang ditelaah dan belum ber-DOI. & \st{ok} \\
+Izin font & Naskah menulis bahwa tujuan nonkomersial bukan izin. Lengan ``tanpa font tambahan'' (Tabel VII) dapat direproduksi hanya dengan dua font berlisensi OFL. Izin tertulis untuk tujuh font tambahan belum kami peroleh. & \st{part} \\
+Akses artefak & Semua artefak ada di repositori naskah: label audit, subset emas, manifes potongan, pembagian \textit{fine-tuning} dan validasi, bacaan mentah tiap model, jumlah suntingan per baris NusaAksara, bobot, kartu model, dan \texttt{scripts/fase19.py} yang menghitung ulang analisis surat ini dari berkas itu saja. Arsip penelaah dari \textit{commit} yang sama dapat kami serahkan langsung bila akses dari jaringan penelaah masih gagal. & \st{part} \\
+\bottomrule
+\end{longtable}
+
+\section{Hal yang masih terbuka}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt,parsep=0pt]
+\item Transkripsi buta oleh dua pembaca pada 90 potongan yang sudah ditarik, lalu adjudikasi dan analisis yang aturannya sudah ditetapkan.
+\item Label untuk lima baris subset emas yang belum terisi.
+\item Uji pada terbitan, publikasi, atau jenis huruf yang tidak ikut pelatihan maupun pemilihan model.
+\item Alih aksara Latin oleh manusia untuk baris \textit{Kajawen}.
+\item Izin tertulis untuk tujuh font latih tambahan, atau penggantinya dengan font berlisensi jelas.
+\end{enumerate}
+
+\vspace{6pt}
+Hormat kami,\\
+Para penulis
+
+\end{document}
