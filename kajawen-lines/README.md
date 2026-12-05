@@ -33,6 +33,7 @@ set** was drawn. Use the fresh set for final results and the first set for devel
 | `data/fresh/images/`, `labels_all.tsv`, `lines.jsonl`, `manifest.json` | as for the first set: all 2,639 line crops of the 44 pages, every labelled crop with its status, every crop with its position |
 | `data/ft_train.tsv` | 1,199 development lines from 15 randomly chosen issues, used for fine-tuning in the paper |
 | `data/ft_val.tsv` | 660 development lines from the other seven issues, used to pick the fine-tuned checkpoint |
+| `data/crop_manifest.tsv`, `data/fresh/crop_manifest.tsv` | one row per crop with one final status and its role (see "Crop manifest") |
 | `source/selection_fresh.json` | the fresh page selection (same rule, seed 1, pages of the first set excluded) |
 
 The fresh pages were selected, rendered, cut and labeled with the same code, the same aligner and the same filters as the first
@@ -41,8 +42,34 @@ proofread and the line boundaries come from a model. A sample of the labels was 
 
 Scored without the aligner (all 2,639 crops of each of the 44 fresh pages joined and compared with the page transcription, script
 characters only), the official model reaches 19.48% (95% CI over issues 15.79-23.46) against 8.59% on the kept lines. Fine-tuning
-lowers the page-level figure by 3.23 points against controls (95% CI over issues -3.66 to -2.83), so that gain does not depend on
-which lines the aligner kept.
+lowers the page-level figure by 3.23 points against controls (95% CI over issues -3.66 to -2.83), so that gain is not confined
+to the lines the aligner kept. Page transcriptions are mostly unproofread and the page-level figure also counts reading order,
+captions and text outside the body, so it is a second view and no substitute for labels checked by a reader.
+
+**What the fresh set holds out.** The fresh pages come from the same 22 issues as the development pages. Fifteen issues supplied
+fine-tuning lines and the other seven the lines that selected the checkpoint, so the fresh set holds out pages and not issues or
+publications. Results on it speak for new pages of known issues.
+
+## Crop manifest (December 2026)
+
+`data/fresh/crop_manifest.tsv` (2,639 crops) and `data/crop_manifest.tsv` (2,670 crops) give every crop one row: `page`, `issue`,
+`issue_group` (A = fine-tuning issues, B = validation issues), `filter_status`, `aligner_draft` (a draft label exists in
+`lines.jsonl`), `in_labels_all`, `role`, `audit_verdict`, `gold_sample` and `gold_label`.
+
+| Role in the fresh set | Crops |
+|---|---|
+| test line (primary metric) | 1,758 |
+| sensitivity only: labelled, but the label failed the limit on aligner CER | 13 |
+| page-level scoring only (no released label) | 868 |
+
+The 13 lines explain why the paper speaks of 868 crops read for the page-level score and not of 881: the 1,771 crops of
+`labels_all.tsv` had been read before. In the development set the roles are 1,199 fine-tuning lines, 660 validation lines, 6
+sensitivity-only lines and 805 crops for page-level scoring. Every prediction file of the fresh set holds each crop exactly once.
+
+**Text overlap.** No fresh page is a development page and no fresh label equals a fine-tuning or validation label. Of the
+character 12-grams of the fresh lines, 4.36% occur in the fine-tuning lines (validation lines: 4.38%). Ten fresh pages lie next to
+a fine-tuning page of the same issue; without them the fine-tuning gain is -3.01 points (all lines: -2.97).
+`scripts/fase19.py` in the repository recomputes these figures from the files of this folder.
 
 ## Model predictions
 
@@ -87,7 +114,7 @@ then accepted the draft or wrote the label. `data/fresh/gold_subset.tsv` lists t
 
 Of the 132 crops, 127 are text lines, four are not Javanese script and one is illegible. Five text lines without a usable draft
 stayed unlabeled; all five were removed by the filters, so 13.54% is probably too low. Because the reader saw the drafts, the gold
-labels are not independent of them. One reader, 132 crops. Eleven lines are also in the label-audit sample and
+labels are not independent of them (107 of the 122 are accepted drafts). One reader, 132 crops. Eleven lines are also in the label-audit sample and
 both readers accepted the label of each, which is too small an overlap to count as agreement between readers.
 
 ## How the set was built
@@ -129,6 +156,22 @@ counts headings, captions, fragments of illustrations, text the segmentation mis
 the CER of all printed lines of these pages probably lies between 8.50% and 18.49%. Pages come in pairs from 22 issues;
 resample issues when computing confidence intervals (the line-level interval over issues is 7.14–9.98%).
 
+**Fine-tuned and control models on the same gold labels** (added at a reviewer's request; the readings in `predictions/fresh/`
+predate the gold labels). CER with spaces removed, mean of three seeds:
+
+| Group | Gold lines | Official | Fine-tuned | Control | Fine-tuned minus control (95% CI over pages) |
+|---|---|---|---|---|---|
+| all gold lines | 122 | 9.49% | 6.26% | 9.88% | -3.62 (-4.60 to -2.73) |
+| kept by the filters | 88 | 7.98% | 5.39% | 8.38% | -3.00 (-3.84 to -2.12) |
+| removed by the filters | 34 | 13.54% | 8.60% | 13.90% | -5.29 (-7.74 to -3.20) |
+
+The gold labels cover 122 of the 127 text lines of the sample (34 of 39 among the removed lines).
+
+**Blind double transcription (planned, not done).** A sample of 90 crops that no reader has seen (30 kept, 60 removed, seed 3) is
+fixed for two readers who transcribe from the image alone, followed by adjudication. `notebooks/nb_blind.py` in the repository
+builds the sheets and holds the analysis, which was fixed before any answer. Until it is done, no label of this set is independent
+of the aligner.
+
 ## Known limitations
 
 - **The transcriptions are volunteer work and mostly not proofread** (449 of the 468 transcribed pages of the magazine
@@ -137,7 +180,10 @@ resample issues when computing confidence intervals (the line-level interval ove
   rest, which bounds the cost of misplaced boundaries at about 0.9 CER points for the paper's official model.
 - **The filters favour lines that a CRNN of the paper's recipe can anchor**, which may favour similar models. The labels
   in `data/alt/` come from aligners with other recipes; the paper reports how its conclusions change with them.
-- **Only a sample of the labels has been audited, by one reader** (298 lines, see "Label audit" above).
+- **Only a sample of the labels has been audited, by one reader** (298 lines, see "Label audit" above). The sample has a fixed
+  number of lines per page; weighted by the kept lines of each page, faulty labels are estimated at 1.76% of the fresh lines
+  (95% CI over pages 0.39-3.66) and 0.86% of both sets (0.19-1.77).
+- **The fresh set holds out pages, not issues**, and its primary metric covers the 66.6% of the crops that the aligner kept.
 
 ## Licence and attribution
 
