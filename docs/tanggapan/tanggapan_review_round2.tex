@@ -56,7 +56,7 @@
 \textcolor{muted}{Naskah} & \textit{Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data} \\ \hline
 \textcolor{muted}{Penulis} & D. I. Nareswari, M. Muhammad, D. Sunaryono, B. Amaliah (Institut Teknologi Sepuluh Nopember) \\ \hline
 \textcolor{muted}{Laporan yang ditanggapi} & Keputusan \textit{Major Revision}, round 2, 22 November 2026, atas naskah versi 18 halaman \\ \hline
-\textcolor{muted}{Versi revisi} & 52 rujukan, 5 gambar, 10 tabel (Tabel VIII baru) \\ \hline
+\textcolor{muted}{Versi revisi} & 20 halaman, 52 rujukan, 5 gambar, 10 tabel (Tabel VIII baru) \\ \hline
 \textcolor{muted}{Tanggal tanggapan} & 6 Desember 2026 \\ \hline
 \end{tabular}
 \arrayrulecolor{black}
@@ -91,7 +91,7 @@ P2 & Akses artefak dan izin font & Daftar artefak dan arsip penelaah. Izin tertu
 \utama{part}{P0}{SEBAGIAN}{Model usulan, \textit{fine-tuned}, dan kontrol pada label yang sama}{Penelaah benar bahwa subset emas pada versi sebelumnya hanya menilai model usulan. Rencana analisis subset itu memang hanya menyebut model usulan, sehingga penilaian dua lengan lain adalah penyimpangan dari rencana. Kami menandainya demikian di naskah. Aturannya ditulis sebelum dihitung, dan bacaan ketujuh model dibuat pada 20 November 2026 untuk skor halaman, sehari sebelum label emas ada. Tidak ada pembacaan baru.
 
 \vspace{3pt}
-\begin{tabular}{@{}L{3.3cm}>{\centering\arraybackslash}p{1.1cm}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{4.1cm}@{}}
+\begin{tabular}{@{}L{2.8cm}>{\centering\arraybackslash}p{1.0cm}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{4.1cm}@{}}
 \toprule
 \textbf{Kelompok} & \textbf{Baris} & \textbf{Usulan} & \textbf{\textit{Fine-tuned}} & \textbf{Kontrol} & \textbf{\textit{Fine-tuned} $-$ kontrol} \\ \midrule
 Semua baris emas & 122 & 9,49\% & 6,26\% & 9,88\% & $-$3,62 [$-$4,60; $-$2,73] \\
@@ -123,7 +123,7 @@ Lembar isian (\texttt{notebooks/nb\_blind.py}) sudah dibuat. Pengisiannya memerl
 \utama{ok}{P1-c}{SELESAI}{Kebocoran teks dan baris antarhalaman}{Diperiksa dari label yang dirilis, dengan ambang yang ditetapkan sebelum dihitung. Tidak ada halaman segar yang juga halaman pengembangan. Tidak ada label baris segar yang sama dengan label \textit{fine-tuning} atau validasi. Dari 12-gram karakter baris segar, 4,36\% muncul di baris \textit{fine-tuning}, setara dengan baris validasi dari tujuh terbitan lain (4,38\%). Sepuluh halaman segar bersebelahan dengan halaman \textit{fine-tuning} pada terbitan yang sama.
 
 \vspace{3pt}
-\begin{tabular}{@{}L{9.0cm}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{4.6cm}@{}}
+\begin{tabular}{@{}L{8.6cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{4.6cm}@{}}
 \toprule
 \textbf{Baris set segar} & \textbf{Baris} & \textbf{\textit{Fine-tuned} $-$ kontrol} \\ \midrule
 Semua baris yang lolos & 1.758 & $-$2,97 [$-$3,29; $-$2,64] \\
@@ -135,7 +135,7 @@ Halaman yang bersebelahan & 463 & $-$2,85 [$-$3,28; $-$2,40] \\ \bottomrule
 
 Efeknya tidak bergantung pada teks yang sama atau halaman yang bersebelahan.}{Bab IV-H8.}
 
-\utama{ok}{P1-d}{SELESAI}{Batas klaim: halaman baru dari terbitan yang dikenal}{Kami sependapat. Lima belas terbitan menyumbang baris \textit{fine-tuning} dan tujuh terbitan lain menyumbang baris validasi yang memilih \textit{checkpoint}, sehingga tidak ada terbitan yang ditahan dari pelatihan dan pemilihan model sekaligus. Naskah kini menulis bahwa set segar menahan halaman, bukan terbitan atau publikasi, dan bahwa hasil pada tujuh terbitan ($-$2,45 poin) tidak berbicara tentang terbitan baru. Kami tidak mengklaim generalisasi ke terbitan, publikasi, atau jenis huruf baru. Uji seperti itu masuk arah riset.}{Bab III-A3, III-C (skenario keenam), IV-H8, IV-I4, Kesimpulan butir 6.}
+\utama{ok}{P1-d}{SELESAI}{Batas klaim: halaman baru dari terbitan yang dikenal}{Kami sependapat. Lima belas terbitan menyumbang baris \textit{fine-tuning} dan tujuh terbitan lain menyumbang baris validasi yang memilih \textit{checkpoint}, sehingga tidak ada terbitan yang ditahan dari pelatihan dan pemilihan model sekaligus. Naskah kini menulis bahwa set segar menahan halaman, bukan terbitan atau publikasi, dan bahwa hasil pada tujuh terbitan ($-$2,45 poin) tidak berbicara tentang terbitan baru. Kami tidak mengklaim generalisasi ke terbitan, publikasi, atau jenis huruf baru. Uji seperti itu masuk arah riset.}{Bab III-A3, IV-G (skenario keenam), IV-H8, IV-I4, Kesimpulan butir 6.}
 
 \section{Syarat P2: penyajian dan akses}
 
