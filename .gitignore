@@ -36,6 +36,8 @@ out/audit/*
 !out/audit/summary.md
 !out/audit/gold_summary.json
 !out/audit/gold_summary.md
+!out/audit/blind_summary.json
+!out/audit/blind_summary.md
 !out/review/
 out/review/*
 !out/review/*.json
