@@ -1,0 +1,507 @@
+{
+ "gold": {
+  "crops": 132,
+  "crop_kinds": {
+   "line": 124,
+   "cut or merged line": 3,
+   "not Javanese script": 4,
+   "illegible": 1
+  },
+  "text_lines": 127,
+  "gold_lines": 122,
+  "text_lines_without_label": {
+   "all": 5,
+   "kept": 0,
+   "rejected": 5
+  },
+  "label_source": {
+   "aligner label confirmed by the reader": 107,
+   "reader": 15
+  },
+  "resamples": 10000,
+  "cer": {
+   "all": {
+    "lines": 122,
+    "pages": 41,
+    "chars": 4078,
+    "fase9_ctrl": 0.09489946051986267,
+    "ft": [
+     0.06596370769985287,
+     0.061304561059342816,
+     0.0605689063266307
+    ],
+    "ftctrl": [
+     0.10225600784698381,
+     0.0946542422756253,
+     0.09955860716037274
+    ]
+   },
+   "kept": {
+    "lines": 88,
+    "pages": 36,
+    "chars": 2970,
+    "fase9_ctrl": 0.0797979797979798,
+    "ft": [
+     0.056228956228956226,
+     0.05387205387205387,
+     0.051515151515151514
+    ],
+    "ftctrl": [
+     0.08821548821548822,
+     0.08114478114478114,
+     0.08215488215488216
+    ]
+   },
+   "rejected": {
+    "lines": 34,
+    "pages": 22,
+    "chars": 1108,
+    "fase9_ctrl": 0.13537906137184116,
+    "ft": [
+     0.09205776173285199,
+     0.0812274368231047,
+     0.08483754512635379
+    ],
+    "ftctrl": [
+     0.13989169675090252,
+     0.13086642599277978,
+     0.14620938628158844
+    ]
+   }
+  },
+  "effects": {
+   "ft - ftctrl (all)": {
+    "diff_per_seed": [
+     -0.036292300147130946,
+     -0.033349681216282484,
+     -0.038989700833742036
+    ],
+    "mean_diff": -0.036210560732385155,
+    "ci95_pages": [
+     -0.04602538410153641,
+     -0.02734681084469519
+    ],
+    "established": true,
+    "pages": 41,
+    "resamples": 10000,
+    "lines": 122,
+    "ci95_issues": [
+     -0.043547110055423596,
+     -0.02947689957999236
+    ],
+    "issues": 22,
+    "ci95_hier": [
+     -0.04670728169422687,
+     -0.02679931881330107
+    ],
+    "p_perm": 9.999000099990002e-05
+   },
+   "ftctrl - fase9_ctrl (all)": {
+    "diff_per_seed": [
+     0.007356547327121141,
+     -0.0002452182442373718,
+     0.0046591466405100646
+    ],
+    "mean_diff": 0.003923491907797945,
+    "ci95_pages": [
+     8.318775476249633e-05,
+     0.007945431376958254
+    ],
+    "established": false,
+    "pages": 41,
+    "resamples": 10000,
+    "lines": 122
+   },
+   "ft - fase9_ctrl (all)": {
+    "diff_per_seed": [
+     -0.028935752820009805,
+     -0.033594899460519856,
+     -0.03433055419323197
+    ],
+    "mean_diff": -0.03228706882458721,
+    "ci95_pages": [
+     -0.04135587601524946,
+     -0.023707440100882732
+    ],
+    "established": true,
+    "pages": 41,
+    "resamples": 10000,
+    "lines": 122
+   },
+   "ft - ftctrl (kept)": {
+    "diff_per_seed": [
+     -0.031986531986531994,
+     -0.027272727272727275,
+     -0.030639730639730647
+    ],
+    "mean_diff": -0.02996632996632997,
+    "ci95_pages": [
+     -0.03843689942344651,
+     -0.021176739926739924
+    ],
+    "established": true,
+    "pages": 36,
+    "resamples": 10000,
+    "lines": 88,
+    "ci95_issues": [
+     -0.03638899454799036,
+     -0.024156225307596795
+    ],
+    "issues": 21,
+    "ci95_hier": [
+     -0.039018250471994975,
+     -0.020658589624106865
+    ],
+    "p_perm": 9.999000099990002e-05
+   },
+   "ft - ftctrl (rejected)": {
+    "diff_per_seed": [
+     -0.04783393501805053,
+     -0.04963898916967509,
+     -0.061371841155234655
+    ],
+    "mean_diff": -0.05294825511432009,
+    "ci95_pages": [
+     -0.07739463601532567,
+     -0.032021347565043365
+    ],
+    "established": true,
+    "pages": 22,
+    "resamples": 10000,
+    "lines": 34,
+    "ci95_issues": [
+     -0.06907256499805975,
+     -0.03852596314907874
+    ],
+    "issues": 16,
+    "ci95_hier": [
+     -0.07993527508090614,
+     -0.03003486189326897
+    ],
+    "p_perm": 9.999000099990002e-05
+   }
+  }
+ },
+ "leak": {
+  "ngram": 12,
+  "threshold": 0.5,
+  "pages": {
+   "fresh": 44,
+   "fresh_with_kept_lines": 42,
+   "ft_train": 30,
+   "ft_val": 14,
+   "fresh_also_in_dev": 0,
+   "fresh_adjacent_to_ft_train": 10,
+   "fresh_adjacent_to_ft_val": 5
+  },
+  "fresh_in_ft_train": {
+   "lines": 1758,
+   "identical_lines": 0,
+   "ngrams": 43111,
+   "ngrams_found": 1878,
+   "share": 0.043561967943216345
+  },
+  "fresh_in_ft_val": {
+   "lines": 1758,
+   "identical_lines": 0,
+   "ngrams": 43111,
+   "ngrams_found": 1325,
+   "share": 0.030734615295400246
+  },
+  "ft_val_in_ft_train": {
+   "lines": 660,
+   "identical_lines": 0,
+   "ngrams": 16958,
+   "ngrams_found": 743,
+   "share": 0.04381412902464913
+  },
+  "lines_flagged": 9,
+  "cer": {
+   "all": {
+    "lines": 1758,
+    "ft": [
+     0.057203729215391026,
+     0.05689936885272162,
+     0.05622657226155769
+    ],
+    "ftctrl": [
+     0.0875276327171371,
+     0.08358696696889116,
+     0.08820042930830103
+    ]
+   },
+   "without flagged lines": {
+    "lines": 1749,
+    "ft": [
+     0.05719385129920247,
+     0.056920504244918964,
+     0.05621301775147929
+    ],
+    "ftctrl": [
+     0.08755145356315924,
+     0.08357988165680473,
+     0.08816246462567533
+    ]
+   },
+   "pages not adjacent to ft_train": {
+    "lines": 1295,
+    "ft": [
+     0.06403017241379311,
+     0.06342672413793103,
+     0.0634051724137931
+    ],
+    "ftctrl": [
+     0.09443965517241379,
+     0.0909051724137931,
+     0.09573275862068965
+    ]
+   },
+   "pages adjacent to ft_train": {
+    "lines": 463,
+    "ft": [
+     0.037439161362785474,
+     0.038000748783227255,
+     0.03544240609010358
+    ],
+    "ftctrl": [
+     0.06751528765755647,
+     0.062398602271309125,
+     0.06639211281667291
+    ]
+   }
+  },
+  "effects": {
+   "ft - ftctrl (all)": {
+    "diff_per_seed": [
+     -0.030323903501746068,
+     -0.02668759811616954,
+     -0.03197385704674335
+    ],
+    "mean_diff": -0.029661786221552983,
+    "ci95_pages": [
+     -0.032897401462343594,
+     -0.0263531978955209
+    ],
+    "established": true,
+    "pages": 42,
+    "resamples": 10000,
+    "lines": 1758,
+    "ci95_issues": [
+     -0.032796795889065214,
+     -0.02686417143330846
+    ],
+    "issues": 22,
+    "ci95_hier": [
+     -0.03378812199036919,
+     -0.02539134920762869
+    ],
+    "p_perm": 9.999000099990002e-05
+   },
+   "ft - ftctrl (without flagged lines)": {
+    "diff_per_seed": [
+     -0.03035760226395677,
+     -0.026659377411885767,
+     -0.031949446874196034
+    ],
+    "mean_diff": -0.029655475516679523,
+    "ci95_pages": [
+     -0.03288335615057256,
+     -0.026368038085963916
+    ],
+    "established": true,
+    "pages": 42,
+    "resamples": 10000,
+    "lines": 1749,
+    "ci95_issues": [
+     -0.03280085964185592,
+     -0.026869985696397376
+    ],
+    "issues": 22,
+    "ci95_hier": [
+     -0.033760663292729004,
+     -0.025383494729625516
+    ],
+    "p_perm": 9.999000099990002e-05
+   },
+   "ft - ftctrl (pages not adjacent to ft_train)": {
+    "diff_per_seed": [
+     -0.03040948275862068,
+     -0.027478448275862072,
+     -0.03232758620689655
+    ],
+    "mean_diff": -0.030071839080459767,
+    "ci95_pages": [
+     -0.03403435658381847,
+     -0.02589050704557924
+    ],
+    "established": true,
+    "pages": 32,
+    "resamples": 10000,
+    "lines": 1295,
+    "ci95_issues": [
+     -0.034115812693554064,
+     -0.026454422265868846
+    ],
+    "issues": 20,
+    "ci95_hier": [
+     -0.03476277761200392,
+     -0.025187993385129014
+    ],
+    "p_perm": 9.999000099990002e-05
+   },
+   "ft - ftctrl (pages adjacent to ft_train)": {
+    "diff_per_seed": [
+     -0.030076126294771,
+     -0.02439785348808187,
+     -0.030949706726569333
+    ],
+    "mean_diff": -0.028474562169807403,
+    "ci95_pages": [
+     -0.03284129959387692,
+     -0.02403633840136269
+    ],
+    "established": true,
+    "pages": 10,
+    "resamples": 10000,
+    "lines": 463
+   }
+  }
+ },
+ "audit": {
+  "resamples": 10000,
+  "fresh": {
+   "pages": 42,
+   "judged": 210,
+   "kept_lines": 1758,
+   "differ": 4,
+   "differ_or_undecided": 13,
+   "sample_share": 0.01904761904761905,
+   "weighted_share": 0.01763367463026166,
+   "weighted_ci95_pages": [
+    0.003927986906710311,
+    0.03660818713450292
+   ],
+   "weighted_share_with_undecided": 0.059726962457337884,
+   "weighted_ci95_pages_with_undecided": [
+    0.020721769499417928,
+    0.10933496034167174
+   ]
+  },
+  "development": {
+   "pages": 44,
+   "judged": 88,
+   "kept_lines": 1859,
+   "differ": 0,
+   "differ_or_undecided": 0,
+   "sample_share": 0.0,
+   "weighted_share": 0.0,
+   "weighted_ci95_pages": [
+    0.0,
+    0.0
+   ],
+   "weighted_share_with_undecided": 0.0,
+   "weighted_ci95_pages_with_undecided": [
+    0.0,
+    0.0
+   ]
+  },
+  "both": {
+   "pages": 86,
+   "judged": 298,
+   "kept_lines": 3617,
+   "differ": 4,
+   "differ_or_undecided": 13,
+   "sample_share": 0.013422818791946308,
+   "weighted_share": 0.008570638650815593,
+   "weighted_ci95_pages": [
+    0.0019321004692243997,
+    0.017710095882684716
+   ],
+   "weighted_share_with_undecided": 0.02902958252695604,
+   "weighted_ci95_pages_with_undecided": [
+    0.009246954595791805,
+    0.053912526033918474
+   ]
+  }
+ },
+ "manifest": {
+  "fresh": {
+   "crops": 2639,
+   "pages": 44,
+   "issues": 22,
+   "filter_status": {
+    "no_match": 230,
+    "free_boundary": 419,
+    "kept": 1758,
+    "non_javanese": 191,
+    "short": 1,
+    "tall": 25,
+    "aligner_cer": 13,
+    "digits": 2
+   },
+   "primary_metric_lines": 1758,
+   "labelled_but_filtered": 13,
+   "without_label": 868,
+   "with_aligner_draft": 2409,
+   "roles": {
+    "page-level scoring only": 868,
+    "test line (primary metric)": 1758,
+    "sensitivity only (aligner CER filter)": 13
+   },
+   "prediction_files": {
+    "fase9_ctrl": {
+     "rows": 2639,
+     "covers_every_crop_once": true
+    },
+    "ft_s1": {
+     "rows": 2639,
+     "covers_every_crop_once": true
+    },
+    "ft_s2": {
+     "rows": 2639,
+     "covers_every_crop_once": true
+    },
+    "ft_s3": {
+     "rows": 2639,
+     "covers_every_crop_once": true
+    },
+    "ftctrl_s1": {
+     "rows": 2639,
+     "covers_every_crop_once": true
+    },
+    "ftctrl_s2": {
+     "rows": 2639,
+     "covers_every_crop_once": true
+    },
+    "ftctrl_s3": {
+     "rows": 2639,
+     "covers_every_crop_once": true
+    }
+   }
+  },
+  "dev": {
+   "crops": 2670,
+   "pages": 44,
+   "issues": 22,
+   "filter_status": {
+    "no_match": 237,
+    "free_boundary": 379,
+    "kept": 1859,
+    "digits": 25,
+    "non_javanese": 162,
+    "aligner_cer": 6,
+    "tall": 2
+   },
+   "primary_metric_lines": 1859,
+   "labelled_but_filtered": 6,
+   "without_label": 805,
+   "with_aligner_draft": 2433,
+   "roles": {
+    "page-level scoring only": 805,
+    "fine-tuning line": 1199,
+    "validation line (checkpoint selection)": 660,
+    "sensitivity only (aligner CER filter)": 6
+   }
+  }
+ }
+}
