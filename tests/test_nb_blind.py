@@ -1,6 +1,8 @@
 """Fase 19: transkripsi buta ganda di notebooks/nb_blind.py (sampel, lembar tanpa draf, adjudikasi, CER berbobot lapis)."""
 
+import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -158,3 +160,29 @@ def test_full_round_trip_through_the_three_workbooks(tmp_path):
     a, b = nbl.read_reader_book(paths["A"])["rows"], nbl.read_reader_book(paths["B"])["rows"]
     final = {i["id"]: nbl.final_label(a[i["id"]], b[i["id"]], verdicts.get(i["id"])) for i in items}
     assert final["T001"]["kind"] == "not text" and final["T002"]["text"] == GA * 12 and final["T003"]["text"] == KA * 12
+
+
+def test_draft_preview_scores_drafted_crops_only_and_names_its_labels(tmp_path):
+    """Analisis sementara: label = draf penyelaras. Potongan tanpa draf tidak dinilai, dan keluarannya tidak menyebut pembaca."""
+    items, _, _, _, reads = blind_fixture()
+    items[5] = dict(items[5], draft="")                      # satu potongan ditolak tanpa draf (tanpa jangkar)
+    target = tmp_path / "draft.json"
+    out = nbl.draft_preview(items, reads, sizes={"kept": 100, "rejected": 60}, resamples=300, target=target)
+    assert out["lines"] == 6 and out["without_draft"] == 1 and out["scored_by_stratum"] == {"kept": 4, "rejected": 2}
+    assert "NOT reader transcriptions" in out["labels"] and not {"label_source", "aligner_label", "kinds", "readers"} & set(out)
+    # baris kept ke-2 berdraf salah satu karakter: draf itulah labelnya di sini (bukan label pembaca)
+    kept = out["cer"]["kept"]
+    assert kept["lines"] == 4 and kept[f19.OFFICIAL] == pytest.approx((2 + 3 + 2 + 2) / 40)
+    e = out["effects"]["ft - ftctrl (weighted, all strata)"]
+    assert e["lines"] == 6 and e["mean_diff"] < 0 and e["established"]
+    text = target.with_suffix(".md").read_text(encoding="utf-8")
+    assert "BUKAN hasil transkripsi buta" in text and json.loads(target.read_text(encoding="utf-8"))["lines"] == 6
+    assert nbl.draft_answers(items)[items[5]["id"]]["kind"] == ""
+
+
+def test_draft_preview_does_not_touch_the_blind_sample_or_its_summary():
+    """Sampel seed 3 tetap sama, dan analisis sementara tidak menulis ke berkas hasil transkripsi buta."""
+    assert nbl.DRAFT.parent.name == "rep_seeds" and nbl.DRAFT.name == "summary_fase19_draft.json"
+    items = nbl.sample()
+    assert len(items) == 90 and Counter(i["stratum"] for i in items) == {"kept": 30, "rejected": 60}
+    assert sum(bool(i["draft"]) for i in items) == 75

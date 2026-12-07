@@ -8,6 +8,8 @@ dijalankan), jadi skrip ini hanya butuh rapidfuzz, openpyxl, dan Pillow.
   python notebooks/nb_blind.py compare BERKAS_A BERKAS_B     # kesepakatan sebelum adjudikasi + out/audit/transkripsi_buta_adjudikasi.xlsx
   python notebooks/nb_blind.py read BERKAS_A BERKAS_B ADJ    # label akhir, CER resmi / fine-tune / kontrol -> out/audit/blind_summary.*
   python notebooks/nb_blind.py export BERKAS_A BERKAS_B ADJ  # -> kajawen-lines/data/fresh/blind_subset.tsv
+  python notebooks/nb_blind.py draft                         # analisis SEMENTARA dengan draf penyelaras sebagai label pengganti
+                                                             #    -> out/rep_seeds/summary_fase19_draft.* (BUKAN hasil transkripsi)
 
 Berkas Excel hanya memuat citra Kajawen (domain publik), tetapi tetap di out/audit (diabaikan git) sampai terisi.
 """
@@ -39,6 +41,7 @@ READERS = ("A", "B")
 BOOKS = {r: OUT / f"transkripsi_buta_pembaca_{r}.xlsx" for r in READERS}
 ADJ = OUT / "transkripsi_buta_adjudikasi.xlsx"
 EXPORT = FRESH / "blind_subset.tsv"
+DRAFT = ROOT / "out" / "rep_seeds" / "summary_fase19_draft.json"
 SHEET_HELP, SHEET_LINES, SHEET_MAP = "Petunjuk", "Transkripsi", "_peta"
 B_NO, B_IMG, B_KIND, B_REASON, B_TEXT, B_NOTE, B_ID = range(1, 8)
 A_NO, A_IMG, A_KIND_A, A_KIND_B, A_TEXT_A, A_TEXT_B, A_VERDICT, A_FINAL, A_REASON, A_ID = range(1, 11)
@@ -470,6 +473,52 @@ def export(path_a: str, path_b: str, path_adj: str, target: Path = EXPORT) -> di
     return {"rows": len(items), "path": str(target)}
 
 
+def draft_answers(items: list[dict]) -> dict:
+    """Jawaban pengganti: potongan yang punya draf penyelaras 'dijawab' dengan draf itu. Tidak ada pembaca yang terlibat."""
+    return {i["id"]: {"id": i["id"], "image": i["image"], "kind": KINDS[0] if i["draft"] else "", "reason": "", "text": i["draft"], "note": ""}
+            for i in items}
+
+
+def draft_preview(items: list[dict] | None = None, reads: dict | None = None, sizes: dict | None = None,
+                  resamples: int = RESAMPLES, target: Path | None = DRAFT) -> dict:
+    """Analisis SEMENTARA, di luar aturan (b): sampel dan analisis yang sama, tetapi label = draf penyelaras (potongan transkripsi
+    Wikisource), bukan transkripsi buta. Menjawab 'berapa selisihnya BILA kedua pembaca menyalin sama dengan draf'. Potongan
+    tanpa draf tidak dinilai. Draf lapis yang ditolak sering salah, jadi yang dibaca selisih berpasangan, bukan CER mutlaknya."""
+    items = sample() if items is None else items
+    ans = draft_answers(items)
+    full = analyze(items, ans, ans, {}, reads, sizes, resamples)
+    out = {"labels": "aligner drafts as stand-in labels; NOT reader transcriptions (the blind double transcription is not done)",
+           "crops": full["crops"], "drawn": full["drawn"], "population": full["population"], "resamples": resamples,
+           "status_in_sample": dict(Counter(i["status"] for i in items)),
+           "scored_by_status": dict(Counter(i["status"] for i in items if i["draft"])),
+           "scored_by_stratum": dict(Counter(i["stratum"] for i in items if i["draft"])),
+           "lines": full["gold_lines"], "chars": full["gold_chars"], "without_draft": full["kinds"].get("unresolved", 0),
+           "cer": full["cer"], "effects": full["effects"]}
+    if target is not None:
+        target.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+        target.with_suffix(".md").write_text(draft_markdown(out), encoding="utf-8")
+        print(draft_markdown(out))
+    return out
+
+
+def draft_markdown(out: dict) -> str:
+    pct = lambda x: f"{100 * x:.2f}"  # noqa: E731
+    ci = lambda x: f"[{100 * x[0]:+.2f}, {100 * x[1]:+.2f}]"  # noqa: E731
+    lines = ["# Sampel transkripsi buta dengan draf penyelaras sebagai label pengganti (fase 19, analisis sementara)", "",
+             "BUKAN hasil transkripsi buta: tidak ada pembaca yang mengisi lembar. Label = draf penyelaras (potongan transkripsi Wikisource).",
+             "Draf lapis yang ditolak sering salah, jadi CER mutlak di bawah ini bukan taksiran mutu model; yang dibaca selisih berpasangan.", "",
+             f"{out['crops']} potongan ({out['drawn']}), populasi {out['population']}; dinilai {out['lines']} potongan berdraf "
+             f"({out['scored_by_stratum']}; status {out['scored_by_status']}), {out['chars']} karakter; tanpa draf {out['without_draft']}.", "",
+             "| kelompok | baris | resmi | ft (seed 1/2/3) | ftctrl (seed 1/2/3) |", "|---|---|---|---|---|"]
+    for key, c in out["cer"].items():
+        lines.append(f"| {key} | {c['lines']} | {pct(c[f19.OFFICIAL])} | {' / '.join(map(pct, c['ft']))} | {' / '.join(map(pct, c['ftctrl']))} |")
+    lines += ["", "| selisih | per seed (poin) | rata-rata | SK halaman | SK terbitan | SK hierarkis | kriteria tiga seed |", "|---|---|---|---|---|---|---|"]
+    for key, e in out["effects"].items():
+        lines.append(f"| {key} | {' / '.join(f'{100 * d:+.2f}' for d in e['diff_per_seed'])} | {100 * e['mean_diff']:+.2f} | {ci(e['ci95_pages'])} | "
+                     f"{ci(e['ci95_issues'])} | {ci(e['ci95_hier'])} | {'ya' if e['established'] else 'tidak'} |")
+    return "\n".join(lines) + "\n"
+
+
 def markdown(out: dict) -> str:
     pct = lambda x: f"{100 * x:.2f}"  # noqa: E731
     lines = ["# Transkripsi buta ganda set segar Kajawen (fase 19)", "",
@@ -495,7 +544,7 @@ def markdown(out: dict) -> str:
 
 
 def main() -> None:
-    commands = {"build": build, "compare": compare, "read": read, "export": export}
+    commands = {"build": build, "compare": compare, "read": read, "export": export, "draft": draft_preview}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         raise SystemExit(__doc__)
     result = commands[sys.argv[1]](*sys.argv[2:])

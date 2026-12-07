@@ -1,6 +1,6 @@
 % Tanggapan atas 02_Review_Dhayu_Mahathir_OCR.pdf (review editorial round 2, 22 November 2026, atas naskah versi 18 halaman).
 \documentclass[10pt]{article}
-\usepackage[a4paper,top=2.0cm,bottom=2.0cm,left=2.2cm,right=2.2cm,footskip=1.0cm]{geometry}
+\usepackage[a4paper,top=1.7cm,bottom=1.7cm,left=2.2cm,right=2.2cm,footskip=1.0cm]{geometry}
 \usepackage{fontspec}
 \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 \setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
@@ -26,7 +26,7 @@
 \definecolor{openback}{HTML}{FBF1F1}
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\setlength{\parskip}{4pt}
 \frenchspacing
 \pagestyle{fancy}
 \fancyhf{}
@@ -112,7 +112,7 @@ CER dengan spasi diabaikan. \textit{Fine-tuned} dan kontrol adalah rata-rata tig
 \item Kesepakatan dihitung sebelum adjudikasi (kappa jenis potongan, CER antar-pembaca, porsi transkripsi yang sama persis). Adjudikator hanya menerima potongan yang berbeda dan mencatat alasannya.
 \item Titik akhir utama: selisih \textit{fine-tuned} terhadap kontrol, CER berbobot lapis, dengan SK halaman, terbitan, dan hierarkis. Bacaan model sudah dirilis sebelum sampel ini ditarik.
 \end{itemize}
-Lembar isian (\texttt{notebooks/nb\_blind.py}) sudah dibuat. Pengisiannya memerlukan dua pembaca aksara Jawa dan seorang adjudikator, dan belum dikerjakan. Naskah menyatakan hal ini di bagian audit, batasan, kesimpulan, dan arah riset.}{Bab IV-H9, IV-I4, Kesimpulan butir 5 dan 6, arah riset butir 5.}
+Lembar isian (\texttt{notebooks/nb\_blind.py}) sudah dibuat. Pengisiannya memerlukan dua pembaca aksara Jawa dan seorang adjudikator, dan belum dikerjakan. Sebagai analisis sementara di luar rancangan itu, ketiga model kami nilai pada sampel ini dengan draf penyelaras sebagai label pengganti (75 dari 90 potongan berdraf): \textit{fine-tuned} terhadap kontrol $-$3,56 poin, SK halaman [$-$4,40; $-$2,59], ketiga seed searah. Ini bukan hasil transkripsi buta (draf potongan yang ditolak sering salah), dan status syarat ini tidak berubah. Naskah menyatakan hal ini di bagian audit, batasan, kesimpulan, dan arah riset.}{Bab IV-H9, IV-I4, Kesimpulan butir 5 dan 6, arah riset butir 5.}
 
 \section{Syarat P1: analisis yang wajib dilengkapi}
 

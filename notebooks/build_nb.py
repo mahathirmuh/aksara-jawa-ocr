@@ -1790,7 +1790,7 @@ else:
 M(r'''
 ## 19f. Review round 2: tiga model pada subset emas, kebocoran teks, audit berbobot, manifes potongan (fase 19)
 
-Analisis untuk laporan penelaah putaran kedua. Semuanya dihitung `python scripts/fase19.py all` dari berkas rilis saja (`kajawen-lines/data`, `kajawen-lines/predictions`), tanpa pembacaan model baru; aturannya ditulis di CLAUDE.md sebelum ada angka. Sel ini menghitung ulang taksiran titiknya dari berkas rilis, mencocokkannya dengan ringkasan `out/rep_seeds/summary_fase19.json` (selang kepercayaan dari 10.000 resampel ada di ringkasan itu), lalu mencocokkan ringkasan dengan angka paper. Bacaan model untuk subset emas dibuat sebelum label emasnya ada. Transkripsi buta ganda (90 potongan, `notebooks/nb_blind.py`) baru berupa lembar isian: belum ada angkanya.
+Analisis untuk laporan penelaah putaran kedua. Semuanya dihitung `python scripts/fase19.py all` dari berkas rilis saja (`kajawen-lines/data`, `kajawen-lines/predictions`), tanpa pembacaan model baru; aturannya ditulis di CLAUDE.md sebelum ada angka. Sel ini menghitung ulang taksiran titiknya dari berkas rilis, mencocokkannya dengan ringkasan `out/rep_seeds/summary_fase19.json` (selang kepercayaan dari 10.000 resampel ada di ringkasan itu), lalu mencocokkan ringkasan dengan angka paper. Bacaan model untuk subset emas dibuat sebelum label emasnya ada. Transkripsi buta ganda (90 potongan, `notebooks/nb_blind.py`) baru berupa lembar isian: belum ada angkanya. Yang ada hanya analisis sementara di luar rancangan itu (`python notebooks/nb_blind.py draft`): sampel yang sama dinilai dengan draf penyelaras sebagai label pengganti, bukan dengan transkripsi pembaca.
 ''')
 
 C(r'''
@@ -1868,6 +1868,18 @@ if FASE19_PATH.exists():
     blind = nb_blind.sample()
     print(f"(b) Transkripsi buta ganda: {len(blind)} potongan ({sum(i['stratum'] == 'kept' for i in blind)} lolos saringan, "
           f"{sum(i['stratum'] == 'rejected' for i in blind)} ditolak), {len(nb_blind.seen_before())} potongan dikeluarkan karena pernah dilihat pembaca; belum diisi")
+    D = load_json(RS / "summary_fase19_draft.json")
+    d_now = nb_blind.draft_preview(blind, resamples=200, target=None)
+    assert d_now["lines"] == D["lines"] and d_now["scored_by_stratum"] == D["scored_by_stratum"]
+    assert all(abs(d_now["effects"][k]["mean_diff"] - D["effects"][k]["mean_diff"]) < 1e-12 for k in D["effects"])
+    d_all, d_kept, d_rej = (D["effects"][f"ft - ftctrl ({k})"] for k in ("weighted, all strata", "kept", "rejected"))
+    print(f"    Analisis SEMENTARA (label pengganti = draf penyelaras, BUKAN transkripsi pembaca): {D['lines']} dari {D['crops']} potongan berdraf "
+          f"({D['scored_by_stratum']['kept']} lolos saringan, {D['scored_by_stratum']['rejected']} ditolak), {D['without_draft']} tanpa draf")
+    show_rows(["kelompok (berbobot lapis)", "potongan", "resmi", "fine-tune (seed 1/2/3)", "kontrol (seed 1/2/3)", "fine-tune - kontrol", "SK 95% halaman", "SK hierarkis"],
+              [[{"weighted, all strata": "semua, berbobot lapis"}.get(k, ID.get(k, k)), c["lines"], f"{100 * c['fase9_ctrl']:.2f}", seeds3(c["ft"]), seeds3(c["ftctrl"]),
+                f"{100 * D['effects'][f'ft - ftctrl ({k})']['mean_diff']:+.2f}", ci(D["effects"][f"ft - ftctrl ({k})"]["ci95_pages"]),
+                ci(D["effects"][f"ft - ftctrl ({k})"]["ci95_hier"])] for k, c in D["cer"].items()])
+    print("    CER mutlak lapis ditolak tercemar draf yang salah: yang dibaca hanya selisih fine-tune - kontrol.")
 
     e_all, e_kept, e_rej = (G["effects"][f"ft - ftctrl ({k})"] for k in ("all", "kept", "rejected"))
     check("fase 19 emas: fine-tune, rata-rata", 6.26, m3(G["cer"]["all"]["ft"]))
@@ -1901,6 +1913,16 @@ if FASE19_PATH.exists():
     check("fase 19 manifes: potongan set segar", 2639, len(MAN["fresh"]), 0)
     check("fase 19 tabel bukti: baris sama dengan paper", 7, in_paper, 0)
     check("fase 19 transkripsi buta: potongan sampel", 90, len(blind), 0)
+    check("fase 19 label pengganti: potongan berdraf", 75, D["lines"], 0)
+    check("fase 19 label pengganti: potongan ditolak berdraf", 45, D["scored_by_stratum"]["rejected"], 0)
+    check("fase 19 label pengganti: fine-tune - kontrol", -3.56, 100 * d_all["mean_diff"])
+    check("fase 19 label pengganti: SK halaman, bawah", -4.40, 100 * d_all["ci95_pages"][0])
+    check("fase 19 label pengganti: SK halaman, atas", -2.59, 100 * d_all["ci95_pages"][1])
+    check("fase 19 label pengganti: SK hierarkis, bawah", -4.50, 100 * d_all["ci95_hier"][0])
+    check("fase 19 label pengganti: SK hierarkis, atas", -2.46, 100 * d_all["ci95_hier"][1])
+    check("fase 19 label pengganti: lolos saringan", -3.38, 100 * d_kept["mean_diff"])
+    check("fase 19 label pengganti: ditolak saringan", -4.05, 100 * d_rej["mean_diff"])
+    check("fase 19 label pengganti: model resmi (angka mentah)", 13.55, 100 * D["cer"]["weighted, all strata"][f19.OFFICIAL])
     mine = CHECKS[first_check:]
     good = sum(abs(round(value, digits) - paper) < max(tol, 0.5 * 10 ** (-digits)) + 1e-9 for _, paper, value, digits, tol in mine)
     print(f"\n{good} dari {len(mine)} butir fase 19 cocok dengan paper (ikut daftar bagian 21)")

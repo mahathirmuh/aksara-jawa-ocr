@@ -24,11 +24,11 @@ def text_of(outputs) -> str:
 
 def test_section_19f_runs_from_release_files_and_every_item_matches_the_paper():
     outputs, checks = pf.run_cell()
-    assert len(checks) == 31 and matches(checks) == 31
+    assert len(checks) == 41 and matches(checks) == 41
     labels = [c[0] for c in checks]
     assert len(set(labels)) == len(labels) and all(label.startswith("fase 19 ") for label in labels)
-    assert "31 dari 31 butir fase 19 cocok dengan paper" in text_of(outputs)
-    assert sum(o["output_type"] == "display_data" for o in outputs) == 6
+    assert "41 dari 41 butir fase 19 cocok dengan paper" in text_of(outputs)
+    assert sum(o["output_type"] == "display_data" for o in outputs) == 7
     assert not any(0xA980 <= ord(ch) <= 0xA9DF for o in outputs for ch in json.dumps(o, ensure_ascii=False))   # angka saja, tanpa teks label
 
 
@@ -36,7 +36,7 @@ def test_a_wrong_paper_number_is_counted_as_a_mismatch():
     md, code = pf.cell_sources()
     assert 'check("fase 19 emas: fine-tune - kontrol", -3.62,' in code
     outputs, checks = pf.run_cell(code.replace('check("fase 19 emas: fine-tune - kontrol", -3.62,', 'check("fase 19 emas: fine-tune - kontrol", -3.52,'))
-    assert matches(checks) == 30 and "30 dari 31 butir fase 19 cocok" in text_of(outputs)
+    assert matches(checks) == 40 and "40 dari 41 butir fase 19 cocok" in text_of(outputs)
 
 
 def test_patch_inserts_the_section_after_19e_once_and_leaves_other_cells_alone():
@@ -49,7 +49,7 @@ def test_patch_inserts_the_section_after_19e_once_and_leaves_other_cells_alone()
           "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
     before = json.dumps(nb["cells"][1:], sort_keys=True)
     info = pf.patch(nb, "2026-12-06", "mesin-uji")
-    assert info["checks"] == 31 and [c["id"] for c in nb["cells"]] == ["a", "b", pf.IDS["markdown"], pf.IDS["code"], "c"]
+    assert info["checks"] == 41 and [c["id"] for c in nb["cells"]] == ["a", "b", pf.IDS["markdown"], pf.IDS["code"], "c"]
     assert json.dumps([nb["cells"][1], nb["cells"][4]], sort_keys=True) == before
     head = "".join(nb["cells"][0]["source"])
     assert head.count("| 19f |") == 1 and head.index("| 19e |") < head.index("| 19f |") < head.index("| 20 |")
@@ -69,5 +69,5 @@ def test_committed_notebook_carries_the_current_19f_cell_and_its_match_line():
     code = [c for c in nb["cells"] if c["cell_type"] == "code" and "".join(c["source"]).startswith("FASE19_PATH")]
     assert len(code) == 1 and "".join(code[0]["source"]) == pf.cell_sources()[1]
     assert not any(o["output_type"] == "error" for o in code[0]["outputs"])
-    assert "31 dari 31 butir fase 19 cocok dengan paper" in text_of(code[0]["outputs"])
+    assert "41 dari 41 butir fase 19 cocok dengan paper" in text_of(code[0]["outputs"])
     assert pf.toc_row() in "".join(nb["cells"][0]["source"])

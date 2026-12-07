@@ -170,7 +170,10 @@ The gold labels cover 122 of the 127 text lines of the sample (34 of 39 among th
 **Blind double transcription (planned, not done).** A sample of 90 crops that no reader has seen (30 kept, 60 removed, seed 3) is
 fixed for two readers who transcribe from the image alone, followed by adjudication. `notebooks/nb_blind.py` in the repository
 builds the sheets and holds the analysis, which was fixed before any answer. Until it is done, no label of this set is independent
-of the aligner.
+of the aligner. An interim analysis outside that plan scores the three models on this sample with the
+aligner's label standing in for a reader's (75 of the 90 crops have one: all 30 kept, 45 of the 60 removed): fine-tuned minus
+control is -3.56 points (-4.40 to -2.59 over pages). It is not a blind-label result, and the stand-in labels of removed crops are
+often wrong (`out/rep_seeds/summary_fase19_draft.md` in the repository, `python notebooks/nb_blind.py draft`).
 
 ## Known limitations
 
