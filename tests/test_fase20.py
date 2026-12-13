@@ -134,3 +134,20 @@ def test_notes_entry_goes_under_the_fase20_rule_once(tmp_path, monkeypatch):
     assert "TERBUKTI" in lines[4] and "-2.87 [-3.30; -2.48]" in lines[4] and "PDF 19 halaman" in lines[4]
     ff.edit_notes(summary(), {"pages": 19, "overfull": 0})
     assert notes.read_text(encoding="utf-8").count("**Hasil fase 20 (") == 1
+
+
+def test_release_copies_the_training_lines_and_adds_one_readme_row(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    (root / "data" / "real" / "kajawen").mkdir(parents=True)
+    (root / "kajawen-lines" / "data").mkdir(parents=True)
+    (root / "data" / "real" / "kajawen" / "ft_train_h.tsv").write_text("image_path\ttext\nimages/a.png\tx\n", encoding="utf-8")
+    (root / "kajawen-lines" / "README.md").write_text("| Path | What |\n|---|---|\n| `data/ft_train.tsv` | 1,199 lines |\n| `data/ft_val.tsv` | 660 |\n", encoding="utf-8")
+    monkeypatch.setattr(ff, "ROOT", root)
+    monkeypatch.setattr(ff, "RELEASE", root / "kajawen-lines")
+    s = summary()
+    s["split"]["issues"] = {"test": ["1927-08-04", "1927-08-25"]}
+    assert ff.release(s) and ff.release(s)
+    assert (root / "kajawen-lines" / "data" / "ft_train_h.tsv").read_text(encoding="utf-8").endswith("images/a.png\tx\n")
+    lines = (root / "kajawen-lines" / "README.md").read_text(encoding="utf-8").split("\n")
+    assert lines[3].startswith("| `data/ft_train_h.tsv` | 649 of those lines") and "1927-08-04, 1927-08-25" in lines[3]
+    assert lines[4].startswith("| `data/ft_val.tsv`") and sum("ft_train_h" in x for x in lines) == 1

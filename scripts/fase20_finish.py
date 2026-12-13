@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "docs" / "paper_v4" / "main.tex"
 SUMMARY = ROOT / "out" / "rep_seeds" / "summary_fase20.json"
 NOTES = ROOT / "CLAUDE.md"
+RELEASE = ROOT / "kajawen-lines"
 MARK = "% fase20: terbitan yang ditahan"
 MAIN = "fth - ftctrl, terbitan ditahan (utama)"
 
@@ -164,7 +165,7 @@ def note(s: dict, pdf: dict) -> str:
         "Batasan: `fth` dilatih di CPU dan `ftctrl` di GPU, baris nyata separuh `ft`, satu majalah, satu penyelaras label, set segar sudah dibaca tujuh model. "
         f"Paper v4: paragraf baru di \"Fresh Test Set and Fine-Tuning on Real Lines\", kalimat batasan, butir kesimpulan{', judul arah riset' if m['established'] else ''}; "
         f"abstrak \"Most earlier studies\"; PDF {pdf.get('pages')} halaman (overfull di log: {pdf.get('overfull')}). Angka resmi tidak berubah. "
-        "Belum: bagian notebook untuk fase 20 (`build_nb.py` tidak diubah), bacaan `fth` belum masuk `kajawen-lines/predictions`, model `fth` tidak dirilis."
+        "Belum: bagian notebook untuk fase 20 (`build_nb.py` tidak diubah), `kajawen-lines/data/ft_train_h.tsv` dirilis tetapi bacaan `fth` belum masuk `kajawen-lines/predictions`, model `fth` tidak dirilis."
     )
 
 
@@ -181,12 +182,30 @@ def edit_notes(s: dict, pdf: dict) -> None:
     NOTES.write_text("\n".join(lines), encoding="utf-8")
 
 
+def release(s: dict) -> bool:
+    """Baris fine-tune percobaan ini ikut rilis Kajawen (label sama dengan `data/ft_train.tsv`, hanya 8 terbitan)."""
+    src, dst = ROOT / "data" / "real" / "kajawen" / "ft_train_h.tsv", RELEASE / "data" / "ft_train_h.tsv"
+    if not src.exists():
+        return False
+    dst.write_bytes(src.read_bytes())
+    readme = RELEASE / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    if "`data/ft_train_h.tsv`" not in text:
+        row = next(x for x in text.split("\n") if x.startswith("| `data/ft_train.tsv` |"))
+        n, g = s["split"]["lines"]["ft_train_h"], s["split"]["issues"]
+        extra = (f"| `data/ft_train_h.tsv` | {n:,} of those lines, from eight of the 15 issues: the fine-tuning lines of the held-out-issue "
+                 f"experiment, in which seven issues ({', '.join(g['test'])}) give no line to training or to checkpoint selection |")
+        readme.write_text(swap(text, row, row + "\n" + extra), encoding="utf-8")
+    return True
+
+
 def main() -> None:
     s = json.loads(SUMMARY.read_text(encoding="utf-8"))
     changed = edit_paper(s)
     pdf = build_pdf()
     print("paper diubah:", changed, "| PDF:", json.dumps(pdf, ensure_ascii=False))
     edit_notes(s, pdf)
+    release(s)
     (ROOT / "out" / "rep_seeds" / "fase20_finish.json").write_text(json.dumps({"paper_changed": changed, "pdf": pdf}, indent=1), encoding="utf-8")
     if pdf["exit"]:
         sys.exit("PDF gagal dibangun")
