@@ -64,12 +64,10 @@ def texts(s: dict) -> dict:
     devices = {v.get("device") for v in s.get("training", {}).values()}
     para = [
         MARK,
-        "All 22 issues supplied fine-tuning or validation lines in that experiment, so this research repeated the fine-tuning with "
-        "seven issues held out entirely, under rules fixed before any of its numbers existed.",
-        f"The random issue order of the first split was reused. Eight issues supplied {s['split']['lines']['ft_train_h']:,} fine-tuning "
-        "lines, the seven validation issues stayed as they were and the remaining seven issues gave no line to training or to "
-        "checkpoint selection.",
-        "Each of the three new models read the fresh crops once.",
+        "All 22 issues supplied fine-tuning or validation lines in that experiment, so this research repeated it with seven issues "
+        "held out entirely, under rules fixed before its numbers existed.",
+        f"The first eight issues of the earlier random order supplied {s['split']['lines']['ft_train_h']:,} fine-tuning lines, the seven validation "
+        "issues were unchanged and each new model read the fresh crops once.",
         f"On the {h['lines']:,} fresh lines of the held-out issues ({h['pages']} pages) the three seeds reach {listing(fth)} "
         f"(mean {pct(statistics.mean(fth))}\\%) against {listing(ctrl)} for the same controls (mean {pct(statistics.mean(ctrl))}\\%).",
     ]
@@ -82,17 +80,16 @@ def texts(s: dict) -> dict:
                     f"{interval(e['ci95_hier'])}, {p_text(e['p_perm'])}, per seed {per_seed}).")
     status = {(True, True): "which is also established", (True, False): "which is not established",
               (False, True): "which is established there", (False, False): "which is not established either"}[ok, bool(q["established"])]
-    para.append(f"Over the whole pages of those issues without the aligner the difference is {signed(q['mean_diff'])} points "
+    para.append(f"Over whole pages of those issues without the aligner it is {signed(q['mean_diff'])} points "
                 f"({interval(q['ci95'])} over {pg['pages']} pages), {status}.")
     if ok:
         para.append("Fine-tuning therefore keeps its gain on issues of the same magazine that contributed nothing.")
     else:
         para.append("For issues that contributed nothing, the gain from fine-tuning is therefore not shown.")
-    caveat = "With about half as many real lines as the first models"
+    caveat = "With about half the real lines"
     if devices == {"cpu"}:
-        caveat += " and with CPU training against GPU training for the controls"
-    para.append(caveat + ", the size of the difference is not comparable with $-2.97$ points. Seven models, none of them selected from those "
-                "readings, had already read the fresh pages.")
+        caveat += " and CPU training against GPU training for the controls"
+    para.append(caveat + ", its size is not comparable with $-2.97$ points.")
     if ok:
         limit = ("The fresh set holds out pages and not issues. A repetition with seven issues held out from training and checkpoint "
                  "selection keeps the gain (Section~\\ref{sec:finetune}). Those issues belong to the same magazine, so generalization "
