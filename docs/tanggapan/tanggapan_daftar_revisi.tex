@@ -1,0 +1,163 @@
+% Tanggapan atas Daftar Revisi Manuskrip (11 butir, diterima user 2026-12-13, atas naskah versi 19 halaman).
+\documentclass[10pt]{article}
+\usepackage[a4paper,top=1.7cm,bottom=1.7cm,left=2.2cm,right=2.2cm,footskip=1.0cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage[indonesian]{babel}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{array,booktabs,longtable,tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,pdftitle={Tanggapan atas Daftar Revisi Manuskrip},pdfauthor={Para penulis}]{hyperref}
+
+\definecolor{muted}{HTML}{55606E}
+\definecolor{rulegray}{HTML}{D5DAE0}
+\definecolor{headtint}{HTML}{EEF1F5}
+\definecolor{okline}{HTML}{1D6B3F}
+\definecolor{okback}{HTML}{F0F8F3}
+\definecolor{partline}{HTML}{A8690F}
+\definecolor{partback}{HTML}{FDF6E6}
+\definecolor{sumline}{HTML}{8A4B08}
+\definecolor{sumback}{HTML}{FFFAEB}
+\definecolor{openline}{HTML}{8E2A2A}
+\definecolor{openback}{HTML}{FBF1F1}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\frenchspacing
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\titleformat{\section}{\fontsize{13}{16}\selectfont\bfseries}{\thesection.}{0.4em}{}[{\color{black}\titlerule[0.7pt]}]
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+
+\newtcolorbox{kartu}[1]{enhanced,colback=#1back,colframe=#1line,boxrule=0pt,leftrule=2.6pt,arc=0pt,outer arc=0pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=7pt,after skip=7pt,parbox=false}
+\newcommand{\chip}[2]{\colorbox{#1}{\rule[-1.5pt]{0pt}{8pt}\textcolor{white}{\sffamily\bfseries\fontsize{6.8}{8}\selectfont #2}}}
+\newcommand{\lokasi}[1]{\par\vspace{1pt}{\small\color{muted}\textit{Lokasi di naskah:} #1}}
+% \utama{ok|part}{butir}{SELESAI|SEBAGIAN}{judul}{isi}{lokasi}
+\newcommand{\utama}[6]{\begin{kartu}{#1}\chip{#1line}{#2}\hspace{1pt}\chip{#1line}{#3}\hspace{5pt}{\bfseries #4}\par\vspace{1pt}#5\lokasi{#6}\end{kartu}}
+\newcommand{\st}[1]{\ifstrequal{#1}{ok}{\chip{okline}{SELESAI}}{\ifstrequal{#1}{part}{\chip{partline}{SEBAGIAN}}{\chip{openline}{BELUM}}}}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+{\fontsize{21}{25}\selectfont\bfseries\raggedright\hyphenpenalty=10000 Tanggapan atas Daftar Revisi Manuskrip\par}\vspace{-1pt}
+{\color{muted}Sebelas butir revisi: A. prioritas utama (1 sampai 5), B. eksperimen dan pelaporan (6 sampai 11)}
+
+\vspace{4pt}
+\begin{tabular}{@{}L{3.4cm}L{12.7cm}@{}}
+\arrayrulecolor{rulegray}\hline
+\textcolor{muted}{Naskah} & \textit{Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data} \\ \hline
+\textcolor{muted}{Penulis} & D. I. Nareswari, M. Muhammad, D. Sunaryono, B. Amaliah (Institut Teknologi Sepuluh Nopember) \\ \hline
+\textcolor{muted}{Daftar yang ditanggapi} & Daftar Revisi Manuskrip, 11 butir, diterima 13 Desember 2026, atas naskah versi 19 halaman \\ \hline
+\textcolor{muted}{Versi revisi} & 20 halaman, 52 rujukan, 5 gambar, 10 tabel \\ \hline
+\textcolor{muted}{Tanggal tanggapan} & 14 Desember 2026 \\ \hline
+\end{tabular}
+\arrayrulecolor{black}
+
+\vspace{8pt}
+\begin{tcolorbox}[enhanced,colback=sumback,colframe=sumline,boxrule=1.1pt,arc=0pt,outer arc=0pt,left=9pt,right=9pt,top=7pt,bottom=7pt,parbox=false]
+{\sffamily\fontsize{7.5}{9}\selectfont\color{sumline}R I N G K A S A N}\par\vspace{1pt}
+{\fontsize{13}{16}\selectfont\bfseries Sepuluh butir terpenuhi, satu butir terjawab sebagian}\par\vspace{2pt}
+Kesebelas butir kami nilai tepat. Delapan di antaranya sudah terpenuhi pada naskah 19 halaman, dan untuk tiap butir itu surat ini menunjukkan letaknya di naskah. Dua butir memerlukan pekerjaan baru. Untuk butir 1 kalimat abstrak tentang penelitian terdahulu diperbaiki. Untuk butir 3 kami menjalankan eksperimen baru: \textit{fine-tuning} diulang dengan tujuh terbitan \textit{Kajawen} yang ditahan dari pelatihan dan dari pemilihan \textit{checkpoint}, dengan aturan analisis yang ditulis sebelum angkanya ada. Pada 592 baris segar dari terbitan yang ditahan, selisih terhadap kontrol $-$2,28 poin (SK 95\% halaman [$-$2,62; $-$1,97]), dan ketiga seed searah.
+
+Butir 4 belum selesai dan tidak kami tutupi. Acuan Latin oleh manusia untuk sumber cetak kedua belum ada, dan transkripsi aksara oleh dua pembaca tanpa melihat draf belum diisi. Keduanya memerlukan pembaca aksara Jawa. Sampai itu ada, naskah menyebut semua angka Latin eksploratori.
+\end{tcolorbox}
+
+\section{Ringkasan tanggapan}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.8cm}L{4.6cm}L{8.1cm}>{\centering\arraybackslash}p{1.7cm}@{}}
+\toprule
+\textbf{Butir} & \textbf{Permintaan} & \textbf{Keadaan di naskah revisi} & \textbf{Status} \\ \midrule
+1 & Perjelas klaim kebaruan & Kontribusi ditulis sebagai evaluasi sebuah alur. CRNN-CTC dan data sintetis tidak diklaim baru. Kalimat abstrak diperbaiki & \st{ok} \\
+2 & Urutan visual sebagai pilihan desain & Ditulis sebagai pilihan desain yang diuji, tanpa klaim lebih baik dan tanpa klaim setara & \st{ok} \\
+3 & Pengujian independen & Eksperimen baru dengan tujuh terbitan yang ditahan. Publikasi lain belum & \st{ok} \\
+4 & Acuan aksara dan Latin yang independen & Subset emas 122 baris ada, tetapi mengikuti draf. Transkripsi buta ganda disiapkan, belum diisi. Acuan Latin baru belum ada & \st{part} \\
+5 & Pembuatan label dan penyaringan & Peran penyelaras, audit pembaca, 1.758 dari 2.639, dan bukti bahwa baris yang dibuang lebih sulit & \st{ok} \\
+6 & Bedakan \textit{baseline} & Kraken dua lengan pada data dan anggaran yang sama. VLM dan Tesseract sebagai rujukan diagnostik & \st{ok} \\
+7 & Pisahkan varian model & Model sintetis saja dan model \textit{fine-tuned} dilaporkan terpisah di abstrak, tabel, hasil, dan kesimpulan & \st{ok} \\
+8 & CER baris lawan halaman & 8,59\% dan 19,48\% dijelaskan mengukur hal yang berbeda & \st{ok} \\
+9 & Batasan data pengembangan & NusaAksara disebut tolok ukur pengembangan, dibaca sedikitnya 91 kali & \st{ok} \\
+10 & Ablasi berfokus pada resep data & Font, degradasi, dan jarak suku kata dipisahkan dari urutan target & \st{ok} \\
+11 & Kesimpulan sesuai bukti & Tanpa klaim keunggulan arsitektur dan tanpa klaim generalisasi Latin & \st{ok} \\ \bottomrule
+\end{tabular}
+
+\newpage
+\section{A. Revisi prioritas utama}
+
+\utama{ok}{1}{SELESAI}{Klaim kebaruan}{Kami sependapat bahwa CRNN-CTC dan data latih sintetis bukan metode baru, dan naskah tidak mengklaimnya. Bab II-B dan II-C menyajikan keduanya sebagai teknik yang sudah mapan. Bab II-F menyebut dua pengenal aksara Jawa tanpa segmentasi yang lebih dulu ada dan sama-sama dilatih dengan CTC pada kata hasil render (Hidayatullah dkk. 2024, Yuhri dkk. 2026), serta CTC-CRNN untuk Pegon sebagai rancangan yang paling dekat. Yang berbeda pada penelitian ini adalah pengujiannya: baris cetak nyata, penilaian dalam aksara dan dalam huruf Latin pada baris yang sama, dan eksperimen terkendali atas resep data.
+
+Satu kalimat abstrak masih terlalu luas dan sudah diperbaiki. Semula tertulis ``Earlier studies classify isolated or segmented characters'', kini ``Most earlier studies classify isolated or segmented characters''. Abstrak menyebut penelitian ini \textit{mengukur} sebuah alur dari baris ke Latin. Daftar kontribusi berisi alur, cara evaluasi, data yang dirilis, dan eksperimen terkendali. Kesimpulan butir 7 menyebut selisih kraken terhadap CRNN pada data yang sama, yang berubah tanda antar set, sehingga capaian tidak dikaitkan dengan arsitektur.}{Abstrak, Bab I (kontribusi), Bab II-B, II-C, II-F, Kesimpulan butir 7.}
+
+\utama{ok}{2}{SELESAI}{Urutan visual}{Naskah menulis urutan visual sebagai pilihan desain yang diuji. Pendahuluan: penelitian ini ``trains on visual order and tests whether that choice matters''. Hasil: tiga seed berurutan logis sedikit lebih baik pada baris cetak NusaAksara ($-$0,37 poin) dan sedikit lebih buruk pada \textit{Kajawen} (+0,26 poin). Selisih pada NusaAksara tidak memenuhi kriteria tiga seed. Selisih pada \textit{Kajawen} memenuhinya, tetapi tidak bertahan pada \textit{bootstrap} hierarkis maupun koreksi Holm 14 uji (Tabel VIII). Naskah menyatakan bahwa ini juga bukan bukti kesetaraan, karena tidak ada margin ekuivalensi yang ditetapkan di muka, dan menyimpulkan urutan visual sebagai ``a design choice that CTC does not require''.}{Bab I, IV-H5, Tabel VII dan VIII, Kesimpulan butir 7.}
+
+\utama{ok}{3}{SELESAI}{Pengujian pada terbitan yang tidak dipakai untuk \textit{fine-tuning} maupun pemilihan \textit{checkpoint}}{Keberatan ini benar untuk model \textit{fine-tuned} pada versi sebelumnya: 15 terbitan memberi baris latih dan 7 terbitan lain memilih \textit{checkpoint}, sehingga halaman segar berasal dari terbitan yang sudah dikenal. Untuk model utama keberatan itu tidak berlaku, karena model sintetis saja tidak pernah dilatih atau dipilih dengan \textit{Kajawen}.
+
+Kami mengulang eksperimen \textit{fine-tuning} dengan pembagian tiga kelompok. Urutan acak 22 terbitan dari eksperimen pertama dipakai lagi tanpa undian baru: 8 terbitan pertama memberi 649 baris latih, 7 berikutnya ditahan sepenuhnya, dan 7 terakhir tetap memilih \textit{checkpoint}. Resep, laju belajar, jumlah langkah, dan cara memilih \textit{checkpoint} tidak diubah. Kontrolnya adalah tiga model kontrol yang sudah ada. Titik akhir, kriteria, dan kalimat naskah untuk kedua kemungkinan hasil ditulis sebelum pelatihan dimulai.
+
+\vspace{3pt}
+{\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}L{4.9cm}>{\centering\arraybackslash}p{1.0cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.8cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{3.6cm}@{}}
+\toprule
+\textbf{Baris segar dari} & \textbf{Baris} & \textbf{Usulan} & \textbf{\textit{Fine-tuned}} & \textbf{Kontrol} & \textbf{\textit{Fine-tuned} $-$ kontrol} \\ \midrule
+7 terbitan yang ditahan (utama) & 592 & 6,26\% & 4,14\% & 6,42\% & $-$2,28 [$-$2,62; $-$1,97] \\
+8 terbitan pemberi baris latih & 578 & 9,68\% & 6,92\% & 9,71\% & $-$2,79 [$-$3,24; $-$2,33] \\
+7 terbitan pemilih \textit{checkpoint} & 588 & 9,89\% & 7,60\% & 9,85\% & $-$2,25 [$-$2,71; $-$1,72] \\
+Halaman utuh terbitan yang ditahan & 14 hal. & 13,40\% & 10,84\% & 13,53\% & $-$2,69 [$-$3,55; $-$2,04] \\ \bottomrule
+\end{tabular}}
+\vspace{3pt}
+
+CER dengan spasi diabaikan. \textit{Fine-tuned} dan kontrol adalah rata-rata tiga seed. Pada terbitan yang ditahan ketiga seed memberi 4,13 / 4,07 / 4,21\% lawan 6,62 / 6,20 / 6,44\%. Selang dalam kurung adalah SK 95\% \textit{bootstrap} halaman. Untuk titik akhir utama, SK hierarkis (seed dan halaman) [$-$2,67; $-$1,92] dan nilai $p$ permutasi 0,0006. Baris terakhir tidak memakai label baris dan saringan penyelaras. Perolehan \textit{fine-tuning} jadi bertahan pada terbitan yang tidak menyumbang satu baris pun.
+
+\textbf{Batas hasil ini.} Ketujuh terbitan itu berasal dari majalah yang sama, dan labelnya dibuat penyelaras yang sama. Model baru memakai sekitar separuh baris nyata dan dilatih di CPU, sedangkan kontrolnya dilatih di GPU, sehingga besar selisihnya tidak kami bandingkan dengan $-$2,97 poin pada eksperimen pertama. Halaman segar itu sebelumnya sudah dibaca tujuh model, tanpa memilih apa pun. Uji pada publikasi atau jenis huruf lain belum ada dan tetap kami tulis sebagai batasan.}{Bab I (kontribusi 6), IV-H8, IV-I4, Kesimpulan butir 6, arah riset butir 6.}
+
+\utama{part}{4}{SEBAGIAN}{Acuan aksara Jawa dan Latin yang independen}{\textbf{Aksara.} Untuk halaman segar ada subset emas: 132 potongan diundi sebelum saringan apa pun dan diperiksa seorang pembaca aksara Jawa, menghasilkan 122 baris berlabel. Pada subset itu model usulan, \textit{fine-tuned}, dan kontrol dinilai pada label yang sama. Label ini belum independen, karena 107 dari 122 adalah draf penyelaras yang diterima pembaca yang melihat draf tersebut. Untuk acuan yang independen kami sudah menarik sampel 90 potongan, membuat lembar isian yang hanya memuat citra, dan menetapkan aturan analisisnya. Pengisiannya memerlukan dua pembaca dan seorang adjudikator, dan belum dikerjakan.
+
+\textbf{Latin.} Belum ada alih aksara Latin oleh manusia untuk \textit{Kajawen}. Semua angka Latin berasal dari baris pengembangan NusaAksara. Di sana galat pengenalan dan galat alih aksara sudah dipisahkan pada baris yang sama (7,09\% bila pengalih aksara membaca aksara yang benar, 19,30\% dari keluaran pengenal), tetapi itu data pengembangan. Naskah karena itu membatasi validasi independen pada pengenalan aksara dan menyebut hasil Latin eksploratori di bagian hasil, batasan, dan kesimpulan. Acuan Latin baru masuk arah riset.}{Bab IV-H2, IV-H9, IV-I4, Kesimpulan butir 1 dan 6, arah riset butir 5 dan 6.}
+
+\utama{ok}{5}{SELESAI}{Pembuatan label dan penyaringan}{Naskah menjelaskan bahwa label baris \textit{Kajawen} dibuat dengan memecah transkripsi halaman oleh sebuah penyelaras CRNN yang tidak ikut dievaluasi, lalu disaring dengan aturan tetap. Pada halaman segar 1.758 dari 2.639 potongan dipertahankan, dan sisanya dirinci: 13 potongan berlabel yang gagal pada batas CER penyelaras dan 868 potongan tanpa label. Manifes dengan satu status per potongan dirilis.
+
+Kemungkinan bahwa saringan memilih baris yang lebih mudah diukur langsung. Pada subset emas CER model usulan 7,98\% di baris yang lolos saringan dan 13,54\% di baris yang ditolak, dan naskah menulis bahwa 8,59\% hanya berlaku untuk baris yang dipertahankan. Seorang pembaca juga mengaudit 298 label: 4 tidak sesuai citra (1,76\% bila dibobot ke jumlah baris tiap halaman pada halaman segar).}{Bab III-A3, IV-H8, IV-H9, IV-I4, pernyataan ketersediaan.}
+
+\section{B. Revisi eksperimen dan pelaporan}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.5cm}L{3.2cm}L{9.9cm}>{\centering\arraybackslash}p{1.6cm}@{}}
+\toprule
+& \textbf{Butir} & \textbf{Tanggapan} & \textbf{Status} \\ \midrule\endhead
+6 & Perkuat dan bedakan \textit{baseline} & Kraken dilatih pada baris sintetis yang sama dengan anggaran yang sama, tiga seed, dalam dua lengan: jaringan bawaan dan langkah lebar 4 (Tabel VII). Dengan jaringan bawaan selisihnya terhadap CRNN $-$1,25 poin pada baris cetak NusaAksara dan +2,04 pada \textit{Kajawen}. Dengan langkah lebar 4 selisihnya $-$2,52 dan +1,14. Tidak ada yang unggul di kedua set. Dua pengenal lain juga dilatih pada data yang sama: \textit{encoder} Transformer dengan CTC dan model \textit{attention}. Pelatih Tesseract tidak dapat dipasang di mesin yang tersedia, dan itu ditulis di batasan. VLM dan Tesseract tanpa pelatihan disebut rujukan diagnostik dengan protokol berbeda, sedangkan kraken disebut pembanding setara. \newline{\small\color{muted}\textit{Lokasi:} Bab IV-H3, IV-H7, Tabel VI dan VII, IV-I4.} & \st{ok} \\
+7 & Pisahkan varian model & Angka resmi naskah adalah milik model sintetis saja. Tabel I menulis ``Synthetic only'', Tabel II memisahkan baris \textit{Kajawen} untuk \textit{fine-tuning} dan pemilihan \textit{checkpoint}, dan Tabel IV hanya memuat model sintetis saja. Hasil \textit{fine-tuning} ada di subbagian tersendiri dan selalu disertai kontrolnya. Abstrak dan kesimpulan menyebut keduanya dalam kalimat terpisah (8,59\%, lalu turun 2,97 poin sesudah \textit{fine-tuning}). Target 8\% dilaporkan gagal untuk model sintetis saja, dan juga sesudah \textit{fine-tuning} (10,89\% pada baris cetak NusaAksara). \newline{\small\color{muted}\textit{Lokasi:} Abstrak, Tabel I, II, IV, Bab IV-G, IV-H8, Kesimpulan butir 5 dan 6.} & \st{ok} \\
+8 & CER baris lawan halaman & Naskah menulis bahwa 8,59\% dihitung pada baris yang dipertahankan penyelaras, sedangkan 19,48\% dihitung atas seluruh halaman dan ikut memuat judul, keterangan gambar, potongan bukan teks, urutan baca, dan segmentasi. Keduanya disebut dua pandangan dengan kelemahan berbeda, bukan batas matematis, dan skor halaman disebut bukan pengganti label yang diperiksa pembaca. \newline{\small\color{muted}\textit{Lokasi:} Bab IV-H6, IV-H8, Kesimpulan butir 5.} & \st{ok} \\
+9 & Keterbatasan data pengembangan & NusaAksara disebut \textit{development benchmark} di abstrak, tabel data, tabel hasil, dan teks. Batasan menulis bahwa barisnya dibaca sedikitnya 91 kali sehingga angkanya optimistis dengan besar yang tidak diketahui, dan Tabel X mendaftar delapan keputusan pengembangan yang memakai baris itu. Hasil pada NusaAksara dan pada 1.859 baris \textit{Kajawen} lama disebut eksploratori. Hanya halaman segar yang disebut konfirmatori. \newline{\small\color{muted}\textit{Lokasi:} Abstrak, Bab III-A2, Tabel II, IV, X, Bab IV-I4.} & \st{ok} \\
+10 & Ablasi berfokus pada resep data & Pada anggaran yang sama dan tiga seed, menghapus font tambahan, degradasi mirip pindaian, atau jarak suku kata menaikkan CER baris cetak pengembangan (+12,84, +32,93, dan +16,88 poin). Naskah menulis bahwa jarak suku kata terutama menghilangkan spasi palsu. Urutan target dilaporkan di subbagian lain dan disebut tidak punya efek yang konsisten. Tabel VIII memisahkan kriteria tiga seed, nilai $p$ Holm, dan SK hierarkis untuk tiap efek. \newline{\small\color{muted}\textit{Lokasi:} Bab IV-H4, IV-H5, IV-I1, Tabel VII dan VIII, Kesimpulan butir 7.} & \st{ok} \\
+11 & Kesimpulan sesuai bukti & Kesimpulan menekankan temuan empiris: capaian pada baris cetak, target 8\% yang tidak tercapai, dan font serta degradasi sebagai tuas utama. Butir 7 menyebut keempat selisih kraken tanpa klaim keunggulan arsitektur. Butir 1 menyatakan bahwa belum ada acuan Latin baru sehingga angka Latin eksploratori. Butir 3 menyebut ``sekitar 63\%'' sebagai selisih diagnostik, bukan bagian penyebab. Butir 6 kini memuat hasil terbitan yang ditahan beserta batasnya. \newline{\small\color{muted}\textit{Lokasi:} Kesimpulan butir 1, 3, 6, dan 7.} & \st{ok} \\
+\bottomrule
+\end{longtable}
+
+\section{Perubahan pada naskah di putaran ini}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt,parsep=0pt]
+\item Abstrak: ``Most earlier studies'' (butir 1).
+\item Bab I: kontribusi 6 menyebut pengulangan dengan tujuh terbitan yang ditahan.
+\item Bab IV-H8: satu paragraf baru dengan hasil terbitan yang ditahan (butir 3).
+\item Bab IV-I4: kalimat batasan dipersempit dari ``terbitan, publikasi, atau jenis huruf'' menjadi ``publikasi atau jenis huruf lain''.
+\item Kesimpulan butir 6 dan arah riset butir 6 disesuaikan dengan hasil itu.
+\item Rilis: daftar 649 baris latih eksperimen baru dan bacaan ketiga model barunya atas setiap potongan halaman segar. Bobot model \textit{fine-tuned} tidak dirilis.
+\end{itemize}
+Naskah menjadi 20 halaman. Angka model usulan tidak berubah.
+
+\section{Hal yang masih terbuka}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt,parsep=0pt]
+\item Transkripsi buta oleh dua pembaca pada 90 potongan yang sudah ditarik, lalu adjudikasi (butir 4).
+\item Alih aksara Latin oleh manusia untuk baris \textit{Kajawen}, supaya galat pengenalan dan galat alih aksara dapat dipisahkan di luar data pengembangan (butir 4).
+\item Uji pada publikasi dan jenis huruf yang tidak ikut pelatihan maupun pemilihan model (butir 3).
+\item Sistem OCR terlatih selain kraken, bila pelatihnya dapat dipasang (butir 6).
+\end{enumerate}
+
+\vspace{6pt}
+Hormat kami,\\
+Para penulis
+
+\end{document}
