@@ -78,7 +78,8 @@ a fine-tuning page of the same issue; without them the fine-tuning gain is -3.01
 in page, column and line order. File names match `data/images/` and `data/fresh/images/`. Every CER, confidence interval and
 p-value of the paper on these lines can be recomputed from these files and the label files: remove spaces from the prediction,
 sum edits over lines and resample pages or issues. The official model is `fase9_ctrl`. `rep_*`, `attn_*`, `kraken*` are the
-three-seed arms, `ft_s*` the fine-tuned seeds and `ftctrl_s*` their controls. Six arms added later (`rep_bare_s*`,
+three-seed arms, `ft_s*` the fine-tuned seeds and `ftctrl_s*` their controls. `fth_s*` (fresh set only) are the seeds
+fine-tuned on `data/ft_train_h.tsv` with seven issues held out, compared with the same controls. Six arms added later (`rep_bare_s*`,
 `rep_nodrop_s*`) read only the 1,865 labeled development crops. `scripts/release_predictions.py check` in the repository
 recomputes the official figures (8.50% and 8.59%) from the released files alone.
 

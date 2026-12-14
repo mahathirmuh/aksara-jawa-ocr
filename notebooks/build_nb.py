@@ -57,6 +57,7 @@ Notebook ini **memanggil modul dan CLI repo** (`src/`, `scripts/`), tidak menyal
 | 19d | Audit oleh pembaca aksara: label Kajawen dan pemilahan halaman (fase 17) | detik |
 | 19e | Subset emas Kajawen: 132 potongan acak sebelum saringan, dilabeli pembaca kedua (fase 18) | detik |
 | 19f | Review round 2: tiga model pada subset emas, kebocoran teks, audit berbobot, manifes potongan (fase 19) | detik |
+| 19g | Fine-tune dengan tujuh terbitan yang ditahan dari latihan dan pemilihan checkpoint (fase 20) | detik; ±10 jam di CPU bila diulang |
 | 20 | Gambar dan PDF paper | menit |
 | 21 | Pencocokan angka paper dengan hasil hitung ulang | detik |
 | 22 | Ringkasan dan langkah berikutnya | – |
@@ -1928,6 +1929,77 @@ if FASE19_PATH.exists():
     print(f"\n{good} dari {len(mine)} butir fase 19 cocok dengan paper (ikut daftar bagian 21)")
 else:
     print("out/rep_seeds/summary_fase19.json tidak ada: jalankan python scripts/fase19.py all")
+''')
+
+M(r'''
+## 19g. Fine-tune dengan tujuh terbitan yang ditahan (fase 20)
+
+Pada fase 16 ke-22 terbitan *Kajawen* menyumbang baris latih (15 terbitan) atau baris pemilih checkpoint (7 terbitan), jadi set segar hanya menahan halaman. Fase 20 mengulang fine-tune dengan urutan acak terbitan yang sama: 8 terbitan pertama memberi baris latih, 7 berikutnya ditahan sepenuhnya, 7 terakhir tetap memilih checkpoint. Aturannya ditulis di CLAUDE.md sebelum ada angka. Tiga model `fth` dilatih di CPU oleh `scripts/run_fase20.sh` (±10 jam), lalu `python scripts/fase20.py analyze` menulis `out/rep_seeds/summary_fase20.json`. Sel ini hanya membaca ringkasan itu dan naskah paper, tanpa model dan tanpa pembacaan baru.
+''')
+
+C(r'''
+FASE20_PATH = RS / "summary_fase20.json"
+if FASE20_PATH.exists():
+    if str(REPO / "scripts") not in sys.path:
+        sys.path.append(str(REPO / "scripts"))
+    import fase20_finish as ff20
+
+    F20 = load_json(FASE20_PATH)
+    first_check = len(CHECKS)
+    m3 = lambda xs: 100 * float(np.mean(xs))   # noqa: E731
+    seeds3 = lambda xs: " / ".join(f"{100 * x:.2f}" for x in xs)   # noqa: E731
+    ci = lambda x: f"[{100 * x[0]:+.2f}; {100 * x[1]:+.2f}]" if x else ""   # noqa: E731
+    GROUP = {"test": "terbitan ditahan", "train": "terbitan pemberi baris latih", "val": "terbitan pemilih checkpoint (B)"}
+
+    H, SP = F20["held_out"], F20["split"]
+    print(f"Pembagian terbitan (urutan acak fase 16, seed {SP['seed']}): " + ", ".join(f"{GROUP[k]} {len(v)}" for k, v in SP["issues"].items()))
+    print(f"Baris latih nyata: {SP['lines']['ft_train_h']}; terbitan ditahan: {H['issues']} terbitan, {H['pages']} halaman segar, {H['lines']} baris, {H['chars']} karakter")
+    show_rows(["baris segar dari", "model resmi, %", "fth (seed 1 / 2 / 3), %", "kontrol ftctrl (seed 1 / 2 / 3), %", "ft fase 16 (seed 1 / 2 / 3), %"],
+              [[GROUP[k], f"{100 * v['fase9_ctrl']:.2f}", f"{seeds3(v['fth'])} (rata-rata {m3(v['fth']):.2f})",
+                f"{seeds3(v['ftctrl'])} (rata-rata {m3(v['ftctrl']):.2f})", f"{seeds3(v['ft'])} (rata-rata {m3(v['ft']):.2f})"] for k, v in F20["cer"].items()])
+    show_rows(["selisih (CER tanpa spasi, poin)", "per seed", "rata-rata", "SK 95% halaman", "SK 95% hierarkis", "p permutasi", "terbukti"],
+              [[k, " / ".join(f"{100 * d:+.2f}" for d in e["diff_per_seed"]), f"{100 * e['mean_diff']:+.2f}", ci(e["ci95_pages"]), ci(e.get("ci95_hier")),
+                f"{e['p_perm']:.4f}" if "p_perm" in e else "", "ya" if e["established"] else "tidak"] for k, e in F20["effects"].items()])
+    PG = F20["page_level"]
+    pg_p, pg_i = PG["fth - ftctrl"]["pages"], PG["fth - ftctrl"]["issues"]
+    print(f"\nCER halaman tanpa penyelaras, {PG['pages']} halaman terbitan ditahan ({PG['ref_chars']} karakter rujukan): resmi {100 * PG['cer']['fase9_ctrl']:.2f}; "
+          f"fth {seeds3(PG['cer']['fth'])}; ftctrl {seeds3(PG['cer']['ftctrl'])}")
+    print(f"fth - ftctrl {100 * pg_p['mean_diff']:+.2f}; SK halaman {ci(pg_p['ci95'])}; SK terbitan {ci(pg_i['ci95'])} ({pg_i['clusters']} terbitan, kasar)")
+    print("Perangkat latih fth: " + ", ".join(f"{k} {v['device']}" for k, v in F20["training"].items()) + " (kontrol ftctrl dilatih di GPU pada fase 16)")
+
+    main20 = F20["effects"]["fth - ftctrl, terbitan ditahan (utama)"]
+    T20 = F20["cer"]["test"]
+    paper_tex = (REPO / "docs" / "paper_v4" / "main.tex").read_text(encoding="utf-8")
+    wording = ff20.texts(F20)
+    in_paper = sum(wording[k] in paper_tex for k in ("paragraph", "limit", "concl"))
+    print(f"\nKalimat paper yang disusun dari ringkasan ini (paragraf hasil, batasan, kesimpulan): {in_paper} dari 3 ada persis di main.tex")
+
+    check("fase 20: baris latih nyata", 649, SP["lines"]["ft_train_h"], 0)
+    check("fase 20: baris segar terbitan ditahan", 592, H["lines"], 0)
+    check("fase 20: halaman segar terbitan ditahan", 13, H["pages"], 0)
+    for i, paper_value in enumerate((4.13, 4.07, 4.21)):
+        check(f"fase 20: fth seed {i + 1}", paper_value, 100 * T20["fth"][i])
+    check("fase 20: fth, rata-rata", 4.14, m3(T20["fth"]))
+    for i, paper_value in enumerate((6.62, 6.20, 6.44)):
+        check(f"fase 20: kontrol seed {i + 1}", paper_value, 100 * T20["ftctrl"][i])
+    check("fase 20: kontrol, rata-rata", 6.42, m3(T20["ftctrl"]))
+    check("fase 20: fth - kontrol", -2.28, 100 * main20["mean_diff"])
+    check("fase 20: SK halaman, bawah", -2.62, 100 * main20["ci95_pages"][0])
+    check("fase 20: SK halaman, atas", -1.97, 100 * main20["ci95_pages"][1])
+    check("fase 20: SK hierarkis, bawah", -2.67, 100 * main20["ci95_hier"][0])
+    check("fase 20: SK hierarkis, atas", -1.92, 100 * main20["ci95_hier"][1])
+    check("fase 20: p permutasi di bawah 0,001", 1, int(main20["p_perm"] < 0.001), 0)
+    check("fase 20: ketiga selisih searah dan SK tidak memuat 0", 1, int(main20["established"]), 0)
+    check("fase 20 halaman: halaman terbitan ditahan", 14, PG["pages"], 0)
+    check("fase 20 halaman: fth - kontrol", -2.69, 100 * pg_p["mean_diff"])
+    check("fase 20 halaman: SK halaman, bawah", -3.55, 100 * pg_p["ci95"][0])
+    check("fase 20 halaman: SK halaman, atas", -2.04, 100 * pg_p["ci95"][1])
+    check("fase 20: kalimat paper sama dengan ringkasan", 3, in_paper, 0)
+    mine = CHECKS[first_check:]
+    good = sum(abs(round(value, digits) - paper) < max(tol, 0.5 * 10 ** (-digits)) + 1e-9 for _, paper, value, digits, tol in mine)
+    print(f"\n{good} dari {len(mine)} butir fase 20 cocok dengan paper (ikut daftar bagian 21)")
+else:
+    print("out/rep_seeds/summary_fase20.json tidak ada: jalankan scripts/run_fase20.sh (atau python scripts/fase20.py analyze)")
 ''')
 
 # ----------------------------------------------------------------------------------------------------------------------
