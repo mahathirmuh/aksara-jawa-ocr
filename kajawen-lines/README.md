@@ -32,6 +32,7 @@ set** was drawn. Use the fresh set for final results and the first set for devel
 | `data/fresh/labels.tsv` | the fresh test set: 1,758 lines (62,426 characters) from 44 further pages, two per issue (42 pages kept at least one line) |
 | `data/fresh/images/`, `labels_all.tsv`, `lines.jsonl`, `manifest.json` | as for the first set: all 2,639 line crops of the 44 pages, every labelled crop with its status, every crop with its position |
 | `data/ft_train.tsv` | 1,199 development lines from 15 randomly chosen issues, used for fine-tuning in the paper |
+| `data/ft_train_h.tsv` | 649 of those lines, from eight of the 15 issues: the fine-tuning lines of the held-out-issue experiment, in which seven issues (1927-08-04, 1927-08-25, 1927-09-01, 1927-10-06, 1927-10-27, 1928-01-11, 1928-01-21) give no line to training or to checkpoint selection |
 | `data/ft_val.tsv` | 660 development lines from the other seven issues, used to pick the fine-tuned checkpoint |
 | `data/crop_manifest.tsv`, `data/fresh/crop_manifest.tsv` | one row per crop with one final status and its role (see "Crop manifest") |
 | `source/selection_fresh.json` | the fresh page selection (same rule, seed 1, pages of the first set excluded) |
