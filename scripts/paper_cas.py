@@ -5,7 +5,7 @@
   XDG_CACHE_HOME=.tools/cache .tools/tectonic/tectonic --outdir docs/paper_cas docs/paper_cas/main.tex
 
 Sumber isi tetap SATU: docs/paper_v4/main.tex. Skrip ini hanya mengganti kulitnya (kelas, bagian depan, format float, daftar
-pustaka) dan tidak menyentuh kalimat, angka, tabel, atau rujukan. Sesudah paper_v4 berubah, jalankan ulang skrip ini:
+pustaka lewat BibTeX dari docs/paper_cas/refs.bib) dan tidak menyentuh kalimat, angka, atau tabel. Sesudah paper_v4 berubah, jalankan ulang skrip ini:
 `tests/test_paper_cas.py` gagal bila docs/paper_cas/main.tex tertinggal.
 
 Yang TIDAK dibuat skrip, karena harus datang dari penulis: pernyataan CRediT, pernyataan kepentingan, dan pernyataan
@@ -23,6 +23,7 @@ TARGET = ROOT / "docs" / "paper_cas"
 TEMPLATE = ROOT / "els-cas-templates"          # bundel Elsevier CAS 2.4 (LPPL), ditaruh user di akar repo
 CLASS_FILES = ("cas-dc.cls", "cas-sc.cls", "cas-common.sty", "cas-model2-names.bst")
 THUMBNAILS = ("cas-email.jpeg", "cas-url.jpeg")   # ikon alamat surel di catatan kaki penulis
+BIB = TARGET / "refs.bib"                         # ditulis tangan (BibTeX), BUKAN dibangkitkan: lihat bibliography()
 
 TITLE = ("Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines "
          "Using Synthetic Training Data")
@@ -77,11 +78,16 @@ def body(source: str) -> str:
     return text.strip() + "\n"
 
 
+def bib_keys(path: Path | None = None) -> list[str]:
+    return re.findall(r"^@\w+\{([^,\s]+),", (path or BIB).read_text(encoding="utf-8"), flags=re.M)
+
+
 def bibliography(source: str) -> str:
-    items = between(source, r"\begin{thebibliography}{99}", r"\end{thebibliography}")
-    items = "\n".join(line for line in items.split("\n") if line.startswith(r"\bibitem"))
-    assert items.count(r"\bibitem") == source.count(r"\bibitem")
-    return "\\begin{thebibliography}{99}\n" + items + "\n\\end{thebibliography}\n"
+    """Daftar pustaka lewat BibTeX dengan gaya templat (cas-model2-names.bst). Entri di refs.bib ditulis tangan dari
+    \\bibitem paper_v4, jadi kuncinya harus sama persis: rujukan baru di paper_v4 wajib ditambahkan ke refs.bib juga."""
+    keys = re.findall(r"^\\bibitem\{([^}]+)\}", source, flags=re.M)
+    assert keys == bib_keys(), f"refs.bib tidak sejalan dengan \\bibitem paper_v4: {sorted(set(keys) ^ set(bib_keys()))}"
+    return "\\bibliographystyle{cas-model2-names}\n\\bibliography{refs}\n"
 
 
 def ascii_tex(text: str) -> str:
