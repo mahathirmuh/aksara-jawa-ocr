@@ -30,13 +30,14 @@ TITLE = ("Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for P
 SHORT_TITLE = "CRNN-CTC recognition and transliteration of printed Javanese script lines"
 AUTHORS = ("Dhayu Intan Nareswari", "Mahathir Muhammad", "Dwi Sunaryono", "Bilqis Amaliah")
 CORRESPONDING = ("Dwi Sunaryono", "dwi.syn@its.ac.id")
-# Sorotan: tiga sampai lima butir, masing-masing paling banyak 85 karakter (aturan Elsevier). Angkanya dari abstrak.
+# Sorotan: tiga sampai lima butir, masing-masing paling banyak 85 karakter (aturan Elsevier). Mengikuti abstrak:
+# tiga butir metode yang diusulkan, lalu hasil utama dan satu pendukung. Semua angkanya ada di abstrak.
 HIGHLIGHTS = (
     "A segmentation-free pipeline reads printed Javanese script lines into Latin text",
-    "Trained on rendered lines only, it reaches 12.34% CER on real printed lines",
-    "The 8% target set beforehand is missed on all 745 real lines (20.31%)",
-    "Extra fonts and scan-like degradations drive the gain at equal training budgets",
-    "Fine-tuning on 1,199 real lines lowers the fresh-page CER by 2.97 points",
+    "A visual-order CRNN-CTC recognizer feeds a rule-based syllable transliterator",
+    "Training needs no real image: rendered lines in nine fonts imitate scanned print",
+    "Real printed lines give 12.34% CER, while all 745 lines (20.31%) miss the 8% target",
+    "At equal budgets the data recipe lowers the printed-line CER from 89.51% to 15.97%",
 )
 ACCENTS = {"ê": r"\^e", "é": r"\'e", "è": r"\`e", "á": r"\'a", "ü": r"\"u", "Ł": r"\L{}"}
 

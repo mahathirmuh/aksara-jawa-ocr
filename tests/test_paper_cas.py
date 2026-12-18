@@ -52,9 +52,12 @@ def test_layout_commands_of_the_old_template_are_gone_and_floats_use_cas_options
 def test_highlights_follow_the_elsevier_limits_and_repeat_figures_of_the_abstract():
     assert 3 <= len(pc.HIGHLIGHTS) <= 5 and all(len(h) <= 85 for h in pc.HIGHLIGHTS)
     abstract = pc.front_matter(SOURCE)["abstract"].replace("\\%", "%")
-    for figure in ("12.34%", "20.31%", "8%", "745", "1,199", "2.97"):
-        assert figure in abstract and any(figure in h for h in pc.HIGHLIGHTS), figure
-    assert not any(";" in h or "first" in h.lower() for h in pc.HIGHLIGHTS)
+    figures = [n for h in pc.HIGHLIGHTS for n in re.findall(r"\d[\d.,]*\d%?|\d%?", h)]
+    assert {"12.34%", "20.31%", "8%", "745", "89.51%", "15.97%"} <= set(figures)
+    assert all(n in abstract for n in figures), [n for n in figures if n not in abstract]   # tidak ada angka di luar abstrak
+    for phrase in ("segmentation-free", "visual order", "rule-based transliterator", "nine fonts", "no real image", "data recipe"):
+        assert phrase in abstract, phrase                                                    # butir metode memang isi abstrak
+    assert not any(";" in h or "first" in h.lower() or re.search(r"\bwith", h.lower()) for h in pc.HIGHLIGHTS)
 
 
 def test_single_column_variant_only_swaps_the_class():
