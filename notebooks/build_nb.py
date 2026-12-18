@@ -1360,19 +1360,44 @@ show_rows(["metode", "jenis", "NED", "CER", "baris persis", "asal angka"], rows)
 M(r'''
 ## 15. Tabel state of the art (paper: Tabel I)
 
-Semua baris memakai satu metrik, **CER**, dan hanya memuat karya yang memang melaporkan CER (angka diambil dari naskah masing-masing). Karya yang hanya melaporkan akurasi atau metrik lain (pengenal karakter terpisah, Naufal dkk., Widiarti dkk.) tidak masuk. Metriknya sama tetapi datanya berbeda, jadi angkanya **tidak bisa dibandingkan langsung**: tabel ini menempatkan penelitian ini di antara karya lain, bukan membuat peringkat.
+Tabel I paper berbentuk **daftar centang** (saran dosen pembimbing, 2026-12-18): tiap karya diperiksa terhadap empat ciri, yaitu dibaca tanpa dipotong jadi karakter, diuji pada halaman cetak nyata, dilatih tanpa citra nyata, dan keluarannya sampai huruf Latin. Kolom terakhir tetap satu metrik, **CER**: karya yang melaporkan metrik lain (akurasi, kemiripan Levenshtein) diberi tanda pisah. `n.s.` berarti tidak bisa dipastikan dari publikasinya dan `n/a` berarti sistemnya dipakai apa adanya tanpa dilatih. Tanda pisah bukan kritik, karena tiap karya punya tujuan lain, dan CER-nya berasal dari data yang berbeda sehingga **tidak bisa dibandingkan langsung**. Sel di bawah juga mencocokkan tiap baris dengan Tabel I di `docs/paper_v4/main.tex`.
 ''')
 
 C(r'''
+import re
+
+YES, NO, NS, NA = "✓", "–", "n.s.", "n/a"
+# (karya, masukan, tanpa dipotong, cetak nyata di data uji, tanpa citra nyata di data latih, keluaran Latin, CER, sumber)
 SOTA = [
-    ("Dipotong jadi karakter", "Kesaulya dkk. 2022", "citra teks aksara Jawa", "ResNeXt pralatih", "citra karakter publik, kumpulan sendiri, augmentasi", "11 citra buku", "38,09%", "doi:10.1109/IES55876.2022.9888527"),
-    ("Kata/baris tanpa dipotong", "Yuhri dkk. 2026", "citra kata aksara Jawa", "CRNN-CTC", "15.000 citra sintetis", "1.500 citra sintetis", "0,29% (sintetis saja)", "doi:10.29407/trcqtt87"),
-    ("Kata/baris tanpa dipotong", "NusaAksara 2025", "baris nyata aksara Jawa", "PP-OCRv3 fine-tuned, GPT-4o, dll.", "lipatan data yang sama", "baris Jawa, 5 lipatan", "di atas 100%, semua model", "doi:10.18653/v1/2025.acl-long.1377"),
-    ("Kata/baris tanpa dipotong", "GlotOCR Bench 2026", "kalimat aksara Jawa hasil render", "14 sistem OCR/VLM pralatih", "-", "100 kalimat Jawa render", "di atas 5% pada setiap kalimat, semua sistem (CER dibatasi 100%, spasi diabaikan)", "arXiv:2604.12978"),
-    ("Aksara lain untuk bahasa Jawa (Pegon)", "Ruldeviyani dkk. 2024", "baris cetak Pegon nyata", "CTC-CRNN", "baris sintetis + Quran, lalu fine-tune pada separuh baris nyata", "30% baris sintetis + Quran; 4.112 baris cetak nyata dari 3 buku", "3% sintetis + Quran; 43% baris nyata sebelum fine-tune; 15% separuh lainnya sesudah fine-tune", "doi:10.1016/j.heliyon.2024.e35959"),
-    ("Penelitian ini", "Model usulan", "baris cetak aksara Jawa nyata", "CRNN-CTC, urutan visual", "sintetis saja, 297.504 sampel, 9 font", "NusaAksara: 308 baris cetak dan semua 745 baris; 1.859 baris Kajawen", "12,34% cetak; 20,31% semua baris; Kajawen 8,50% (spasi diabaikan)", "bagian 9, 17"),
+    ("Dewa dkk. 2018", "karakter tulisan tangan", NO, NO, NO, NO, NO, "doi:10.22146/ijccs.31144"),
+    ("Susanto dkk. 2023 (dua makalah)", "karakter tulisan tangan", NO, NO, NO, NO, NO, "doi:10.11591/ijece.v13i6.pp6629-6636, doi:10.11591/ijai.v12.i3.pp1448-1458"),
+    ("Fateah dkk. 2026", "karakter tulisan tangan", NO, NO, NO, NO, NO, "doi:10.11591/ijai.v15.i1.pp443-453"),
+    ("Kesaulya dkk. 2022", "citra teks", NO, YES, NO, NS, "38,09%", "doi:10.1109/IES55876.2022.9888527"),
+    ("Naufal dkk. 2024", "citra teks", NO, NS, NS, YES, NO, "doi:10.62527/joiv.8.3.2566"),
+    ("Widiarti dkk. 2026", "halaman cetak", NO, YES, NO, YES, NO, "doi:10.48084/etasr.15502"),
+    ("Hidayatullah dkk. 2024", "kata hasil render", YES, NO, YES, NS, NO, "Jurnal INTEK 7(2), 2024"),
+    ("Yuhri dkk. 2026", "kata hasil render", YES, NO, YES, NS, "0,29%", "doi:10.29407/trcqtt87"),
+    ("NusaAksara 2025", "baris", YES, YES, NO, YES, "di atas 100% untuk semua model", "doi:10.18653/v1/2025.acl-long.1377"),
+    ("GlotOCR Bench 2026", "kalimat hasil render", YES, NO, NA, NO, "di atas 5% pada setiap kalimat (CER dibatasi 100%, spasi diabaikan)", "arXiv:2604.12978"),
+    ("Ruldeviyani dkk. 2024 (Pegon)", "baris Pegon", YES, YES, NO, NO, "43% pada baris nyata, 15% sesudah fine-tune pada separuhnya", "doi:10.1016/j.heliyon.2024.e35959"),
+    ("Penelitian ini", "baris", YES, YES, YES, YES, "12,34% cetak; 20,31% semua baris; Kajawen segar 8,59% (spasi diabaikan)", "bagian 9, 19c"),
 ]
-show_rows(["kelompok", "karya", "masukan", "metode", "data latih", "data uji", "CER", "sumber"], [list(r) for r in SOTA])
+show_rows(["karya", "masukan", "tanpa dipotong", "cetak nyata di data uji", "tanpa citra nyata di data latih", "keluaran Latin", "CER", "sumber"],
+          [list(r) for r in SOTA])
+
+# Baris yang sama di paper: empat centang dan angka CER tiap karya harus sama dengan Tabel I di main.tex.
+tex = (REPO / "docs" / "paper_v4" / "main.tex").read_text(encoding="utf-8")
+block = tex[tex.index(r"\label{tab:sota}"):]
+block = block[block.index(r"\midrule"):block.index(r"\bottomrule")]
+paper_rows = [[c.strip() for c in line.rstrip("\\ ").split(" & ")] for line in block.splitlines() if line.count(" & ") == 6]
+mark = lambda c: {r"\checkmark": YES, "--": NO}.get(c, c)   # noqa: E731
+numbers = lambda c: sorted(re.findall(r"\d+(?:\.\d+)?", c.replace(",", ".").replace(r"$^{a}$", "").replace(r"$^{\dagger}$", "")))   # noqa: E731
+same = sum([mark(c) for c in p[2:6]] == list(n[2:6]) and (mark(p[6]) == NO) == (n[6] == NO) and numbers(p[6]) == numbers(n[6].split("(")[0] if n[0].startswith("GlotOCR") else n[6])
+           for p, n in zip(paper_rows, SOTA))
+print(f"\n{same} dari {len(SOTA)} baris sama dengan Tabel I di docs/paper_v4/main.tex ({len(paper_rows)} baris di paper)")
+assert len(paper_rows) == len(SOTA) == same, "Tabel I di paper dan daftar di sel ini tidak sejalan"
+full = [r[0] for r in SOTA if list(r[2:6]) == [YES] * 4]
+print("karya yang memenuhi keempat ciri:", ", ".join(full))
 ''')
 
 # ----------------------------------------------------------------------------------------------------------------------
