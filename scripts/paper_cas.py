@@ -37,7 +37,7 @@ HIGHLIGHTS = (
     "A visual-order CRNN-CTC recognizer feeds a rule-based syllable transliterator",
     "Training needs no real image: rendered lines in nine fonts imitate scanned print",
     "Real printed lines give 12.34% CER, while all 745 lines (20.31%) miss the 8% target",
-    "At equal budgets the data recipe lowers the printed-line CER from 89.51% to 15.97%",
+    "Fresh pages give 8.59%, which fine-tuning on 1,199 real lines lowers by 2.97 points",
 )
 ACCENTS = {"ê": r"\^e", "é": r"\'e", "è": r"\`e", "á": r"\'a", "ü": r"\"u", "Ł": r"\L{}"}
 
