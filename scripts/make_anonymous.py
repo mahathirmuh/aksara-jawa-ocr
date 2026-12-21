@@ -96,11 +96,13 @@ REPLACE: list[tuple[str, str]] = [
     (r"\bhendri\b", "anonymous"),
     (r"\bitsupport\b", "anonymous"),
     (r"Faculty of Intelligent Electrical and Informatics Technology,?\s*", ""),
+    (r"Department of Informatics(?: Engineering)?", TOKEN),
+    (r"Surabaya,?\s*60111", TOKEN),
     (r"Institut Teknologi Sepuluh Nopember(?:\s*\(ITS\))?", TOKEN),
     (r"Sepuluh Nopember", TOKEN),
     (r"Dhayu Intan Nareswari|Mahathir Muhammad|Dwi Sunaryono|Bilqis Amaliah|Wawan Firgiawan", TOKEN),
     (r"mahathirmuh|DhayuIntan", TOKEN),
-    (r"\b(?:Nareswari|Mahathir|Dhayu|Sunaryono|Amaliah|Bilqis|Firgiawan|Affandi)\b", TOKEN),
+    (r"\b(?:Nareswari|Mahathir|Dhayu|Sunaryono|Amaliah|Bilqis|Firgiawan|Affandi)\b", TOKEN),    (r"(?<=ANONYMIZED, )Surabaya", TOKEN),  # sisa afiliasi sesudah nama lembaga diganti
 ]
 
 # Pola kebocoran yang dipindai sesudah penggantian (teks, nama jalur, dan bait biner). Hanya huruf, angka, titik,
@@ -109,8 +111,13 @@ LEAK = [
     r"nareswari", r"mahathir", r"dhayu", r"sunaryono", r"amaliah", r"bilqis", r"firgiawan", r"affandi",
     r"wawan firgiawan", r"dwi\.syn", r"its\.ac\.id", r"sepuluh nopember", r"giga-rtx5090", r"s2_giga",
     r"mti-aiproject", r"mti-pc-122", r"\bhendri\b", r"itsupport", r"metodologi_penelitian",
-    r"\bMuhammad\b",
+    r"\bMuhammad\b", r"surabaya", r"department of informatics",
 ]
+
+# Kata yang sah muncul sebagai contoh bahasa (bukan afiliasi): pola LEAK -> berkas yang dikecualikan.
+LEAK_ALLOWED = {
+    "surabaya": {"web/tests/Feature/TerjemahanTest.php", "web/tests/Unit/AksaraWriterTest.php", "web/tools/dictionaries.py"},
+}
 
 
 def extra_terms() -> list[str]:
@@ -175,6 +182,7 @@ def scan(tree: Path, extra: list[str] | None = None) -> list[tuple[str, list[str
         hits = [p.pattern for p in pats if p.search(rel)]
         if path.is_file():
             hits += leaks_in_bytes(path.read_bytes(), pats)
+        hits = [h for h in hits if rel not in LEAK_ALLOWED.get(h, ())]
         if hits:
             found.append((rel, sorted(set(hits))))
     return found
@@ -209,7 +217,7 @@ def write_zip(tree: Path, target: Path, prefix: str) -> None:
                 z.writestr(info, path.read_bytes())
 
 
-README_SECTION = re.compile(r"## Penulis dan sitasi\n.*?(?=\n## )", re.S)
+README_SECTION = re.compile(r"## Penulis dan sitasi\r?\n.*?(?=\r?\n## )", re.S)  # git archive di Windows: CRLF
 
 
 def build_anon(files: dict[str, bytes], extra: list[str]) -> tuple[Path, list[str], list[str]]:

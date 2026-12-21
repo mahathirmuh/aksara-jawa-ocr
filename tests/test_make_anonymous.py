@@ -53,3 +53,14 @@ def test_exclusions():
     assert not ma.excluded("src/model.py", ma.EXCLUDE)
     assert ma.excluded("docs/paper_cas_v2/18_dec_2026/blind/01_cover_letter.pdf", ma.EXCLUDE_NONBLIND)
     assert not ma.excluded("docs/paper_v4/main.tex", ma.EXCLUDE_NONBLIND)
+
+
+def test_readme_section_crlf_and_affiliation():
+    """git archive di Windows menghasilkan CRLF: bagian penulis README tetap harus terbuang, dan sisa afiliasi
+    (Department of Informatics, Surabaya 60111) tidak boleh lolos; Surabaya sebagai kata contoh tetap."""
+    text = ("## Penulis dan sitasi\r\n\r\nX; Department of Informatics, Institut Teknologi Sepuluh Nopember, Surabaya.\r\n"
+            "\r\n## Isi\r\n")
+    assert "Surabaya" not in ma.README_SECTION.sub("## Penulis\n", text)
+    aff = ma.anonymize_text("Department of Informatics, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111")
+    assert "Surabaya" not in aff and "Informatics" not in aff
+    assert "Surabaya" in ma.anonymize_text("Aku lunga menyang Surabaya karo Bima")
