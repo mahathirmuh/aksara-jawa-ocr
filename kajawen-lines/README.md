@@ -1,8 +1,8 @@
 # Kajawen lines: a printed Javanese-script line test set
 
 1,859 line images of printed Javanese script (*aksara Jawa*) with Unicode labels, cut from 44 pages of the Javanese
-magazine *Kajawen* (1927–1928, 22 issues). This folder is part of the repository of the paper *Printed Javanese Script
-Recognition with a CRNN–CTC Model Trained Entirely on Synthetic Line Images*
+magazine *Kajawen* (1927–1928, 22 issues). This folder is part of the repository of the paper *Visual-Order CRNN-CTC
+Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data*
 (<https://github.com/mahathirmuh/aksara-jawa-ocr>), and the set was built as its fresh test set. Every model in the paper
 read it once, after development had ended.
 
@@ -199,6 +199,12 @@ often wrong (`out/rep_seeds/summary_fase19_draft.md` in the repository, `python 
   (<https://wikisource.org/wiki/Category:Kajawen>); the revision of each page is listed in `data/manifest.json` and
   `source/wikitext.json`.
 - Code in `code/`: see `LICENSE`.
+
+## Citation
+
+Nareswari, D. I., Muhammad, M., Sunaryono, D., Amaliah, B., & Firgiawan, W. (2026). *Visual-Order CRNN-CTC Recognition and
+Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data* [Manuscript submitted for
+publication]. Department of Informatics, Institut Teknologi Sepuluh Nopember. See also `CITATION.cff` at the repository root.
 
 ## Running the code
 

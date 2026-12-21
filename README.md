@@ -29,6 +29,12 @@ membuat murda dan adeg-adeg mulai terbaca (recall 0% → 50% pada baris nyata) t
 sehingga tidak mengubah G3 (21,18%). Sisa galat sekarang hampir seluruhnya salah baca bentuk aksara cetak. Rincian,
 keputusan desain, dan riwayat eksperimen ada di [`CLAUDE.md`](CLAUDE.md); rencana fase di [`PLAN.md`](PLAN.md).
 
+## Penulis dan sitasi
+
+Dhayu Intan Nareswari, Mahathir Muhammad, Dwi Sunaryono (penulis korespondensi), Bilqis Amaliah, Wawan Firgiawan;
+Department of Informatics, Institut Teknologi Sepuluh Nopember (ITS), Surabaya. Sitasi dalam format mesin ada di
+[`CITATION.cff`](CITATION.cff); metadata arsip Zenodo di [`.zenodo.json`](.zenodo.json).
+
 ## Isi
 
 | Folder | Isi |

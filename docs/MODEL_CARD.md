@@ -75,5 +75,5 @@ unproofread Wikisource transcriptions split by an aligner. One reader of Javanes
 
 ## Citation
 
-Nareswari, D. I., Muhammad, M., Sunaryono, D., Amaliah, B. "Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for
+Nareswari, D. I., Muhammad, M., Sunaryono, D., Amaliah, B., Firgiawan, W. "Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for
 Printed Javanese Script Lines Using Synthetic Training Data" (manuscript, 2026). Repository: https://github.com/mahathirmuh/aksara-jawa-ocr

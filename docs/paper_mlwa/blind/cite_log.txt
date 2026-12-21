@@ -1,0 +1,29 @@
+citet  Dewa et al.~\cite{dewa2018} (2018)
+citet  Susanto et al.~\cite{susanto2023ijece,susanto2023ijai} (2023)
+citet  Fateah et al.~\cite{fateah2026} (2026)
+citet  Kesaulya et al.~\cite{kesaulya2022} (2022)
+citet  Naufal et al.~\cite{naufal2024} (2024)
+citet  Widiarti et al.~\cite{widiarti2026} (2026)
+citet  Hidayatullah et al.~\cite{hidayatullah2024} (2024)
+citet  Yuhri et al.~\cite{yuhri2026} (2026)
+citet  Ruldeviyani et al.~\cite{ruldeviyani2024} (2024)
+citet  Naufal et al.~\cite{naufal2024}
+citet  Widiarti et al.~\cite{widiarti2026}
+citeyr Holley's summary~\cite{holley2009}
+citeyr Holm's method~\cite{holm1979}
+citet  Fateah et al. ... ~\cite{fateah2026}
+citet  Susanto et al. ... ~\cite{susanto2023ijai}
+citet  Kesaulya et al. ... ~\cite{kesaulya2022}
+citet  Naufal et al. ... ~\cite{naufal2024}
+citet  Widiarti et al. ... ~\cite{widiarti2026}
+citet  Kesiman et al. ... ~\cite{kesiman2018}
+citet  Naufal et al. ... ~\cite{naufal2024}
+citet  Gupta et al. ... ~\cite{gupta2016}
+citet  Kesiman et al. ... ~\cite{kesiman2018}
+citet  Widiarti and Pulungan ... ~\cite{widiarti2020}
+citet  Nevin et al. ... ~\cite{nevin2024}
+citet  Nguyen et al. ... ~\cite{nguyen2022}
+citet  Neudecker et al. ... ~\cite{neudecker2021}
+citet  Dror et al. ... ~\cite{dror2018}
+citet  Hidayatullah et al. ... ~\cite{hidayatullah2024}
+citet  Yuhri et al. ... ~\cite{yuhri2026}

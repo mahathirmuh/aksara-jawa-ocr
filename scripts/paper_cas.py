@@ -28,7 +28,9 @@ BIB = TARGET / "refs.bib"                         # ditulis tangan (BibTeX), BUK
 TITLE = ("Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines "
          "Using Synthetic Training Data")
 SHORT_TITLE = "CRNN-CTC recognition and transliteration of printed Javanese script lines"
-AUTHORS = ("Dhayu Intan Nareswari", "Mahathir Muhammad", "Dwi Sunaryono", "Bilqis Amaliah")
+AUTHORS = ("Dhayu Intan Nareswari", "Mahathir Muhammad", "Dwi Sunaryono", "Bilqis Amaliah", "Wawan Firgiawan")
+AFFILIATION = ("Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, "
+               "Institut Teknologi Sepuluh Nopember (ITS)")
 CORRESPONDING = ("Dwi Sunaryono", "dwi.syn@its.ac.id")
 # Sorotan: tiga sampai lima butir, masing-masing paling banyak 85 karakter (aturan Elsevier). Mengikuti abstrak:
 # tiga butir metode yang diusulkan, lalu hasil utama dan satu pendukung. Semua angkanya ada di abstrak.
@@ -126,8 +128,9 @@ def title_block(front: dict) -> str:
         if name == CORRESPONDING[0]:
             out += [r"\cormark[1]", rf"\ead{{{CORRESPONDING[1]}}}"]
         out.append("")
-    out += [r"\affiliation[1]{organization={Department of Informatics Engineering, Institut Teknologi Sepuluh Nopember},",
-            r"            city={Surabaya},", r"            postcode={60111},", r"            country={Indonesia}}", "",
+    out += [rf"\affiliation[1]{{organization={{{AFFILIATION}}},",
+            r"            addressline={Kampus ITS Sukolilo, Jl. Raya ITS, Keputih, Sukolilo},",
+            r"            city={Surabaya},", r"            postcode={60111},", r"            state={East Java},", r"            country={Indonesia}}", "",
             r"\cortext[1]{Corresponding author}", "", r"\begin{abstract}", front["abstract"], r"\end{abstract}", "",
             r"\begin{highlights}", *[rf"\item {h}" for h in HIGHLIGHTS], r"\end{highlights}", "",
             r"\begin{keywords}", " \\sep ".join(front["keywords"]), r"\end{keywords}", "", r"\maketitle", ""]

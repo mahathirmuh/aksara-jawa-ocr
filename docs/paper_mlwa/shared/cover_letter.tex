@@ -1,0 +1,61 @@
+% DIBANGKITKAN oleh scripts/paper_mlwa.py. Surat pengantar (sama untuk versi blind dan non-blind).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm,top=1.8cm,bottom=1.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={}, pdfauthor={}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\pagestyle{empty}
+\begin{document}
+\begin{flushleft}
+Dr. Dwi Sunaryono\\
+Department of Informatics, Institut Teknologi Sepuluh Nopember\\
+Surabaya 60111, Indonesia\\
+Email: dwi.syn@its.ac.id
+\end{flushleft}
+
+21 December 2026
+
+Editor-in-Chief\\
+Machine Learning with Applications
+
+Dear Editor-in-Chief:
+
+I wish to submit an original research paper entitled \textit{Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data} for consideration for publication in Machine Learning with Applications.
+
+The paper addresses a practical problem in digitizing written heritage. Most printed Javanese script exists only as images,
+which search systems, translation systems and readers who do not know the script cannot use, and labeled real lines for
+training are scarce. We propose a segmentation-free pipeline from a line image to Latin text that needs no real image for
+training. A CRNN-CTC recognizer, trained on lines rendered in visual order with nine fonts, random syllable spacing,
+standard spelling and degradations that imitate scanned print, feeds a rule-based syllable transliterator. Scoring each
+real line both in script and in Latin letters separates recognition errors from transliteration errors. On the 308 printed
+lines of the NusaAksara development benchmark, the character error rate (CER) is 12.34\% in script and 19.30\% in Latin
+letters. On fresh pages of a 1927--1928 magazine, the 1,758 lines kept by a label aligner give 8.59\% (spaces ignored), and
+fine-tuning on 1,199 real lines of other pages lowers this by 2.97 points against matched controls. Over three seeds at
+equal budgets, the data recipe lowers the printed-line CER from 89.51\% to 15.97\%.
+
+The study fits the scope of Machine Learning with Applications as an application paper in computer vision and natural language processing: it
+shows how machine learning solves a practical problem for a low-resource script and gives a data and evaluation recipe
+that others can replicate. NusaAksara is treated as a development benchmark, and the fresh magazine pages serve as the
+untouched test. Findings that do not establish an advantage are reported with their uncertainty, including the all-line
+CER of 20.31\% that misses the 8\% target set beforehand, the small and sign-changing difference between visual and
+logical order, and the competitive result of the kraken toolkit trained on the same data. A supplementary file gives the
+training details, the label checks and the additional results.
+
+The manuscript is original, has not been published before, and is not under consideration elsewhere. All authors have
+approved the submission and declare no competing interests. The use of generative AI during the research and the writing
+is disclosed in the manuscript. Code, the recognizer weights and the two released magazine line sets with their labels are
+available through the repositories named under Data availability, and the anonymized manuscript refers to anonymized copies
+of the code repository and of the archived release. The NusaAksara images are used under their non-commercial license and
+are not redistributed.
+
+Thank you for your consideration. I look forward to hearing from you.
+
+Sincerely,
+
+Dr. Dwi Sunaryono\\
+Corresponding Author\\
+Department of Informatics, Institut Teknologi Sepuluh Nopember\\
+dwi.syn@its.ac.id
+\end{document}

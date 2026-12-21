@@ -1,0 +1,530 @@
+% Supplementary material, body only. Wrapped by a cas-sc document that numbers sections, tables and figures with the
+% prefix S and defines \coderepo{} and \datarecord{}. No author, institution, host or account names may appear here.
+
+% =====================================================================
+\section{Model and Training Details}
+\label{sec:s-model}
+
+\subsection{Architecture}
+\label{sec:s-arch}
+Table~\ref{tab:s-arch} lists the layers of the recognizer. Every convolution has a $3\times3$ kernel with padding 1, no bias, batch normalization and a rectified linear unit. Only the first two pooling layers reduce the width, so one output frame covers four input columns and the number of frames is a quarter of the image width. The height of 96 pixels leaves three rows after five poolings, and the projection flattens these rows with the 256 channels into one vector per frame. We kept this height, rather than the 32 pixels common for Latin text, because a stacked \textit{pasangan} below a letter and a sign above it need vertical room. The output layer has 93 classes, the CTC blank at index 0 and 92 characters. The model has 4,590,909 parameters.
+
+\begin{table}[pos=!htbp]
+\caption{Layers of the recognizer for an input of height 96 and width $W$}
+\label{tab:s-arch}
+\centering
+\footnotesize
+\begin{tabular}{lll}
+\hline
+\textbf{Block} & \textbf{Layers} & \textbf{Output (channels $\times$ height $\times$ width)} \\
+\hline
+1 & conv 32, max-pool $2\times2$ & $32 \times 48 \times W/2$ \\
+2 & conv 64, max-pool $2\times2$ & $64 \times 24 \times W/4$ \\
+3 & conv 128, conv 128, max-pool $2\times1$ & $128 \times 12 \times W/4$ \\
+4 & conv 256, conv 256, max-pool $2\times1$ & $256 \times 6 \times W/4$ \\
+5 & conv 256, max-pool $2\times1$ & $256 \times 3 \times W/4$ \\
+Projection & linear $768 \rightarrow 256$ per frame & $W/4$ frames of 256 \\
+Sequence & two BiLSTM layers, 256 units per direction & $W/4$ frames of 512 \\
+Output & linear $512 \rightarrow 93$ & $W/4$ frames of 93 \\
+\hline
+\end{tabular}
+\tablenote{Parameters: 1,913,568 in the convolutions and the projection, 2,629,632 in the BiLSTM and 47,709 in the output layer (4,590,909 in total).}
+\end{table}
+
+\subsection{Optimization and Batching}
+\label{sec:s-optim}
+All runs use AdamW with a weight decay of $10^{-4}$, a one-cycle learning-rate schedule that warms up over the first 10\% of the planned steps, the CTC loss with the blank at index 0 and \texttt{zero\_infinity} enabled, and gradient clipping at a norm of 5. A batch holds 32 lines. Lines are grouped by length before batching, so that a batch holds lines of similar width and little padding. When the batch size times the width of the widest image exceeds 64,000 columns, the batch is split and its gradients are accumulated with weights proportional to the size of each part, which reproduces the gradient of the full batch except for the batch-normalization statistics. This limit kept the memory of the integrated GPU below its shared budget.
+
+The BiLSTM receives packed sequences whose lengths come from the original image widths, both in training and in batched evaluation. Without packing, the padding frames of shorter lines are never supervised by CTC, and a model trained that way emitted spurious punctuation at the end of a line when lines were read one at a time. Packing cost about 20\% of training speed on the integrated GPU (138 against 117~ms per sample). Every image is scaled to a height of 96 pixels and its contrast is normalized per image, with the median gray level mapped to background and the first percentile mapped to ink. Without this step a model whose training background was always pure white fell from a CER of 0.9\% to 74.5\% when the paper was gray.
+
+\subsection{Training History of the Proposed Recognizer}
+\label{sec:s-chain}
+The proposed recognizer was trained in seven stages, each starting from the weights of the previous stage (Table~\ref{tab:s-chain}). Each stage started a new one-cycle schedule. In total the stages ran 9,298 steps on 297,504 samples drawn from 64,595 distinct corpus lines, which is 6.9\% of the training split. The base stage drew its lines from a pool of 50,000 training lines and the later stages from a pool of 100,000 lines, always with seed 0. The validation lines that monitored training were rendered with the two core fonts without degradation.
+
+\begin{table*}[pos=!htbp]
+\caption{Training stages of the proposed recognizer}
+\label{tab:s-chain}
+\centering
+\footnotesize
+\begin{tabular}{llrp{9.6cm}}
+\hline
+\textbf{Stage} & \textbf{Starts from} & \textbf{Steps} & \textbf{Change relative to the previous stage} \\
+\hline
+1 & random weights & 1,500 & Two core fonts, no degradation. Stopped when the clean validation CER fell below 0.5\% (0.376\%). \\
+2 & stage 1 & 500 & Twelve degradations with probability 0.5 each, space removal with probability 0.5, learning rate $5\times10^{-4}$. The planned 1,500 steps stopped at about 950 steps when the GPU ran out of memory, and the checkpoint of step 500 was continued. \\
+3 & stage 2 & 1,298 & Eight additional fonts (ten fonts). Stopped by a time budget of three hours. \\
+4 & stage 3 & 1,500 & Same data settings, learning rate $3\times10^{-4}$. Run in three processes that resumed at steps 500 and 884. \\
+5 & stage 4 & 1,500 & Syllable spacing with probability 0.5 and an extra gap of up to 0.3~em. \\
+6 & stage 5 & 1,500 & Standard spelling with probability 0.5. \\
+7 & stage 6 & 1,500 & Font fixes: fonts whose \textit{pasangan} do not stack in the training environment are left out (nine fonts), and a font that draws two different sequences alike is replaced for that line. \\
+\hline
+\end{tabular}
+\tablenote{Stages 5 to 7 keep the learning rate of stage 4. The official checkpoint is the last checkpoint of stage 7 (greedy CER: G1 0.23\%, G2 0.72\%, 20.31\% on all 745 NusaAksara lines and 12.34\% on the 308 printed lines).}
+\end{table*}
+
+\subsection{Replication, Comparison and Fine-Tuning Runs}
+\label{sec:s-runs}
+Table~\ref{tab:s-runs} lists the runs of the fourth to sixth scenarios. All arms of the three-seed design continue from one base checkpoint for 3,000 steps on 100,000 lines at a learning rate of $5\times10^{-4}$ with six render workers, and they differ from the full recipe in one factor only. Every final checkpoint read each evaluation set on which it is reported once, and no model, setting or checkpoint was selected from these readings.
+
+\begin{table*}[pos=!htbp]
+\caption{Runs of the replication, comparison and fine-tuning experiments}
+\label{tab:s-runs}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllp{7.8cm}}
+\hline
+\textbf{Run} & \textbf{Seeds} & \textbf{Starts from} & \textbf{Recipe and length} \\
+\hline
+Base & 0 & random weights & Two core fonts, no degradation, at most 3,000 steps, stop below 0.5\% clean validation CER (stopped at 1,500 steps, 0.43\%). \\
+Full recipe & 1, 2, 3 & base & Recipe of the proposed recognizer, 3,000 steps. \\
+No extra fonts & 1, 2, 3 & base & Full recipe with the two core fonts only. \\
+No syllable spacing & 1, 2, 3 & base & Full recipe without extra syllable gaps. \\
+No standard spelling & 1, 2, 3 & base & Full recipe without the spelling rewrite. \\
+No scan-like degradations & 1, 2, 3 & base & Eight degradations, without tight crop, stroke width, binarization and speckle. \\
+No space removal & 1, 2, 3 & base & Full recipe with every word space kept. \\
+None of the factors & 1, 2, 3 & base & Data of the base run with the steps and schedule of the full recipe. \\
+Logical-order base & 0 & random weights & Base recipe on Unicode logical order (stopped at 1,750 steps, 0.28\%). \\
+Logical order & 1, 2, 3 & logical-order base & Full recipe on Unicode logical order. \\
+Attention base & 0 & random weights & Base recipe, 3,000 steps without reaching 0.5\% (94.7\% validation CER). \\
+Attention, full recipe & 1, 2, 3 & attention base & Full recipe, 3,000 steps. \\
+kraken base & 0 & random weights & Base recipe in the kraken trainer (stopped at 1,500 steps, 0.47\%). \\
+kraken, full recipe & 1, 2, 3 & kraken base & Full recipe, 3,000 steps, last weights evaluated. \\
+kraken stride 4 base & 0 & random weights & As kraken base with a width stride of 4 (stopped at 1,250 steps, 0.48\%). \\
+kraken stride 4, full recipe & 1, 2, 3 & stride-4 base & Full recipe, 3,000 steps. \\
+Fine-tuned & 1, 2, 3 & proposed recognizer & 1,000 steps, full recipe mixed with 1,199 real lines repeated 10 times, learning rate $2\times10^{-4}$. \\
+Control & 1, 2, 3 & proposed recognizer & The same without real lines. \\
+Fine-tuned, issues held out & 1, 2, 3 & proposed recognizer & As fine-tuned with 649 real lines from eight issues. \\
+\hline
+\end{tabular}
+\tablenote{Validation of the fine-tuning runs: 660 real lines of seven issues, evaluated every 100 steps; the checkpoint with the lowest validation CER is kept. Best checkpoints: steps 1,000, 800 and 900 for the fine-tuned seeds and step 1,000 for every control. All runs of this table were trained with 32-bit floating-point kernels.}
+\end{table*}
+
+\subsection{Comparison Recognizers}
+\label{sec:s-comparison}
+For kraken~\citep{kiessling2019} we kept everything that belongs to the toolkit: the default network of its training command (line height 120, width stride 8, three BiLSTM layers of 200 units), AdamW with a constant learning rate of $10^{-3}$, gradient clipping at 1.0, its preprocessing (center-line normalization, padding of 16 pixels and inversion), greedy decoding, NFC labels in logical order, and training on every line with \texttt{zero\_infinity}. The training lines came from the same generator as for the CRNN, rendered on demand through a dataset class plugged into the original trainer, with batches of 32. Before training we counted frames per label symbol on 3,000 training lines of the full recipe. With a width stride of 8 the median was 2.93 frames per symbol (first percentile 1.42), 0.07\% of the lines did not fit the CTC alignment and 2.00\% had fewer than 1.5 frames per symbol. With a width stride of 4 the median was 5.89 (first percentile 2.85) and every line fitted, which motivated the second kraken arm. Both arms first memorized 32 training lines (CER 0.21\% and 0.14\% after 350 steps) before the full runs started.
+
+The Transformer encoder with CTC keeps the convolutions and the projection of the CRNN and replaces the BiLSTM by four pre-norm encoder layers with four heads, a feed-forward width of 768 and a key padding mask, which gives 4,571,709 parameters against 4,590,909. It was trained through the same seven stages with the arguments of each CRNN stage, one run per stage. Table~\ref{tab:s-transformer} compares both after each stage. The gap opens when the extra fonts arrive and narrows once syllable spacing is added. The attention encoder-decoder uses the same convolutional front end, two Transformer encoder layers and two autoregressive decoder layers ($d = 256$, four heads, feed-forward width 768), reads logical order directly and was trained with cross-entropy and label smoothing of 0.1. It needed 3,000 steps instead of 1,000 to memorize 32 training lines (0.28\% CER).
+
+\begin{table}[pos=!htbp]
+\caption{Transformer encoder with CTC against the BiLSTM after each training stage}
+\label{tab:s-transformer}
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{2}{c}{\textbf{Clean validation CER (\%)}} & \multicolumn{2}{c}{\textbf{Printed lines}} \\
+\textbf{After stage} & \textbf{Transformer} & \textbf{BiLSTM} & \textbf{CER (\%), T / B} & \textbf{$\Delta$ [95\% CI]} \\
+\hline
+1 & 5.84 & 0.38 & 80.2 / 82.2 & $-2.00$ [$-4.97$, $+1.03$] \\
+3 & 0.60 & 0.24 & 40.7 / 34.8 & $+5.89$ [$+3.97$, $+7.96$] \\
+4 & 0.41 & 0.22 & 37.3 / 27.5 & $+9.75$ [$+7.82$, $+11.59$] \\
+5 & 0.37 & 0.23 & 16.2 / 13.8 & $+2.40$ [$+1.55$, $+3.18$] \\
+6 & 0.35 & 0.17 & 14.2 / 12.6 & $+1.58$ [$+0.55$, $+2.55$] \\
+7 & 0.28 & 0.17 & 14.11 / 12.34 & $+1.77$ [$+1.14$, $+2.35$] \\
+\hline
+\end{tabular}
+\tablenote{Printed lines: the 308 printed NusaAksara lines, Transformer (T) and BiLSTM (B). $\Delta$: Transformer minus BiLSTM in points with a 95\% page-bootstrap CI. One run per stage and architecture.}
+\end{table}
+
+% =====================================================================
+\section{Training Data}
+\label{sec:s-data}
+
+\subsection{Corpus}
+\label{sec:s-corpus}
+The text comes from the Javanese Wikipedia snapshot of 1 November 2023 in its Parquet release~\citep{wikimedia}, with 70,923 articles and 493,499 distinct words, of which 484,782 form valid Javanese-script words after transliteration. The transliterator honocoroko~\citep{honocoroko} (version 1.4.0, independent vowel letters disabled) converts the Latin text word by word. We patched two systematic faults: it left word-final consonants without \textit{pangkon}, so that \textit{taun} became a sequence without the vowel killer, and it split the digraphs \textit{th}, \textit{dh}, \textit{ng} and \textit{ny} when no \textit{a} followed them. The round-trip filter cannot catch the digraph fault, because the reverse direction made the same mistake. Of 1,158,012 candidate lines of 20 to 80 code points, 1,109,569 (95.82\%) return to Latin with at most 5\% character error. After 80,492 duplicates were removed and 5,280 lines were added to give each rare code point at least 100 training lines, the corpus has 1,034,357 lines. It is split by article into 931,958 training, 51,756 validation and 50,643 test lines, with no shared line across parts. Table~\ref{tab:s-length} gives the distribution of line lengths. The tokenizer maps every corpus line to codes and back without a single difference.
+
+\begin{table}[pos=!htbp]
+\caption{Line lengths of the corpus in code points}
+\label{tab:s-length}
+\centering
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\hline
+\textbf{Length} & 20--29 & 30--39 & 40--49 & 50--59 & 60--69 & 70--79 \\
+\textbf{Lines} & 279,814 & 219,540 & 179,150 & 149,310 & 125,466 & 81,077 \\
+\hline
+\end{tabular}
+\end{table}
+
+Forty-four rare code points (the capital-style and aspirated consonants, independent vowels, \textit{pa cerek}, \textit{nga lelet} and rare punctuation such as \textit{pada adeg-adeg}) occur in exactly 100 training lines each, which is about 0.011\% of the training split. A run on a pool of 100,000 lines therefore meets each of them about 11 times.
+
+\subsection{Visual Order}
+\label{sec:s-visual}
+The set of pre-base signs was derived from HarfBuzz~\citep{harfbuzz} rather than written by hand. Every syllable of the corpus was shaped in three fonts, and a sign counts as pre-base when the shaper places it before its base letter in most of its occurrences. \textit{Taling} (U+A9BA) and \textit{dirga mure} (U+A9BB) are placed first in 100\% of their occurrences, \textit{cakra} in 2.6\% and \textit{suku} in 0.01\%. A per-pattern rule that followed the majority within each combination of signs failed the round trip on about 144,000 lines, because the fonts place \textit{cakra} inconsistently under different \textit{pasangan}. The canonical visual order therefore moves only the two pre-base signs to the start of their syllable and keeps every other code point in logical order.
+
+\subsection{Fonts}
+\label{sec:s-fonts}
+Table~\ref{tab:s-fonts} lists the fonts. Every candidate font had to pass four automatic checks before use: tables for OpenType substitution and positioning, glyphs for the character set, \textit{pasangan} that stack under the previous letter, and \textit{wulu} drawn above \textit{ka}. A font that carries only Graphite tables renders without error but without stacked \textit{pasangan}, and the checks flag it. The fonts were also inspected visually on contact sheets of test cases. Fourteen catalog fonts were examined: eight were used, four looked doubtful and were not used, and two failed because \textit{wulu} and \textit{layar} were shifted to the left of the letter.
+
+\begin{table*}[pos=!htbp]
+\caption{Fonts used to render training and test lines}
+\label{tab:s-fonts}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llllcl}
+\hline
+\textbf{Font} & \textbf{Source} & \textbf{License} & \textbf{Role} & \textbf{Space / \textit{ka}} & \textbf{SHA-256 (first 12)} \\
+\hline
+Noto Sans Javanese Regular & \citet{noto} & OFL 1.1 & training, val. & 0.21 & 8ca6f3ffc435 \\
+Tuladha Jejeg OT & \citet{tuladha} & OFL 1.1 & training, val. & 0.18 & fc4d4e75fadd \\
+abmAksaJawa Regular & \citet{aksaradinusantara} & not stated & training & 0.10 & ad4d61c36bb7 \\
+abmAksaJawa Bold & \citet{aksaradinusantara} & not stated & training & 0.10 & cc11dda2ff79 \\
+ARDemak Regular & \citet{aksaradinusantara} & not stated & training & 0.14 & 496ea9b13f24 \\
+BasaJan & \citet{aksaradinusantara} & not stated & stages 3--6 only & 0.35 & e2dfa358a4b5 \\
+CarakanJawa & \citet{aksaradinusantara} & not stated & training & 0.21 & de400e07419f \\
+GumregahNew & \citet{aksaradinusantara} & not stated & training & 0.00 & c0bf3a990648 \\
+NewKramawirya & \citet{aksaradinusantara} & not stated & training & 0.17 & 5923ba083cf5 \\
+nykNgayogyanJejeg & \citet{aksaradinusantara} & not stated & training & 0.21 & 154e494af4ff \\
+Javanese Text & \citet{javanesetext} & no redistribution & test (G1, G2) & 0.21 & -- \\
+\hline
+\end{tabular}
+\tablenote{Space / \textit{ka}: width of the space divided by the width of the letter \textit{ka} at 64 pixels. The catalog fonts are not redistributed. Val.: the validation lines that monitor training, rendered with the two core fonts only.}
+\end{table*}
+
+Three properties of the catalog fonts affect the labels. In the environment that trained the proposed recognizer, BasaJan was rendered without its substitutions, so its \textit{pasangan} stood next to the letter with a visible \textit{pangkon} (width of \textit{ka}--\textit{pangkon}--\textit{ka} 2.56 times the width of \textit{ka}, against 1.00 to 1.39 for the other fonts). Its label still matched the image, but the shape was untypical, so the font fixes of stage 7 leave out every font whose ratio exceeds 1.8. NewKramawirya draws \textit{pada lungsi} after \textit{pangkon} with the glyph of \textit{pada lingsa}, so a line that contains this sequence is rendered with another font. CarakanJawa lacks the letter O (U+A98E). From stage 4 on, fonts whose word space is narrower than 0.12 of \textit{ka} (GumregahNew and both abmAksaJawa fonts) always drop the spaces from text and label, because a nearly invisible space would leave a space in the label that the image does not show. The held-out font Javanese Text shares the advance widths of CarakanJawa on 72 of 73 letters, digits and section signs, and the median overlap of their glyph shapes is 0.86, so the two belong to one type family and G1 and G2 measure generalization partly within that family.
+
+\subsection{Text Treatments}
+\label{sec:s-text}
+Three treatments change the text of a training line before it is rendered, and each changes the image and the label in the same way. Standard spelling rewrites the simplified spelling of the corpus transliterator with five rules (Table~\ref{tab:s-spelling}). On 4,609 dictionary words the rules agreed in every case with an independent rule-based writer whose standard spelling matches the dictionary spelling of 97.4\% of the lemmas. A rule is skipped when the chosen font has no glyph for its result, and a rewritten line that is not well formed or fails the tokenizer round trip is discarded. When a font draws both spellings of a rule identically, the standard spelling is always used for that rule. On 100,000 training lines with the probability set to one, 37.1\% of the lines change.
+
+\begin{table}[pos=!htbp]
+\caption{Standard-spelling rules applied to training lines}
+\label{tab:s-spelling}
+\centering
+\footnotesize
+\begin{tabular}{p{2.8cm}p{2.6cm}r}
+\hline
+\textbf{Corpus spelling} & \textbf{Standard spelling} & \textbf{Lines changed} \\
+\hline
+\textit{na} + \textit{pangkon} before \textit{ca} or \textit{ja} within a word & \textit{nya} + \textit{pangkon} & 8.0\% \\
+\textit{ra} + \textit{pepet}, not after \textit{pangkon} & \textit{pa cerek} & 8.3\% \\
+\textit{la} + \textit{pepet}, not after \textit{pangkon} & \textit{nga lelet} & 8.2\% \\
+\textit{cakra} + \textit{pepet} & \textit{keret} & 3.4\% \\
+digit run & enclosed in \textit{pada pangkat} & 15.7\% \\
+\hline
+\end{tabular}
+\tablenote{Share of 100,000 training lines that each rule changes when it is always applied.}
+\end{table}
+
+Syllable spacing renders the line syllable by syllable. The positions come from the layout of the whole line, so without an extra gap the image equals the ordinary rendering in nine of eleven fonts and differs by less than 0.2\% of the ink in the other two. With probability 0.5 a line receives one extra gap, drawn uniformly between 0 and 0.3~em, after every syllable, so a word space becomes the font's space plus twice the gap. Space removal deletes every word space from text and label with probability 0.5, and the narrow-space rule above raises the share of training lines without spaces to about two thirds.
+
+\subsection{Degradations}
+\label{sec:s-augment}
+Table~\ref{tab:s-augment} lists the twelve degradations of the training recipe in the order in which they are applied. Each one is applied independently with probability 0.5. Strengths are scaled by the image height relative to 96 pixels where the table says so. Because the tight crop follows the margin, about half of the training images are cropped to the ink and about a quarter carry a wide margin. Gate G2 uses eight of these operations (margin, rotation, elastic distortion, contrast, paper texture, blur, sensor noise and JPEG compression) on every line with probability 1, and this definition is kept fixed so that G2 stays comparable across runs.
+
+\begin{table*}[pos=!htbp]
+\caption{Degradations of the training recipe}
+\label{tab:s-augment}
+\centering
+\footnotesize
+\begin{tabular}{lp{5.6cm}p{7.2cm}}
+\hline
+\textbf{Operation} & \textbf{Imitates} & \textbf{Parameters} \\
+\hline
+Margin & loose line crops & white border: top and bottom up to $h/4$, left and right up to $h/2$ \\
+Tight crop & crops cut to the ink & crop to the ink box, then trim up to 4\% of the ink height at top and bottom, sides up to $h/40$ \\
+Rotation & skewed baseline & angle uniform in $[-1.5^\circ, +1.5^\circ]$ \\
+Elastic distortion & wavy paper, uneven print & smooth displacement field, amplitude 0.5--2.5 pixels $\times h/96$ \\
+Stroke width & ink spread or faded print & with probability 0.6 thicker strokes (minimum filter 3 or 5), otherwise thinner (maximum filter 3) \\
+Contrast & gray ink, gray paper & ink level 0--100, paper level 160--255 \\
+Paper texture & uneven shading and grain & shading strength 0.05--0.3 with Gaussian grain \\
+Blur & defocus or motion & Gaussian $\sigma$ 0.3--1.6 $\times h/96$, or horizontal motion over 1.5--5 pixels $\times h/96$ (equal chance) \\
+Sensor noise & sensor noise & Gaussian noise, $\sigma$ 2--20 gray levels \\
+Binarization & black-and-white scans & global threshold at 0.35--0.75 of the way from ink (first percentile) to paper (median) \\
+Speckle & dust and halftone dots & dot density 0.2\%--2\%, $2\times2$ dots with probability 0.5, black on paper and white in ink \\
+JPEG compression & compressed downloads & quality 15--85 \\
+\hline
+\end{tabular}
+\tablenote{$h$: image height in pixels. Gray levels range from 0 (black) to 255 (white). The four scan-like operations of the ablation are tight crop, stroke width, binarization and speckle.}
+\end{table*}
+
+% =====================================================================
+\section{Evaluation Data and Label Checks}
+\label{sec:s-eval}
+
+\subsection{NusaAksara Lines}
+\label{sec:s-nusa}
+The Javanese part of NusaAksara~\citep{nusaaksara} has 745 line crops on 92 pages, with 20,383 reference characters. The printed lines hold 9,979 characters. Most lines have no word space (87\%) and most crops are cut so tight that the ink touches the edge (94\%). The 20 pages sorted as handwritten carry the numbers 1, 6, 8, 14, 29, 32, 43, 47, 52, 60, 62, 65, 71, 81, 86, 87, 88, 89, 90 and 92, and all other pages are printed. Pages 87 to 89 show hand-drawn letter samples, and the other handwritten pages reproduce manuscripts, often on a gray halftone background. The blind sorting by a reader of the script used a spreadsheet with the 92 pages in random order under random identifiers, up to five random lines per page and the choice between printed, handwritten and undecided. The existing sorting was not shown and the map from identifiers to page numbers was kept on a hidden sheet.
+
+The three VLMs of the third scenario received the following prompt, fixed before any of them read a test line: ``The image contains one line of text in Javanese script (Aksara Jawa / Hanacaraka), cropped from a printed book or a manuscript. Transcribe it exactly as written into Unicode Javanese script (block U+A980-U+A9DF), using standard Unicode logical order (for example taling U+A9BA is stored after its base consonant even though it is drawn to the left of it). Do not translate, do not romanize, do not correct the spelling, and do not add text that is not visible. Output only the Javanese-script text, with no explanation.''
+
+\subsection{\textit{Kajawen} Pages, Crops and Labels}
+\label{sec:s-kajawen}
+The magazine \textit{Kajawen} is available as page scans and Unicode transcriptions on Wikisource~\citep{wikisource}. Of its 468 transcribed pages, 449 carried the status ``not proofread'' when the pages were drawn. A page was eligible when its transcription held at least 1,500 Javanese characters and at most 2\% Latin letters or Western digits. Two pages per issue were drawn at random (seed 0) for the development set and two further pages per issue (seed 1) from the 159 remaining eligible pages for the fresh set, 44 pages each from 22 issues. One issue existed twice, as a PDF and as a DjVu file, and only the PDF was used. Pages were rendered from the PDF at their scan resolution (344 to 503 ppi), and columns and lines were cut by projection profiles. A crop is the ink box of its line, cut as tight as the NusaAksara crops.
+
+The aligner gives a crop a label only under fixed rules. The label must consist of characters of the Javanese block, hold at least five characters, end at anchored boundaries on both sides, contain no Javanese digit and have no non-Javanese character within the window of candidate boundaries. The crop may be at most 1.6 times as high as the line pitch of its page, and the CER of the aligner's reading against the label may be at most 50\%. Table~\ref{tab:s-crops} counts the final status of every crop. A file in the data record (\datarecord{}) lists each crop of both sets with this status and its role, and the code repository (\coderepo{}) holds the selection, cropping and alignment tools.
+
+\begin{table}[pos=!htbp]
+\caption{Final status of every \textit{Kajawen} crop}
+\label{tab:s-crops}
+\centering
+\footnotesize
+\begin{tabular}{lrr}
+\hline
+\textbf{Status} & \textbf{Development} & \textbf{Fresh} \\
+\hline
+Kept (scored line) & 1,859 & 1,758 \\
+No anchor in the page alignment & 237 & 230 \\
+End of an anchored chain & 379 & 419 \\
+Latin text in the label window & 162 & 191 \\
+Javanese digits in the label & 25 & 2 \\
+Crop too high & 2 & 25 \\
+Label shorter than five characters & 0 & 1 \\
+Aligner CER above 50\% & 6 & 13 \\
+\hline
+Total & 2,670 & 2,639 \\
+\hline
+\end{tabular}
+\tablenote{Development lines: 1,199 fine-tuning lines (15 issues) and 660 validation lines (7 issues). Crops without a kept label enter only the page-level scores. Each final model of the sixth scenario read every fresh crop exactly once.}
+\end{table}
+
+Before the analysis rules for the line sets were frozen, we inspected six development pages aligned with one replication checkpoint. Two rules came from that inspection, both reading only the label text: Latin words at a line edge cannot be scored by CTC and moved into the label of the neighboring line, so crops with non-Javanese characters in the boundary window are dropped, and the print writes Western digits where the transcription has Javanese digits, so labels with Javanese digits are dropped. On a corrupted synthetic page with readings damaged on purpose, one line missing and one junk line, the aligner placed 141 of 144 labels exactly.
+
+The issue-level split for the sixth scenario sorts the 22 issues by date and shuffles them with seed 0. The first 15 issues supply fine-tuning lines and the last seven select the checkpoint. The repetition with held-out issues keeps this order: the first eight issues supply 649 fine-tuning lines on 16 pages, the next seven (1927-08-04, 1927-08-25, 1927-09-01, 1927-10-06, 1927-10-27, 1928-01-11 and 1928-01-21) are held out entirely, with 592 fresh lines on 13 pages, and the last seven still select the checkpoint.
+
+\subsection{Alternative Aligners}
+\label{sec:s-aligners}
+Two further aligners, trained like the main aligner but without the scan-like degradations or without the extra fonts, labeled the development pages under the same rules. Table~\ref{tab:s-aligners} repeats the factor effects on each label set and on the 1,237 lines that carry identical labels in all three sets. Every factor keeps its sign, but the size of the extra-font effect depends on the aligner, and the logical-order difference misses the criterion on one set.
+
+\begin{table*}[pos=!htbp]
+\caption{Effects on the \textit{Kajawen} development lines under three label sets (points, 95\% page-bootstrap CI)}
+\label{tab:s-aligners}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\hline
+ & \textbf{Main aligner} & \textbf{Aligner without} & \textbf{Aligner without} & \textbf{Common lines} \\
+ & & \textbf{scan-like degradations} & \textbf{extra fonts} & \\
+\hline
+Lines & 1,859 & 1,548 & 1,521 & 1,237 \\
+Proposed recognizer, CER (\%) & 8.50 & 7.31 & 7.55 & 6.32 \\
+\hline
+No extra fonts & $+11.15^{\ast}$ [$+5.70$, $+17.55$] & $+10.43^{\ast}$ [$+5.49$, $+16.20$] & $+4.55^{\ast}$ [$+3.96$, $+5.36$] & $+4.50^{\ast}$ [$+3.89$, $+5.39$] \\
+No syllable spacing & $+0.21^{\ast}$ [$+0.03$, $+0.38$] & $+0.22^{\ast}$ [$+0.07$, $+0.36$] & $+0.31^{\ast}$ [$+0.17$, $+0.45$] & $+0.27^{\ast}$ [$+0.14$, $+0.41$] \\
+No standard spelling & $+0.95^{\ast}$ [$+0.79$, $+1.12$] & $+1.04^{\ast}$ [$+0.86$, $+1.23$] & $+1.06^{\ast}$ [$+0.88$, $+1.27$] & $+1.10^{\ast}$ [$+0.90$, $+1.34$] \\
+No scan-like degradations & $+9.10^{\ast}$ [$+7.58$, $+10.82$] & $+7.64^{\ast}$ [$+6.50$, $+9.00$] & $+7.91^{\ast}$ [$+6.71$, $+9.26$] & $+6.71^{\ast}$ [$+5.91$, $+7.62$] \\
+Logical order & $+0.26^{\ast}$ [$+0.07$, $+0.46$] & $+0.29^{\ast}$ [$+0.11$, $+0.47$] & $+0.33$ [$+0.15$, $+0.51$] & $+0.36^{\ast}$ [$+0.19$, $+0.53$] \\
+Attention minus CRNN & $+28.57^{\ast}$ [$+24.09$, $+33.85$] & $+26.84^{\ast}$ [$+22.38$, $+32.31$] & $+23.45^{\ast}$ [$+21.19$, $+25.92$] & $+21.83^{\ast}$ [$+19.44$, $+24.42$] \\
+\hline
+\end{tabular}
+\tablenote{Arm minus full recipe, mean of the three seed-wise differences, CER with spaces ignored. $^{\ast}$All three differences share a sign and the CI excludes zero. Lines that a crop gains only under an alternative aligner were read once by every model.}
+\end{table*}
+
+\subsection{Audit of Kept Labels}
+\label{sec:s-audit}
+The label audit drew five kept lines from every page of the fresh set (210 lines on 42 pages) and two from every page of the development set (88 lines on 44 pages), with seed 0. Each row of the audit sheet showed the crop, the label rendered in Noto Sans Javanese below it and the Latin transliteration of the label as a reading aid. The reader chose whether the label matches the crop (yes, no or undecided), the kind of problem, the number of wrong characters and, optionally, a corrected label. Sample and analysis were fixed before the reader answered. Table~\ref{tab:s-audit} gives the outcome. Because the sample takes a fixed number of lines per page, the main text also reports a share weighted by the number of kept lines per page.
+
+\begin{table}[pos=!htbp]
+\caption{Outcome of the label audit}
+\label{tab:s-audit}
+\centering
+\footnotesize
+\begin{tabular}{lrrrrc}
+\hline
+\textbf{Set} & \textbf{Lines} & \textbf{Yes} & \textbf{No} & \textbf{Undecided} & \textbf{Faulty [95\% CI]} \\
+\hline
+Fresh & 210 & 197 & 4 & 9 & 1.90\% [0.48, 3.81] \\
+Development & 88 & 88 & 0 & 0 & 0.00\% \\
+Both & 298 & 285 & 4 & 9 & 1.34\% [0.32, 2.71] \\
+\hline
+\end{tabular}
+\tablenote{Faulty: share of ``no'' with a 95\% page-bootstrap CI. With undecided lines counted as faulty: 6.19\% (fresh) and 4.36\% (both). Corrected labels differ from the original labels in 0.16\% of the characters on the fresh set (95\% CI [0.01, 0.37]).}
+\end{table}
+
+\subsection{Gold Subset}
+\label{sec:s-gold}
+The gold subset is a simple random sample without replacement of 132 crops (seed 2) from all 2,639 fresh crops, drawn before any filter and sorted by page. The filter status was kept on a hidden sheet. Each row showed the crop, the label of the aligner as a draft (empty for crops without an anchor), the draft rendered in a font, the drafts of the neighboring lines as context and a sheet with the full page transcription for copying. The reader classified the crop (one complete line of Javanese script, a cut or merged line, not Javanese text, or illegible), stated whether the draft matches the crop and typed the label when the draft was empty or wrong. Of the 132 crops, 124 are complete lines, three are cut or merged lines, four are not Javanese text and one is illegible. Gold labels exist for 122 lines: 107 accepted drafts and 15 typed labels. Against the gold labels the drafts have a CER of 1.62\%, with 0.34\% and 96.6\% exact drafts on lines that passed the filters and 5.05\% and 64.7\% exact drafts on lines that did not. Table~\ref{tab:s-gold} gives the CER of the three models of the sixth scenario on these lines. Their readings predate the gold labels, because they were made for the page-level analysis.
+
+\begin{table*}[pos=!htbp]
+\caption{CER (\%, spaces ignored) on the gold subset}
+\label{tab:s-gold}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrccc}
+\hline
+\textbf{Lines} & \textbf{Lines} & \textbf{Pages} & \textbf{Chars.} & \textbf{Proposed} & \textbf{Fine-tuned, seeds 1/2/3} & \textbf{Control, seeds 1/2/3} \\
+\hline
+All gold lines & 122 & 41 & 4,078 & 9.49 & 6.60 / 6.13 / 6.06 & 10.23 / 9.47 / 9.96 \\
+Passed the filters & 88 & 36 & 2,970 & 7.98 & 5.62 / 5.39 / 5.15 & 8.82 / 8.11 / 8.22 \\
+Removed by the filters & 34 & 22 & 1,108 & 13.54 & 9.21 / 8.12 / 8.48 & 13.99 / 13.09 / 14.62 \\
+\hline
+\end{tabular}
+\tablenote{Fine-tuned minus control: $-3.62$ points on all gold lines (95\% CI [$-4.60$, $-2.73$] over pages), $-3.00$ on lines that passed the filters and $-5.29$ on lines that did not. The fine-tuned seeds differ from the proposed recognizer by $-3.23$ points ([$-4.14$, $-2.37$]).}
+\end{table*}
+
+\subsection{Blind Double Transcription}
+\label{sec:s-blind}
+An independent check of the labels needs transcriptions made without a draft. We fixed its sample and analysis in advance, and the transcription itself has not been carried out. The population consists of the fresh crops that no reader has seen, that is, all 2,639 fresh crops minus the 132 crops of the gold subset and the 210 audited lines (11 crops belong to both). From it, 30 kept crops and 60 crops removed by the filters were drawn at random with seed 3, 90 crops on 37 pages. Each of two readers receives an own file with the crops in a different random order and only the crop image, without draft, label, page transcription, neighboring lines or transliteration, and enters the kind of crop, a reason for crops that are not Javanese text or illegible, and a Unicode transcription. Agreement is measured before adjudication by Cohen's $\kappa$ on the kind of crop, by the CER between the two transcriptions with spaces ignored and by the share of identical transcriptions. An adjudicator then decides every crop on which the readers differ. The primary endpoint is the difference between the fine-tuned and control seeds, with each stratum weighted by its share of all crops and judged by the three-seed criterion of the main text. The readings of the models come from the released prediction files, which predate the sample, and the code repository (\coderepo{}) holds the sheets and the analysis script.
+
+% =====================================================================
+\section{Additional Results}
+\label{sec:s-results}
+
+\subsection{Decoding}
+\label{sec:s-decoding}
+Table~\ref{tab:s-decoding} separates the gain of beam search from that of the language model. Beam search alone changes little, and almost the whole gain comes from the character language model. The weights were tuned on 300 synthetic development lines rendered like the training data of the proposed recognizer, where the language model with standard spelling lowered the CER from 1.28\% to 1.00\% and the model built on corpus spelling reached 1.12\%. On clean held-out-font lines the beam with the language model lowered the CER from 0.22\% to 0.18\%. On all NusaAksara lines it improved 329 lines and worsened 84.
+
+\begin{table}[pos=!htbp]
+\caption{Decoding of the proposed recognizer on NusaAksara (CER, \%)}
+\label{tab:s-decoding}
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{2}{c}{\textbf{Printed (308 lines)}} & \multicolumn{2}{c}{\textbf{All (745 lines)}} \\
+\textbf{Decoder} & \textbf{CER} & \textbf{$\Delta$ [95\% CI]} & \textbf{CER} & \textbf{$\Delta$ [95\% CI]} \\
+\hline
+Greedy & 12.34 & reference & 20.31 & reference \\
+Beam 16, no LM & 12.16 & $-0.18$ [$-0.39$, $0.00$] & 20.05 & $-0.26$ [$-0.40$, $-0.12$] \\
+Beam 16, LM with corpus spelling & 10.90 & $-1.43$ [$-1.86$, $-1.00$] & 17.86 & $-2.45$ [$-2.98$, $-1.91$] \\
+Beam 16, LM with standard spelling & 10.77 & $-1.56$ [$-1.99$, $-1.13$] & 17.68 & $-2.63$ [$-3.15$, $-2.10$] \\
+\hline
+\end{tabular}
+\tablenote{Both language models: character 5-grams with Witten-Bell smoothing from 300,000 training lines, the second with standard spelling on half of the lines, $\alpha = 0.25$, $\beta = 0.5$. $\Delta$: difference to greedy decoding in points with a 95\% page-bootstrap CI (10,000 resamples).}
+\end{table}
+
+\subsection{Reading Time}
+\label{sec:s-timing}
+Reading time was measured on the 308 printed NusaAksara lines with the released weights, greedy decoding and four CPU threads of an Intel Core i7-12700 without other load, after 20 warm-up lines and over three passes. At a height of 96 pixels the median line is 1,137 pixels wide (95th percentile 1,546) and yields 32 output characters (95th percentile 43). Recognition takes a median of 0.040~s per line (95th percentile 0.058~s, maximum 0.082~s). Transliteration adds about 0.02~ms per line.
+
+\subsection{Latin Conventions}
+\label{sec:s-latin}
+Table~\ref{tab:s-latin} applies the equivalences of the main text step by step on both kinds of NusaAksara pages. On the printed lines the 727 edits between the transliterator output and the human references divide into an added or dropped \textit{h} (282, 38.8\%), doubled letters (168, 23.1\%), other insertions and deletions (117, 16.1\%), the \textit{e} family (97, 13.3\%), other substitutions (42, 5.8\%), \textit{dh} and \textit{th} (19, 2.6\%) and \textit{a} against \textit{o} (2, 0.3\%). The human transliterations of the printed lines contain 130 commas, 162 full stops and no digits, and the transliterator writes 139 commas and 131 full stops. Scoring Latin output against the transliterated label instead of the human reference isolates recognition. On the printed lines that recognition-only Latin CER is 13.25\% for greedy decoding and 10.73\% for beam search with the language model. Since 7.09\% and 13.25\% add up to more than the end-to-end 19.30\%, the two sources overlap and cannot be added.
+
+\begin{table}[pos=!htbp]
+\caption{Latin CER (\%) under cumulative equivalences}
+\label{tab:s-latin}
+\centering
+\footnotesize
+\begin{tabular}{lccccccccc}
+\hline
+ & \multicolumn{3}{c}{\textbf{Transliterator alone}} & \multicolumn{3}{c}{\textbf{Greedy pipeline}} & \multicolumn{3}{c}{\textbf{Beam + LM pipeline}} \\
+\textbf{Equivalence} & \textbf{P} & \textbf{H} & \textbf{All} & \textbf{P} & \textbf{H} & \textbf{All} & \textbf{P} & \textbf{H} & \textbf{All} \\
+\hline
+None (letters only) & 7.09 & 7.16 & 7.13 & 19.30 & 33.34 & 26.58 & 16.62 & 29.41 & 23.25 \\
+E1: \textit{é}, \textit{è}, \textit{ê}, \textit{e} as one letter & 6.00 & 5.94 & 5.97 & 18.20 & 32.69 & 25.71 & 15.51 & 28.70 & 22.35 \\
+E2: also doubled letters merged & 4.22 & 4.06 & 4.14 & 16.59 & 31.38 & 24.28 & 13.90 & 27.42 & 20.93 \\
+E3: also \textit{dh}, \textit{th} as \textit{d}, \textit{t} & 4.07 & 3.92 & 3.99 & 16.18 & 30.79 & 23.77 & 13.60 & 26.87 & 20.50 \\
+\hline
+\end{tabular}
+\tablenote{P: 308 printed lines. H: 437 handwritten lines. With digits, commas and full stops also scored, the transliterator alone gives 7.58\% and the greedy pipeline 19.57\% on the printed lines.}
+\end{table}
+
+The same equivalences describe the round-trip filter of the corpus. Of 1,158,012 candidate lines, 48,443 (4.18\%) were rejected. On 2,000 random rejected lines the transliterator differs from the Latin source by 27.07\% with letters only and by 19.94\% after E1 to E3, against 8.34\% and 3.20\% on 2,000 random kept lines.
+
+\subsection{Spaces}
+\label{sec:s-spaces}
+The baseline of the first scenario writes 3,836 spaces on the printed lines, whose references hold 54. Its CER of 102.86\% falls to 74.81\% when the spaces of its output are removed, which explains why its error in script exceeds its error in Latin letters, where spaces are ignored. The proposed recognizer writes 17 spaces on the same lines, and removing them changes its CER from 12.34\% to 12.19\%.
+
+\subsection{Sensitivity to the Page Sorting}
+\label{sec:s-pagesort}
+Table~\ref{tab:s-pagesort} extends the sensitivity analysis of the main text to two and three flipped pages and to the Latin CER. Random flips draw any of the 92 pages, and the worst cases choose the flips that raise or lower the printed-line CER the most.
+
+\begin{table}[pos=!htbp]
+\caption{Printed-line CER (\%) when $k$ pages change class}
+\label{tab:s-pagesort}
+\centering
+\footnotesize
+\begin{tabular}{rcccccc}
+\hline
+ & \multicolumn{3}{c}{\textbf{Javanese script (12.34)}} & \multicolumn{3}{c}{\textbf{Latin letters (19.30)}} \\
+$k$ & \textbf{Random, 95\% range} & \textbf{Worst up} & \textbf{Worst down} & \textbf{Random, 95\% range} & \textbf{Worst up} & \textbf{Worst down} \\
+\hline
+1 & [12.07, 14.05] & 14.64 & 12.00 & [18.92, 20.98] & 21.43 & 18.91 \\
+2 & [11.97, 14.42] & 16.24 & 11.70 & [18.86, 21.29] & 22.90 & 18.52 \\
+3 & [11.93, 14.83] & 17.55 & 11.39 & [18.79, 21.66] & 24.19 & 18.13 \\
+5 & [11.88, 15.51] & 19.24 & 10.74 & [18.71, 22.19] & 25.79 & 17.43 \\
+9 & [11.94, 16.54] & 20.69 & 9.55 & [18.76, 23.31] & 27.24 & 16.06 \\
+\hline
+\end{tabular}
+\tablenote{Random flips: 10,000 draws with seed 0. The full-sample CER is given in parentheses in the header.}
+\end{table}
+
+\subsection{Clean Synthetic Lines}
+\label{sec:s-synthetic}
+Table~\ref{tab:s-synthetic} reads 200 clean validation lines one at a time with every final model of the three-seed and fine-tuning designs. A line counts as a runaway when the output is more than 1.5 times as long as the label. Except for the attention model, every recognizer has learned the synthetic task, and fine-tuning on real lines leaves it intact.
+
+\begin{table}[pos=!htbp]
+\caption{CER on 200 clean synthetic validation lines, one line at a time}
+\label{tab:s-synthetic}
+\centering
+\footnotesize
+\begin{tabular}{lccc}
+\hline
+\textbf{Model} & \textbf{CER (\%), seeds 1/2/3} & \textbf{Exact lines} & \textbf{Runaways} \\
+\hline
+CRNN, full recipe & 0.31 / 0.20 / 0.23 & 181 / 187 / 186 & 0 \\
+CRNN, logical order & 0.21 / 0.28 / 0.30 & 187 / 182 / 180 & 0 \\
+kraken, default network & 0.40 / 0.57 / 0.44 & 173 / 166 / 176 & 0 \\
+kraken, width stride 4 & 0.34 / 0.37 / 0.31 & 178 / 175 / 180 & 0 \\
+Attention encoder-decoder & 26.14 / 32.42 / 26.94 & 85 / 78 / 83 & 11 / 15 / 11 \\
+Fine-tuned & 0.13 / 0.09 / 0.11 & 191 / 194 / 193 & 0 \\
+Control & 0.07 / 0.09 / 0.12 & 195 / 193 / 191 & 0 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{kraken in Detail}
+\label{sec:s-kraken}
+Table~\ref{tab:s-kraken} adds the normalized edit distance, the handwritten lines, all lines and the page-level \textit{Kajawen} score to the comparison with kraken. On the handwritten lines, which lie outside the scope, the three recognizers stay within about four points of each other.
+
+\begin{table*}[pos=!htbp]
+\caption{kraken and the three-seed CRNN on every evaluation set (\%, seeds 1/2/3)}
+\label{tab:s-kraken}
+\centering
+\footnotesize
+\begin{tabular}{lccc}
+\hline
+\textbf{Set and metric} & \textbf{CRNN, full recipe} & \textbf{kraken, default} & \textbf{kraken, stride 4} \\
+\hline
+NusaAksara printed, CER & 15.73 / 15.90 / 16.26 & 13.64 / 16.12 / 14.38 & 14.09 / 13.18 / 13.09 \\
+NusaAksara printed, NED & 15.52 / 15.73 / 16.10 & 13.32 / 15.73 / 14.03 & 13.85 / 12.91 / 12.80 \\
+NusaAksara handwritten, CER & 33.10 / 32.84 / 31.95 & 32.33 / 34.55 / 30.92 & 31.25 / 30.60 / 31.74 \\
+NusaAksara all lines, CER & 24.60 / 24.55 / 24.27 & 23.18 / 25.53 / 22.82 & 22.85 / 22.07 / 22.61 \\
+\textit{Kajawen} lines, CER & 10.30 / 10.01 / 10.18 & 11.67 / 13.07 / 11.88 & 11.63 / 11.05 / 11.25 \\
+\textit{Kajawen} pages, CER & 20.30 / 20.17 / 20.34 & 21.29 / 22.58 / 21.40 & 21.07 / 20.69 / 20.91 \\
+\hline
+\end{tabular}
+\tablenote{NusaAksara: printed (308 lines), handwritten (437) and all (745) lines. \textit{Kajawen}: 1,859 development lines and 44 development pages scored without the aligner, spaces ignored.}
+\end{table*}
+
+\subsection{Fine-Tuning by Issue Group}
+\label{sec:s-issues}
+Table~\ref{tab:s-issues} breaks the repetition with held-out issues down by issue group. The held-out issues contributed neither training nor validation lines, the eight training issues contributed fine-tuning lines and the seven validation issues selected the checkpoints. The earlier fine-tuned models, which saw lines of the held-out issues, are listed for description only. The best validation CER of the three new runs, counting spaces, was 6.49\%, 6.19\% and 6.46\%.
+
+\begin{table*}[pos=!htbp]
+\caption{CER (\%, spaces ignored) on the fresh lines by issue group}
+\label{tab:s-issues}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Issue group} & \textbf{Proposed recognizer} & \textbf{Fine-tuned, issues held out} & \textbf{Control} & \textbf{$\Delta$ [95\% CI]} \\
+\hline
+Held out (7 issues, 592 lines) & 6.26 & 4.13 / 4.07 / 4.21 & 6.62 / 6.20 / 6.44 & $-2.28$ [$-2.62$, $-1.97$] \\
+Training (8 issues) & 9.68 & 6.89 / 6.74 / 7.15 & 9.73 / 9.31 / 10.09 & $-2.79$ [$-3.24$, $-2.33$] \\
+Validation (7 issues) & 9.89 & 7.57 / 7.56 / 7.67 & 9.96 / 9.61 / 9.98 & $-2.25$ [$-2.71$, $-1.72$] \\
+\hline
+\end{tabular}
+\tablenote{$\Delta$: fine-tuned with issues held out minus control, mean over seeds, 95\% page-bootstrap CI; all three differences are established by the criterion. On the held-out issues the earlier fine-tuned seeds, which saw their development lines, reach 3.59, 3.66 and 3.40\%. Page level without the aligner on the 14 pages of the held-out issues: proposed recognizer 13.40\%, fine-tuned 10.88 / 10.80 / 10.85\%, control 13.89 / 13.08 / 13.64\%.}
+\end{table*}
+
+The text-overlap check of the main text counted 1,878 of the 43,111 character 12-grams of the fresh lines in the fine-tuning lines (4.36\%) and 1,325 in the validation lines (3.07\%), while the validation lines share 743 of their 16,958 12-grams with the fine-tuning lines (4.38\%). No fresh page is a development page. Ten fresh pages lie next to a fine-tuning page of the same issue and five next to a validation page.
+
+\subsection{Treatments Not Adopted}
+\label{sec:s-negative}
+Three treatments were tried on top of the training chain and not adopted, each judged by a rule written before its numbers existed. Each was trained against a control with the same starting point, steps and settings. Their details show why gains on synthetic lines did not carry over to real print.
+
+Slanted rendering sheared half of the training images to the right by up to 0.6 of their height. On clean held-out-font lines slanted by 0, 0.2, 0.35, 0.5 and 0.7, the treated model reached 0.28\%, 0.25\%, 0.31\%, 0.49\% and 1.23\% against 0.28\%, 0.96\%, 4.91\%, 14.75\% and 43.38\% for its control. On real lines it lowered the CER of the handwritten lines by 8.10 points (95\% CI [$-11.33$, $-5.21$]) but raised that of the printed lines by 0.75 points ([$+0.15$, $+1.39$]), because the slanted real lines turned out to be handwritten and no slanted print was found.
+
+Insertion of rare characters added at most one rare code point to a training line with probability 0.3 and the opening sign \textit{pada adeg-adeg} at the start of a line with probability 0.15. On synthetic held-out-font lines with inserted rare characters it raised their recall from 7.0\% to 82.6\% at a precision of 92.8\%, without changing the CER of ordinary text (0.27\% for both). On the printed NusaAksara lines the recall of the 44 rare code points rose from 14.2\% to 72.8\%, the capital-style consonants from none to 53.7\% and the opening signs from 0 to 64 of 69, but only 48.1\% of the 405 rare characters produced were correct, and the printed lines without rare characters became worse by 1.52 points.
+
+Pasting fragments of neighboring lines above and below half of the training images was meant to stop small ink at the crop edges from being read as signs. The inserted marks above the letter fell from 93 to 56 on the printed lines (0.30 to 0.18 per line, 95\% CI of the difference [$-0.21$, $-0.03$]), and the CER on synthetic lines with fragments fell from 1.39\% to 0.39\%. Missing marks above the letter rose from 126 to 166, however, perhaps because the model also learned to ignore the marks of the line itself where they touch the crop edge, and the printed-line CER changed by $+0.38$ points ([$-0.32$, $+1.15$]). The control of this experiment repeated the control of the rare-character experiment with the same seed, starting point and batch order, so that only the rendering randomness and the device differed. That repetition changed the printed-line CER by $-0.04$ points ([$-0.59$, $+0.44$]) but the handwritten-line CER by $-2.89$ points ([$-5.37$, $-1.06$]). Differences on all 745 lines of one to two points between single runs can therefore be noise, whereas the printed lines are stable between runs.
+
+Syllable spacing, which was adopted, shows the opposite pattern. On clean held-out-font validation lines without spaces, rendered with extra gaps of 0, 0.1, 0.2, 0.3, 0.45 and 0.6~em, the stage that introduced it produced 0, 0, 0, 0, 4.1 and 67.5 spurious spaces per 100 syllable boundaries, against 0, 15.3, 84.3, 92.5, 94.2 and 87.6 for its control without spacing. The two largest gaps lie outside the training range of 0 to 0.3~em. The real spaces of lines with spaces were recalled in 99.65\% to 100\% of cases at every gap, whereas the control recalled 63.0\% at 0.3~em and 25.4\% at 0.6~em.

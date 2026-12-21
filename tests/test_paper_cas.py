@@ -46,7 +46,7 @@ def test_layout_commands_of_the_old_template_are_gone_and_floats_use_cas_options
     assert out.count("[pos=!t]") == floats == 15
     assert out.count("Y{") - 1 == SOURCE.count("C{") - 1 and not re.search(r"(?<![A-Za-z])C\{\d", out)   # -1: definisi kolom
     assert all(ord(c) < 128 for c in out)
-    assert out.count(r"\begin{enumerate}[1)]") == 5
+    assert out.count(r"\begin{enumerate}[1)]") == 3   # kontribusi, data evaluasi, langkah sampel latih; kesimpulan dan arah riset berupa paragraf sejak 2026-12-21
 
 
 def test_highlights_follow_the_elsevier_limits_and_repeat_figures_of_the_abstract():

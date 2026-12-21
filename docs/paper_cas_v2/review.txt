@@ -1,10 +1,8 @@
 Review: Dhayu, Mahathir dkk. (Machine Learning with Applications)
 
 Wajib sebelum unggah
-1.⁠ ⁠Buka repositori aksara-jawa-ocr, karena tautannya masih 404.
-2.⁠ ⁠Ubah sitasi bernomor menjadi APA 7 (penulis–tahun) / lihat panduan atau contoh paper yang baru publish gayaa citasinya.
-3.⁠ ⁠Hapus atau tulis ulang "At a reviewer's request" dan beberapa kalimat yang tidak harusnya ada (main.tex baris 521).
-4.⁠ ⁠Nyatakan pemakaian AI di deklarasi AI.
+1.⁠ ⁠Ubah sitasi bernomor menjadi APA 7 (penulis–tahun) / lihat panduan atau contoh paper yang baru publish gayaa citasinya.
+2.⁠ ⁠Hapus atau tulis ulang "At a reviewer's request" dan beberapa kalimat yang tidak harusnya ada (main.tex baris 521).
 
 Penulisan
 •⁠  ⁠Ganti "This research" (sekitar 40 kali) dengan "we" atau "the proposed recognizer".

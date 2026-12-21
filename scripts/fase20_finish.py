@@ -64,7 +64,7 @@ def texts(s: dict) -> dict:
     devices = {v.get("device") for v in s.get("training", {}).values()}
     para = [
         MARK,
-        "All 22 issues supplied fine-tuning or validation lines in that experiment, so this research repeated it with seven issues "
+        "All 22 issues supplied fine-tuning or validation lines in that experiment, so we repeated it with seven issues "
         "held out entirely, under rules fixed before its numbers existed.",
         f"The first eight issues of the earlier random order supplied {s['split']['lines']['ft_train_h']:,} fine-tuning lines, the seven validation "
         "issues were unchanged and each new model read the fresh crops once.",

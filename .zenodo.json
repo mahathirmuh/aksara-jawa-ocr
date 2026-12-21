@@ -1,0 +1,47 @@
+{
+  "upload_type": "software",
+  "title": "Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data",
+  "creators": [
+    {
+      "name": "Nareswari, Dhayu Intan",
+      "affiliation": "Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111, Indonesia"
+    },
+    {
+      "name": "Muhammad, Mahathir",
+      "affiliation": "Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111, Indonesia"
+    },
+    {
+      "name": "Sunaryono, Dwi",
+      "affiliation": "Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111, Indonesia"
+    },
+    {
+      "name": "Amaliah, Bilqis",
+      "affiliation": "Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111, Indonesia"
+    },
+    {
+      "name": "Firgiawan, Wawan",
+      "affiliation": "Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111, Indonesia"
+    }
+  ],
+  "description": "<p>Code, released recognizer weights and the <i>Kajawen</i> line sets accompanying the article &ldquo;Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data&rdquo; (submitted to Machine Learning with Applications).</p><p>A CRNN-CTC recognizer is trained only on synthetic lines rendered from transliterated Javanese Wikipedia text (nine fonts, random syllable spacing, standard spelling, scan-imitating degradations), reads each line in visual order and restores Unicode logical order; a rule-based transliterator converts the script into Latin letters.</p><p>Licences: weights CC BY-NC 4.0 (weights/LICENSE); Kajawen transcriptions and labels CC BY-SA 4.0, page scans public domain, Kajawen tooling MIT (kajawen-lines/LICENSE). NusaAksara images and labels (non-commercial licence) and the training corpus are not redistributed.</p>",
+  "keywords": [
+    "Javanese script",
+    "aksara Jawa",
+    "optical character recognition",
+    "connectionist temporal classification",
+    "CRNN",
+    "synthetic data",
+    "transliteration"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/mahathirmuh/aksara-jawa-ocr",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ],
+  "language": "eng",
+  "access_right": "open",
+  "notes": "Contact: Dwi Sunaryono (corresponding author), dwi.syn@its.ac.id."
+}

@@ -1,0 +1,118 @@
+INSTRUKSI UNTUK SESI CLAUDE CODE BARU (dengan Claude in Chrome)
+Dibuat 21 Desember 2026. Folder kerja: d:\S2\Metodologi_Penelitian\aksara-jawa-ocr
+
+=====================================================================
+BAGIAN 1 - UNTUK ANDA (sekali saja, sebelum memulai sesi)
+=====================================================================
+1. Buka Chrome dan pastikan Anda SUDAH LOGIN di:
+   - https://zenodo.org  (akun Zenodo yang dipakai untuk rilis penelitian ini)
+   - https://github.com  (akun yang punya repo mahathirmuh/aksara-jawa-ocr)
+2. Buka sesi Claude Code BARU di folder repo ini, lalu ketik /chrome dan
+   pastikan statusnya terhubung (connected).
+3. Salin SELURUH teks di BAGIAN 2 di bawah dan tempel sebagai pesan pertama.
+4. Claude akan berhenti dan bertanya kepada Anda pada tiga titik:
+   (a) bila ada captcha, login, atau izin situs;
+   (b) sebelum menekan "Publish" di Zenodo (DOI permanen, tidak bisa dihapus);
+   (c) sebelum push cabang anonim ke GitHub.
+
+=====================================================================
+BAGIAN 2 - PROMPT UNTUK CLAUDE (salin mulai baris berikut)
+=====================================================================
+Baca CLAUDE.md dulu. Tugas sesi ini HANYA pekerjaan yang butuh browser untuk
+naskah MLWA (Machine Learning with Applications): satu rekaman Zenodo
+non-blind, satu rekaman Zenodo anonim, dan satu repositori anonim di
+anonymous.4open.science. Kerjakan secara paralel bila bisa. Pakai Chrome saya
+lewat Claude in Chrome. Bila ada captcha, login, atau izin situs, beri tahu
+saya dan berhenti. Usahakan pekerjaan saya seminimal mungkin.
+
+Aturan yang tidak boleh dilanggar:
+- Versi anonim TIDAK BOLEH memuat jejak identitas apa pun: nama penulis
+  (Dhayu Intan Nareswari, Mahathir Muhammad, Dwi Sunaryono, Bilqis Amaliah,
+  Wawan Firgiawan), email, "ITS"/"Institut Teknologi Sepuluh Nopember",
+  "Surabaya", akun GitHub "mahathirmuh", nama pemeriksa (Affandi), nama mesin
+  (giga-rtx5090, MTI-PC-122), jalur folder pribadi, metadata penulis di PDF
+  atau docx.
+- JANGAN tekan "Publish" di Zenodo tanpa persetujuan saya. Simpan sebagai draf
+  dulu dan cadangkan DOI ("Reserve DOI" / "Get a DOI now").
+- Rekaman anonim TIDAK diterbitkan: tetap draf dan dibagikan lewat tautan
+  pratinjau bertoken (contoh pola dari paket kelompok lain:
+  https://zenodo.org/records/<id>?preview=1&token=...).
+- Jangan menempel token atau kata sandi ke chat atau ke berkas yang ikut git.
+- Commit: penulis mahathirmuh, TANPA baris atribusi Claude/Co-Authored-By.
+
+Langkah 0 - Siapkan berkas (tanpa browser)
+  a. Pastikan berkas-berkas ini ada. Bila belum ada, jalankan
+     `python scripts/make_anonymous.py` dan baca petunjuk di kepala skripnya:
+       out/anon/aksara-jawa-ocr-anon/          (pohon repo anonim)
+       out/anon/*.zip                          (arsip repo anonim)
+       out/anon/zenodo_anon_upload/            (berkas unggahan Zenodo anonim)
+       out/anon/zenodo_anon_metadata.json      (metadata Zenodo anonim)
+       out/anon/zenodo_nonblind_upload/        (berkas unggahan Zenodo non-blind)
+       .zenodo.json                            (metadata Zenodo non-blind)
+  b. Jalankan pemindai kebocoran skrip itu lagi, lalu periksa sendiri:
+     grep -ril untuk semua istilah identitas di atas pada pohon anonim dan
+     isi zip; metadata PDF/docx di folder unggahan anonim (pymupdf / python-docx:
+     author, creator, title, lastModifiedBy harus kosong atau netral).
+     Bila ada kebocoran, perbaiki dulu dan JANGAN lanjut.
+  c. Laporkan ukuran pohon anonim dan berkas terbesarnya.
+
+Langkah 1 - Zenodo non-blind (browser, zenodo.org)
+  a. "New upload". Isi metadata dari .zenodo.json (judul, lima pencipta
+     dengan afiliasi, deskripsi, kata kunci, related identifier ke GitHub,
+     jenis "Software", akses terbuka, lisensi menurut deskripsi; bila Zenodo
+     hanya menerima satu lisensi, pilih CC BY-NC 4.0 dan sebutkan lisensi
+     lain di deskripsi). Versi: v1.0. Tanggal terbit: hari ini.
+  b. Unggah semua berkas di out/anon/zenodo_nonblind_upload/.
+  c. Cadangkan DOI, simpan draf. Catat DOI dan URL draf.
+  d. BERHENTI dan tanya saya: "Terbitkan rekaman Zenodo non-blind sekarang?"
+     Terbitkan hanya bila saya menjawab ya.
+
+Langkah 2 - Zenodo anonim (browser, zenodo.org)
+  a. "New upload" terpisah. Metadata dari out/anon/zenodo_anon_metadata.json
+     (pencipta "Anonymous", tanpa afiliasi asli, tanpa tautan ke GitHub asli,
+     tanpa catatan kontak).
+  b. Unggah semua berkas di out/anon/zenodo_anon_upload/.
+  c. Simpan sebagai draf (JANGAN terbitkan). Buat tautan pratinjau bertoken
+     lewat tombol "Share" > "Get a link" (akses "Can view"/preview) dan buka
+     tautan itu di jendela penyamaran (incognito) untuk memastikan
+     (1) bisa dibuka tanpa login dan (2) halaman tidak menampilkan nama,
+     akun, atau afiliasi siapa pun. Catat tautannya.
+
+Langkah 3 - Repositori anonim (git + browser)
+  a. Buat cabang yatim (orphan) `anon-review` dari isi out/anon/aksara-jawa-ocr-anon/
+     dengan identitas commit netral:
+       git -c user.name="Anonymous" -c user.email="anonymous@example.org" commit ...
+     Lakukan di salinan sementara di out/tmp/ (git worktree atau klon baru),
+     bukan di cabang main. Periksa `git log --format='%an %ae'` cabang itu.
+  b. BERHENTI dan tanya saya: "Push cabang anon-review ke GitHub mahathirmuh/aksara-jawa-ocr?"
+  c. Sesudah push: buka https://anonymous.4open.science, login dengan GitHub
+     (bila perlu izin OAuth, beri tahu saya), pilih "Anonymize a repository",
+     URL https://github.com/mahathirmuh/aksara-jawa-ocr, cabang anon-review.
+     Isi daftar istilah yang disamarkan dengan semua istilah identitas di atas
+     (termasuk mahathirmuh, Nareswari, Sunaryono, Amaliah, Firgiawan, Affandi,
+     ITS, Sepuluh Nopember, Surabaya, its.ac.id, gmail.com). Aktifkan
+     "Download" bila ada. Masa berlaku: minimal 12 bulan.
+     Pilih ID yang tidak memuat nama, misalnya aksara-jawa-ocr-<acak>.
+  d. Buka tautan anonim itu di jendela penyamaran: periksa README, beberapa
+     berkas, dan bahwa nama repo asli/akun tidak tampak. Catat tautannya.
+
+Langkah 4 - Pasang tautan ke naskah (tanpa browser)
+  a. Di scripts/paper_mlwa.py isi:
+       ZENODO_DOI  = "<DOI non-blind, mis. 10.5281/zenodo.1234567>"
+       ANON_REPO   = "<https://anonymous.4open.science/r/.../>"
+       ANON_RECORD = "<tautan pratinjau Zenodo anonim>"
+     Catatan: tautan pratinjau Zenodo memuat token; itu memang untuk penelaah,
+     tetapi jangan ditulis di berkas lain selain paper_mlwa.py dan naskah buta.
+  b. Bila DOI non-blind sudah ada, tambahkan juga ke CITATION.cff (identifiers)
+     dan README.md (bagian sitasi).
+  c. Jalankan `python scripts/paper_mlwa.py` (membangun kedua versi) lalu
+     `python -m pytest tests/test_paper_cas.py tests/test_make_anonymous.py`.
+  d. Pindai lagi PDF versi buta (teks + metadata) untuk istilah identitas.
+  e. Commit dan push ke main (penulis mahathirmuh, tanpa atribusi).
+  f. Tulis ringkasan di docs/paper_cas_v2/HASIL_SESI_CHROME.txt:
+     DOI non-blind, status terbit, URL draf anonim, tautan pratinjau anonim
+     (cukup sebut "ada di scripts/paper_mlwa.py"), tautan repo anonim,
+     tanggal kedaluwarsa repo anonim, dan hal yang belum selesai.
+
+Selesai. Laporkan ke saya dalam bahasa Indonesia, singkat.
+=====================================================================

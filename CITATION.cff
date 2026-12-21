@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: "If you use this software, the Kajawen line sets or the released weights, please cite the article below."
+type: software
+title: "Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data"
+authors:
+  - given-names: Dhayu Intan
+    family-names: Nareswari
+    affiliation: "Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111, Indonesia"
+  - given-names: Mahathir
+    family-names: Muhammad
+    affiliation: "Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111, Indonesia"
+  - given-names: Dwi
+    family-names: Sunaryono
+    email: dwi.syn@its.ac.id
+    affiliation: "Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111, Indonesia"
+  - given-names: Bilqis
+    family-names: Amaliah
+    affiliation: "Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111, Indonesia"
+  - given-names: Wawan
+    family-names: Firgiawan
+    affiliation: "Department of Informatics, Faculty of Intelligent Electrical and Informatics Technology, Institut Teknologi Sepuluh Nopember (ITS), Surabaya 60111, Indonesia"
+repository-code: "https://github.com/mahathirmuh/aksara-jawa-ocr"
+abstract: >-
+  Segmentation-free recognition of printed Javanese script (aksara Jawa) line images with a CRNN-CTC model
+  trained on synthetic lines only, read in visual order and restored to Unicode logical order, followed by a
+  rule-based transliterator into Latin letters. The repository contains the code, the released recognizer
+  weights (weights/, CC BY-NC 4.0) and the Kajawen line sets (kajawen-lines/; transcriptions CC BY-SA 4.0,
+  page scans public domain, code MIT).
+keywords:
+  - Javanese script
+  - optical character recognition
+  - connectionist temporal classification
+  - CRNN
+  - synthetic data
+  - transliteration
+preferred-citation:
+  type: article
+  title: "Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data"
+  journal: "Machine Learning with Applications"
+  status: submitted
+  year: 2026
+  authors:
+    - given-names: Dhayu Intan
+      family-names: Nareswari
+    - given-names: Mahathir
+      family-names: Muhammad
+    - given-names: Dwi
+      family-names: Sunaryono
+    - given-names: Bilqis
+      family-names: Amaliah
+    - given-names: Wawan
+      family-names: Firgiawan
