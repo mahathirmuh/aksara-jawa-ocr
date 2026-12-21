@@ -946,23 +946,18 @@ el-op-ment and test sets, a
  []
 
 
-Underfull \hbox (badness 2726) in paragraph at lines 619--620
-\T1/stix/m/n/10 The sup-ple-men-tary ma-te-rial avail-able on-line with this
+Underfull \hbox (badness 1360) in paragraph at lines 619--620
+\T1/stix/m/n/10 the edit counts of ev-ery model on ev-ery line, with-out
  []
 
 
-Underfull \hbox (badness 1803) in paragraph at lines 619--620
-\T1/stix/m/n/10 ar-ti-cle gives the model and train-ing de-tails, the fonts,
+Underfull \hbox (badness 1448) in paragraph at lines 619--620
+\T1/stix/m/n/10 NC 4.0 li-cense. The re-lease is archived on Zen-odo at
  []
 
 
-Underfull \hbox (badness 1292) in paragraph at lines 619--620
-\T1/stix/m/n/10 aug-men-ta-tions and spelling rules of the syn-thetic data,
- []
-
-
-Underfull \hbox (badness 1052) in paragraph at lines 619--620
-\T1/stix/m/n/10 the con-struc-tion and checks of the eval-u-a-tion data and
+Underfull \hbox (badness 3525) in paragraph at lines 619--620
+\T1/stix/m/n/10 im-ages, the ex-tra fonts and Ja-vanese Text can-not be
  []
 
 [18]
@@ -987,4 +982,4 @@ osoft . com / en-[]us / typography /
 Package rerunfilecheck Info: File `main_mlwa.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  )
-Output written on main_mlwa.xdv (21 pages, 259004 bytes).
+Output written on main_mlwa.xdv (21 pages, 259236 bytes).

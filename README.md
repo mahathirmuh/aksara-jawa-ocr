@@ -33,7 +33,7 @@ keputusan desain, dan riwayat eksperimen ada di [`CLAUDE.md`](CLAUDE.md); rencan
 
 Dhayu Intan Nareswari, Mahathir Muhammad, Dwi Sunaryono (penulis korespondensi), Bilqis Amaliah, Wawan Firgiawan;
 Department of Informatics, Institut Teknologi Sepuluh Nopember (ITS), Surabaya. Sitasi dalam format mesin ada di
-[`CITATION.cff`](CITATION.cff); metadata arsip Zenodo di [`.zenodo.json`](.zenodo.json).
+[`CITATION.cff`](CITATION.cff); metadata arsip Zenodo di [`.zenodo.json`](.zenodo.json); arsip rilis: DOI [10.5281/zenodo.25484443](https://doi.org/10.5281/zenodo.25484443) (aktif sesudah rekaman diterbitkan).
 
 ## Isi
 

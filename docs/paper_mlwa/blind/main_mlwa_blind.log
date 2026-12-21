@@ -918,9 +918,26 @@ File: t1zi4.fd 2018/01/14 T1/zi4 (Inconsolata)
 )
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
 (Font)              scaled to size 8.50006pt on input line 589.
+
+Underfull \hbox (badness 2088) in paragraph at lines 589--590
+\T1/stix/m/n/10 the two \T1/stix/m/it/10 Ka-jawen \T1/stix/m/n/10 line sets are
+ pub-licly avail-able. The
+ []
+
+
+Underfull \hbox (badness 2913) in paragraph at lines 589--590
+\T1/stix/m/n/10 code is avail-able at [][]$\T1/zi4/m/n/10 https : / / anonymous
+ . 4open . science / r /
+ []
+
+
+Underfull \hbox (badness 3209) in paragraph at lines 589--590
+\T1/stix/m/n/10 be re-dis-tributed. The sup-ple-men-tary ma-te-rial avail-able
+ []
+
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
 (Font)              scaled to size 6.80005pt on input line 595.
- [18]
+[18]
 Underfull \hbox (badness 1024) in paragraph at lines 649--650
 []\T1/stix/m/n/8 HOST-Oman. (n.d.). \T1/stix/m/it/8 Raqm: A li-brary for com-pl
 ex text lay-out \T1/stix/m/n/8 [Com-
@@ -942,4 +959,4 @@ osoft . com / en-[]us / typography /
 Package rerunfilecheck Info: File `main_mlwa_blind.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  )
-Output written on main_mlwa_blind.xdv (20 pages, 254944 bytes).
+Output written on main_mlwa_blind.xdv (20 pages, 255120 bytes).

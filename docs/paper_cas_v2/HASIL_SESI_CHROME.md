@@ -10,7 +10,7 @@ tidak menyentuh `out/anon/` sampai ada pesan "done", dan melewati langkah 4 (`sc
 | Zenodo non-blind | draf, metadata lengkap, DOI dicadangkan, **belum ada berkas, belum terbit** | DOI `10.5281/zenodo.25484443`, draf https://zenodo.org/uploads/25484443 |
 | Zenodo anonim | draf, metadata lengkap, **belum ada berkas**, tidak akan diterbitkan | draf https://zenodo.org/uploads/25484481 (ID 25484481) |
 | Tautan pratinjau Zenodo anonim | **belum dibuat** (dibuat sesudah berkas terunggah, lalu dicek di jendela penyamaran) | - |
-| Repo anonim (anonymous.4open.science) | **belum**: menunggu user mengklik "Authorize" OAuth Anonymous GitHub; cabang `anon-review` belum dibuat | - |
+| Repo anonim (anonymous.4open.science) | **diambil alih sesi utama** (permintaan user). Login Anonymous GitHub di Chrome user sudah berhasil sebagai `mahathirmuh` (0 anonimisasi); sesi ini tidak membuat cabang `anon-review` dan tidak menganonimkan apa pun | - |
 | Langkah 4 (naskah) | dilewati, dikerjakan sesi utama | - |
 
 Isian untuk `scripts/paper_mlwa.py` yang sudah pasti:
@@ -21,6 +21,20 @@ ZENODO_DOI  = "10.5281/zenodo.25484443"
 
 `ANON_REPO` dan `ANON_RECORD` menyusul. DOI sudah dicadangkan, tetapi baru aktif (bisa di-resolve) sesudah rekaman diterbitkan,
 dan penerbitan menunggu persetujuan user.
+
+## Pembaruan 21 Desember 2026 sore
+
+- `out/anon/` dibangun ulang dua kali oleh sesi utama. Pindai mandiri sesi ini atas zip anonim putaran pertama menemukan
+  "Department of Informatics, ANONYMIZED, Surabaya" di `README.md`: `git archive` di Windows mengeluarkan CRLF, sehingga
+  `README_SECTION` tidak cocok. Sesi utama memperbaikinya di `fe6f2ec`. Zip putaran kedua bersih: sisa temuan wajar, yaitu
+  "Surabaya" di 3 berkas contoh kata di `web/`, email pembuat paket pihak ketiga di `web/composer.lock`, dan "ITS" sebagai
+  bait acak di 4 PNG.
+- Repo anonim dibuat sesi utama: https://anonymous.4open.science/r/aksara-jawa-ocr-FE5B/ (commit e72834a, berlaku sampai
+  21 Mei 2027).
+- **Unggah berkas Zenodo tertahan karena kecepatan:** dari Chrome ke Zenodo terukur sekitar 35 KB/detik, padahal unggah biasa
+  dari mesin ini sekitar 1,7 MB/detik. Kedua zip (sekitar 650 MB) akan butuh lebih dari 5 jam lewat browser. Draf 25484443
+  baru berisi entri `aksara-jawa-ocr.zip` berstatus *pending* (belum selesai); draf 25484481 masih kosong. Usulan: unggah
+  lewat `curl` dengan token akses pribadi Zenodo yang dibuat user dan disimpan di berkas yang diabaikan git.
 
 ## Yang sudah dikerjakan
 
@@ -58,8 +72,6 @@ untuk akun surel pengguna mesin ini; istilahnya tidak ditulis di sini.
 | Menunggu | Lalu sesi ini mengerjakan |
 |---|---|
 | Pesan "done" sesi utama (`out/anon/` siap, cek kebocoran lolos, `zenodo_nonblind_upload/` ada) | pindai ulang (grep istilah identitas di pohon anonim dan isi zip; metadata PDF/docx), lapor ukuran pohon dan berkas terbesar; unggah `zenodo_nonblind_upload/*` ke 25484443 dan `zenodo_anon_upload/*` ke 25484481; buat tautan pratinjau anonim dan cek di jendela penyamaran |
-| User mengklik "Authorize" untuk Anonymous GitHub Read-only | siapkan cabang yatim `anon-review` di `out/tmp/` dengan identitas commit "Anonymous" |
-| Persetujuan user untuk push `anon-review` ke GitHub | push, lalu buat repo anonim (ID tanpa nama, istilah tersamar lengkap, unduhan aktif, masa berlaku >= 12 bulan) dan cek di jendela penyamaran |
 | Persetujuan user untuk menerbitkan rekaman non-blind | tekan Publish (DOI permanen) |
 
 ## Tempat tautan bertoken

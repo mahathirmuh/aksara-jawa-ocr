@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, the Kajawen line sets or the released weights, please cite the article below."
 type: software
+doi: "10.5281/zenodo.25484443"
 title: "Visual-Order CRNN-CTC Recognition and Rule-Based Transliteration for Printed Javanese Script Lines Using Synthetic Training Data"
 authors:
   - given-names: Dhayu Intan

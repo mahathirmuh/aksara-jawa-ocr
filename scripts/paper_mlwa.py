@@ -36,7 +36,7 @@ DATE = "21 December 2026"
 
 GITHUB = "https://github.com/mahathirmuh/aksara-jawa-ocr"
 ZENODO_DOI = "10.5281/zenodo.25484443"   # dicadangkan di draf Zenodo 25484443 (2026-12-21), belum diterbitkan
-ANON_REPO = None         # mis. "https://anonymous.4open.science/r/aksara-jawa-ocr-XXXX/"
+ANON_REPO = "https://anonymous.4open.science/r/aksara-jawa-ocr-FE5B/"   # dibuat 2026-12-21, berlaku sampai 21 Mei 2027
 ANON_RECORD = None       # tautan pratinjau rekaman Zenodo anonim
 
 # (nama, surel, peran CRediT). Peran CRediT = DRAF mengikuti pola kelompok yang sama; wajib dipastikan para penulis.
