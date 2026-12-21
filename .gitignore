@@ -1,0 +1,66 @@
+# Kunci API (template: .env.example). Berkas .env berisi rahasia.
+.env
+
+# Lingkungan & cache Python
+.venv*/
+# Alat lokal (Tectonic untuk PDF paper, cache paketnya, kunci deploy GitHub) ada di dalam repo, tidak disebar.
+.tools/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+node_modules/
+
+# Data: besar (korpus, split, LM), dan sebagian berlisensi non-komersial (citra, label, anotasi NusaAksara: HANYA test,
+# tidak disebar). data/tokenizer.json kecil dan dibutuhkan kode.
+data/*
+!data/tokenizer.json
+
+# Hasil: checkpoint besar, dan bacaan per baris serta laporan G3 (out/eval) memuat teks label NusaAksara, jadi tidak disebar.
+# Yang ikut git hanya ringkasan angka di balik tabel paper (diperiksa bebas label NusaAksara, 2026-11-09). Sebut nama berkasnya
+# satu per satu untuk out/compare: di laptop folder itu berisi laporan lain yang belum diperiksa.
+out/*
+!out/corpus_report.md
+!out/rep_seeds/
+out/rep_seeds/*
+!out/rep_seeds/summary*.json
+!out/rep_seeds/summary*.md
+!out/rep_seeds/synthetic_single_line.json
+!out/kajawen/
+out/kajawen/*
+!out/kajawen/*.json
+!out/kajawen/*.md
+!out/audit/
+out/audit/*
+!out/audit/summary.json
+!out/audit/summary.md
+!out/audit/gold_summary.json
+!out/audit/gold_summary.md
+!out/audit/blind_summary.json
+!out/audit/blind_summary.md
+!out/review/
+out/review/*
+!out/review/*.json
+!out/compare/
+out/compare/*
+!out/compare/error_breakdown.json
+!out/compare/paper_analysis.json
+
+# Font: hanya font OFL (Noto Sans Javanese, Tuladha Jejeg OT) yang boleh disebar. Font tambahan hanya untuk
+# training riset lokal; sumbernya dicatat di fonts/extra/SOURCES.md.
+fonts/extra/*
+!fonts/extra/SOURCES.md
+fonts/extra_review/
+fonts/extra_rejected/
+# Font uji javatext (Microsoft, lisensinya tidak mengizinkan redistribusi) di mesin selain Windows.
+fonts/heldout/
+
+# Notebook ikut git: keluarannya bebas citra dan label NusaAksara selama SHOW_NUSAAKSARA = False (dijaga
+# tests/test_notebook_clean.py). Yang tidak ikut hanya salinan hasil eksekusi percobaan.
+notebooks/checks/
+
+# Fixture test web memuat potongan label & anotasi NusaAksara.
+web/tests/Fixtures/
+
+# Draf v3 memuat citra NusaAksara (lisensi non-komersial, citranya tidak boleh masuk repo)
+paper_aksara_jawa_ocr_v3.pdf

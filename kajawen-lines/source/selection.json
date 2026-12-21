@@ -1,0 +1,430 @@
+{
+ "rule": {
+  "seed": 0,
+  "per_issue": 2,
+  "min_java": 1500,
+  "max_latin_share": 0.02,
+  "eligible_per_issue": {
+   "1927-02-10": 5,
+   "1927-05-26": 11,
+   "1927-06-30": 7,
+   "1927-08-04": 7,
+   "1927-08-25": 8,
+   "1927-09-01": 7,
+   "1927-09-15": 9,
+   "1927-10-06": 8,
+   "1927-10-13": 9,
+   "1927-10-27": 9,
+   "1927-12-15": 11,
+   "1927-12-29": 10,
+   "1928-01-04": 9,
+   "1928-01-07": 11,
+   "1928-01-11": 11,
+   "1928-01-14": 9,
+   "1928-01-18": 8,
+   "1928-01-21": 10,
+   "1928-01-25": 14,
+   "1928-01-28": 13,
+   "1928-02-01": 12,
+   "1928-12-08": 5
+  }
+ },
+ "pages": {
+  "Page:Kajawen 06 1927-02-10.pdf/16": {
+   "issue": "1927-02-10",
+   "revid": 1354177,
+   "user": "TenshiBot",
+   "timestamp": "2026-07-23T23:17:06Z",
+   "quality": 1,
+   "java_chars": 3399,
+   "latin_chars": 41
+  },
+  "Page:Kajawen 06 1927-02-10.pdf/18": {
+   "issue": "1927-02-10",
+   "revid": 1347810,
+   "user": "TenshiBot",
+   "timestamp": "2026-07-21T12:25:00Z",
+   "quality": 1,
+   "java_chars": 3317,
+   "latin_chars": 28
+  },
+  "Page:Kajawen 21 1927-05-26.pdf/3": {
+   "issue": "1927-05-26",
+   "revid": 887200,
+   "user": "Wirjadisastra",
+   "timestamp": "2021-05-31T12:14:28Z",
+   "quality": 1,
+   "java_chars": 2023,
+   "latin_chars": 18
+  },
+  "Page:Kajawen 21 1927-05-26.pdf/9": {
+   "issue": "1927-05-26",
+   "revid": 886406,
+   "user": "Bennylin",
+   "timestamp": "2021-05-23T07:36:57Z",
+   "quality": 1,
+   "java_chars": 2781,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 26 1927-06-30.pdf/12": {
+   "issue": "1927-06-30",
+   "revid": 869906,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T07:31:12Z",
+   "quality": 1,
+   "java_chars": 1903,
+   "latin_chars": 28
+  },
+  "Page:Kajawen 26 1927-06-30.pdf/14": {
+   "issue": "1927-06-30",
+   "revid": 1351691,
+   "user": "TenshiBot",
+   "timestamp": "2026-07-21T20:17:16Z",
+   "quality": 1,
+   "java_chars": 1585,
+   "latin_chars": 6
+  },
+  "Page:Kajawen 31 1927-08-04.pdf/9": {
+   "issue": "1927-08-04",
+   "revid": 869930,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T07:36:23Z",
+   "quality": 1,
+   "java_chars": 2143,
+   "latin_chars": 15
+  },
+  "Page:Kajawen 31 1927-08-04.pdf/14": {
+   "issue": "1927-08-04",
+   "revid": 869920,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T07:33:23Z",
+   "quality": 1,
+   "java_chars": 2148,
+   "latin_chars": 3
+  },
+  "Page:Kajawen 34 1927-08-25.pdf/8": {
+   "issue": "1927-08-25",
+   "revid": 870042,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T08:06:28Z",
+   "quality": 1,
+   "java_chars": 1507,
+   "latin_chars": 18
+  },
+  "Page:Kajawen 34 1927-08-25.pdf/19": {
+   "issue": "1927-08-25",
+   "revid": 1352371,
+   "user": "TenshiBot",
+   "timestamp": "2026-07-23T17:26:59Z",
+   "quality": 1,
+   "java_chars": 3251,
+   "latin_chars": 52
+  },
+  "Page:Kajawen 35 1927-09-01.pdf/5": {
+   "issue": "1927-09-01",
+   "revid": 869939,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T07:51:54Z",
+   "quality": 1,
+   "java_chars": 2388,
+   "latin_chars": 27
+  },
+  "Page:Kajawen 35 1927-09-01.pdf/15": {
+   "issue": "1927-09-01",
+   "revid": 869949,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T07:52:51Z",
+   "quality": 1,
+   "java_chars": 1940,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 37 1927-09-15.pdf/7": {
+   "issue": "1927-09-15",
+   "revid": 869961,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T07:55:05Z",
+   "quality": 1,
+   "java_chars": 2037,
+   "latin_chars": 2
+  },
+  "Page:Kajawen 37 1927-09-15.pdf/19": {
+   "issue": "1927-09-15",
+   "revid": 869973,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T07:56:32Z",
+   "quality": 1,
+   "java_chars": 3359,
+   "latin_chars": 41
+  },
+  "Page:Kajawen 40 1927-10-06.pdf/9": {
+   "issue": "1927-10-06",
+   "revid": 869985,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T07:59:10Z",
+   "quality": 1,
+   "java_chars": 2014,
+   "latin_chars": 12
+  },
+  "Page:Kajawen 40 1927-10-06.pdf/13": {
+   "issue": "1927-10-06",
+   "revid": 869989,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T07:59:19Z",
+   "quality": 1,
+   "java_chars": 2355,
+   "latin_chars": 34
+  },
+  "Page:Kajawen 41 1927-10-13.pdf/5": {
+   "issue": "1927-10-13",
+   "revid": 870002,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T08:01:31Z",
+   "quality": 1,
+   "java_chars": 2293,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 41 1927-10-13.pdf/11": {
+   "issue": "1927-10-13",
+   "revid": 870006,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T08:01:44Z",
+   "quality": 1,
+   "java_chars": 1983,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 43 1927-10-27.pdf/6": {
+   "issue": "1927-10-27",
+   "revid": 870018,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T08:03:15Z",
+   "quality": 1,
+   "java_chars": 1723,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 43 1927-10-27.pdf/16": {
+   "issue": "1927-10-27",
+   "revid": 870028,
+   "user": "Bennylin",
+   "timestamp": "2021-02-27T08:03:38Z",
+   "quality": 1,
+   "java_chars": 1907,
+   "latin_chars": 37
+  },
+  "Page:Kajawen 50 1927-12-15.pdf/6": {
+   "issue": "1927-12-15",
+   "revid": 870086,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-02-27T09:49:44Z",
+   "quality": 1,
+   "java_chars": 2103,
+   "latin_chars": 4
+  },
+  "Page:Kajawen 50 1927-12-15.pdf/10": {
+   "issue": "1927-12-15",
+   "revid": 870164,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-02-28T05:11:03Z",
+   "quality": 1,
+   "java_chars": 2266,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 52 1927-12-29.pdf/6": {
+   "issue": "1927-12-29",
+   "revid": 870390,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-03-01T13:44:11Z",
+   "quality": 1,
+   "java_chars": 1785,
+   "latin_chars": 14
+  },
+  "Page:Kajawen 52 1927-12-29.pdf/13": {
+   "issue": "1927-12-29",
+   "revid": 870658,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-03-03T14:22:19Z",
+   "quality": 1,
+   "java_chars": 1838,
+   "latin_chars": 12
+  },
+  "Page:Kajawen 01 1928-01-04.pdf/3": {
+   "issue": "1928-01-04",
+   "revid": 1348526,
+   "user": "TenshiBot",
+   "timestamp": "2026-07-21T14:09:31Z",
+   "quality": 1,
+   "java_chars": 2047,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 01 1928-01-04.pdf/14": {
+   "issue": "1928-01-04",
+   "revid": 882027,
+   "user": "Bennylin",
+   "timestamp": "2021-04-28T22:17:34Z",
+   "quality": 1,
+   "java_chars": 2068,
+   "latin_chars": 8
+  },
+  "Page:Kajawen 02 1928-01-07.pdf/11": {
+   "issue": "1928-01-07",
+   "revid": 882045,
+   "user": "Bennylin",
+   "timestamp": "2021-04-28T22:21:53Z",
+   "quality": 1,
+   "java_chars": 1733,
+   "latin_chars": 12
+  },
+  "Page:Kajawen 02 1928-01-07.pdf/13": {
+   "issue": "1928-01-07",
+   "revid": 882047,
+   "user": "Bennylin",
+   "timestamp": "2021-04-28T22:21:55Z",
+   "quality": 1,
+   "java_chars": 1949,
+   "latin_chars": 1
+  },
+  "Page:Kajawen 03 1928-01-11.pdf/12": {
+   "issue": "1928-01-11",
+   "revid": 882074,
+   "user": "Bennylin",
+   "timestamp": "2021-04-28T22:24:50Z",
+   "quality": 1,
+   "java_chars": 2083,
+   "latin_chars": 2
+  },
+  "Page:Kajawen 03 1928-01-11.pdf/18": {
+   "issue": "1928-01-11",
+   "revid": 882080,
+   "user": "Bennylin",
+   "timestamp": "2021-04-28T22:25:15Z",
+   "quality": 1,
+   "java_chars": 1919,
+   "latin_chars": 3
+  },
+  "Page:Kajawen 04 1928-01-14.pdf/10": {
+   "issue": "1928-01-14",
+   "revid": 886382,
+   "user": "Bennylin",
+   "timestamp": "2021-05-23T07:33:51Z",
+   "quality": 1,
+   "java_chars": 1949,
+   "latin_chars": 10
+  },
+  "Page:Kajawen 04 1928-01-14.pdf/17": {
+   "issue": "1928-01-14",
+   "revid": 886389,
+   "user": "Bennylin",
+   "timestamp": "2021-05-23T07:34:02Z",
+   "quality": 1,
+   "java_chars": 1789,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 05 1928-01-18.pdf/18": {
+   "issue": "1928-01-18",
+   "revid": 882131,
+   "user": "Bennylin",
+   "timestamp": "2021-04-28T22:28:29Z",
+   "quality": 1,
+   "java_chars": 1728,
+   "latin_chars": 1
+  },
+  "Page:Kajawen 05 1928-01-18.pdf/22": {
+   "issue": "1928-01-18",
+   "revid": 887440,
+   "user": "Bennylin",
+   "timestamp": "2021-06-03T17:44:25Z",
+   "quality": 1,
+   "java_chars": 4391,
+   "latin_chars": 67
+  },
+  "Page:Kajawen 06 1928-01-21.pdf/8": {
+   "issue": "1928-01-21",
+   "revid": 886458,
+   "user": "Bennylin",
+   "timestamp": "2021-05-23T07:46:03Z",
+   "quality": 1,
+   "java_chars": 2043,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 06 1928-01-21.pdf/15": {
+   "issue": "1928-01-21",
+   "revid": 886946,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-05-28T01:32:08Z",
+   "quality": 1,
+   "java_chars": 1532,
+   "latin_chars": 4
+  },
+  "Page:Kajawen 07 1928-01-25.pdf/4": {
+   "issue": "1928-01-25",
+   "revid": 890279,
+   "user": "Labdajiwa",
+   "timestamp": "2021-06-25T05:13:41Z",
+   "quality": 1,
+   "java_chars": 1728,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 07 1928-01-25.pdf/17": {
+   "issue": "1928-01-25",
+   "revid": 890884,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-07-03T08:06:49Z",
+   "quality": 1,
+   "java_chars": 1836,
+   "latin_chars": 3
+  },
+  "Page:Kajawen 08 1928-01-28.pdf/2": {
+   "issue": "1928-01-28",
+   "revid": 891550,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-07-09T03:55:31Z",
+   "quality": 1,
+   "java_chars": 1610,
+   "latin_chars": 1
+  },
+  "Page:Kajawen 08 1928-01-28.pdf/16": {
+   "issue": "1928-01-28",
+   "revid": 892711,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-07-25T14:33:37Z",
+   "quality": 1,
+   "java_chars": 1844,
+   "latin_chars": 4
+  },
+  "Page:Kajawen 09 1928-02-01.pdf/4": {
+   "issue": "1928-02-01",
+   "revid": 894109,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-08-22T04:43:31Z",
+   "quality": 1,
+   "java_chars": 1973,
+   "latin_chars": 0
+  },
+  "Page:Kajawen 09 1928-02-01.pdf/11": {
+   "issue": "1928-02-01",
+   "revid": 894283,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-08-25T12:29:31Z",
+   "quality": 1,
+   "java_chars": 2227,
+   "latin_chars": 17
+  },
+  "Page:Kajawen 98 1928-12-08.pdf/4": {
+   "issue": "1928-12-08",
+   "revid": 875341,
+   "user": "Thersetya2021",
+   "timestamp": "2021-03-21T08:08:13Z",
+   "quality": 1,
+   "java_chars": 2098,
+   "latin_chars": 25
+  },
+  "Page:Kajawen 98 1928-12-08.pdf/8": {
+   "issue": "1928-12-08",
+   "revid": 875765,
+   "user": "Bennylin-publik",
+   "timestamp": "2021-03-22T13:30:43Z",
+   "quality": 1,
+   "java_chars": 2173,
+   "latin_chars": 2
+  }
+ }
+}

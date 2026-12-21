@@ -1,0 +1,8 @@
+# Keluaran antara tooling (PDF Commons, citra halaman, potongan, overlay; +-1,3 GB) dan salinan JSON dari ../source.
+pdf/
+pages/
+lines/
+overlay/
+probe/
+*.json
+logs/

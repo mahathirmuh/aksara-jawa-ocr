@@ -1,0 +1,282 @@
+{
+ "family": [
+  "nofonts",
+  "notrack",
+  "nostd",
+  "noscan",
+  "nodrop",
+  "bare",
+  "logical"
+ ],
+ "m_per_set": 7,
+ "m_joint": 14,
+ "permutations": 10000,
+ "effects": {
+  "nofonts|nusaaksara_printed": {
+   "diff_per_seed": [
+    0.13839062030263555,
+    0.1225573704780038,
+    0.12436115843270867
+   ],
+   "mean_diff": 0.12843638307111602,
+   "ci95_pages": [
+    0.10413503939853973,
+    0.1550017307026653
+   ],
+   "established": true,
+   "pages": 72,
+   "resamples": 10000,
+   "p_perm": 9.999000099990002e-05,
+   "p_holm_set": 0.0006999300069993001,
+   "p_holm_joint": 0.0013998600139986002,
+   "established_holm": true
+  },
+  "nofonts|kajawen": {
+   "diff_per_seed": [
+    0.11169223616922362,
+    0.10874302649930265,
+    0.11407484890748489
+   ],
+   "mean_diff": 0.11150337052533706,
+   "ci95_pages": [
+    0.05702986949394307,
+    0.17552343477435225
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000,
+   "p_perm": 9.999000099990002e-05,
+   "p_holm_set": 0.0006999300069993001,
+   "p_holm_joint": 0.0013998600139986002,
+   "established_holm": true
+  },
+  "notrack|nusaaksara_printed": {
+   "diff_per_seed": [
+    0.18077963723820023,
+    0.15893376089788552,
+    0.16654975448441728
+   ],
+   "mean_diff": 0.16875438420683433,
+   "ci95_pages": [
+    0.14224210990203057,
+    0.19255753526354863
+   ],
+   "established": true,
+   "pages": 72,
+   "resamples": 10000,
+   "p_perm": 9.999000099990002e-05,
+   "p_holm_set": 0.0006999300069993001,
+   "p_holm_joint": 0.0013998600139986002,
+   "established_holm": true
+  },
+  "notrack|kajawen": {
+   "diff_per_seed": [
+    0.0005084844258484433,
+    0.0034576940957694036,
+    0.0023099721059972184
+   ],
+   "mean_diff": 0.0020920502092050216,
+   "ci95_pages": [
+    0.0003325097323040871,
+    0.0037709846564817026
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000,
+   "p_perm": 0.017598240175982403,
+   "p_holm_set": 0.0211978802119788,
+   "p_holm_joint": 0.07039296070392961,
+   "established_holm": true
+  },
+  "nostd|nusaaksara_printed": {
+   "diff_per_seed": [
+    0.009219360657380493,
+    0.0010021044192804751,
+    0.0
+   ],
+   "mean_diff": 0.0034071550255536562,
+   "ci95_pages": [
+    -0.0010136681708194373,
+    0.007818187573196597
+   ],
+   "established": false,
+   "pages": 72,
+   "resamples": 10000,
+   "p_perm": 0.13858614138586142,
+   "p_holm_set": 0.41575842415758424,
+   "p_holm_joint": 0.41575842415758424,
+   "established_holm": false
+  },
+  "nostd|kajawen": {
+   "diff_per_seed": [
+    0.008339144583914465,
+    0.01198570432357042,
+    0.00807763830776384
+   ],
+   "mean_diff": 0.009467495738416242,
+   "ci95_pages": [
+    0.007882386890026271,
+    0.011229513905631363
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000,
+   "p_perm": 9.999000099990002e-05,
+   "p_holm_set": 0.0006999300069993001,
+   "p_holm_joint": 0.0013998600139986002,
+   "established_holm": true
+  },
+  "noscan|nusaaksara_printed": {
+   "diff_per_seed": [
+    0.3584527507766309,
+    0.3290910912917126,
+    0.30023048401643454
+   ],
+   "mean_diff": 0.329258108694926,
+   "ci95_pages": [
+    0.2748189568246402,
+    0.3940916398713827
+   ],
+   "established": true,
+   "pages": 72,
+   "resamples": 10000,
+   "p_perm": 9.999000099990002e-05,
+   "p_holm_set": 0.0006999300069993001,
+   "p_holm_joint": 0.0013998600139986002,
+   "established_holm": true
+  },
+  "noscan|kajawen": {
+   "diff_per_seed": [
+    0.08955137145513715,
+    0.09184681543468154,
+    0.09173059042305905
+   ],
+   "mean_diff": 0.09104292577095925,
+   "ci95_pages": [
+    0.07578649172506337,
+    0.10820013568227876
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000,
+   "p_perm": 9.999000099990002e-05,
+   "p_holm_set": 0.0006999300069993001,
+   "p_holm_joint": 0.0013998600139986002,
+   "established_holm": true
+  },
+  "nodrop|nusaaksara_printed": {
+   "diff_per_seed": [
+    -0.0008016835354243967,
+    0.005411363864114643,
+    0.005210942980258537
+   ],
+   "mean_diff": 0.0032735411029829278,
+   "ci95_pages": [
+    -0.0010997470581766238,
+    0.007167680278019108
+   ],
+   "established": false,
+   "pages": 72,
+   "resamples": 10000,
+   "p_perm": 0.1476852314768523,
+   "p_holm_set": 0.41575842415758424,
+   "p_holm_joint": 0.41575842415758424,
+   "established_holm": false
+  },
+  "nodrop|kajawen": {
+   "diff_per_seed": [
+    0.0028039284053928415,
+    0.009733844723384469,
+    0.004925034867503494
+   ],
+   "mean_diff": 0.005820935998760268,
+   "ci95_pages": [
+    0.004659996294237541,
+    0.007231486788092277
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000,
+   "p_perm": 9.999000099990002e-05,
+   "p_holm_set": 0.0006999300069993001,
+   "p_holm_joint": 0.0013998600139986002,
+   "established_holm": true
+  },
+  "bare|nusaaksara_printed": {
+   "diff_per_seed": [
+    0.8304439322577413,
+    0.6138891672512277,
+    0.762100410862812
+   ],
+   "mean_diff": 0.7354778367905936,
+   "ci95_pages": [
+    0.6961698230464789,
+    0.7778442317916002
+   ],
+   "established": true,
+   "pages": 72,
+   "resamples": 10000,
+   "p_perm": 9.999000099990002e-05,
+   "p_holm_set": 0.0006999300069993001,
+   "p_holm_joint": 0.0013998600139986002,
+   "established_holm": true
+  },
+  "bare|kajawen": {
+   "diff_per_seed": [
+    0.386244769874477,
+    0.3804044630404463,
+    0.365077289632729
+   ],
+   "mean_diff": 0.37724217418255074,
+   "ci95_pages": [
+    0.3366495090618106,
+    0.42202807603366055
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000,
+   "p_perm": 9.999000099990002e-05,
+   "p_holm_set": 0.0006999300069993001,
+   "p_holm_joint": 0.0013998600139986002,
+   "established_holm": true
+  },
+  "logical|nusaaksara_printed": {
+   "diff_per_seed": [
+    -0.008117045796171979,
+    -0.0019039983966329388,
+    -0.0010021044192804751
+   ],
+   "mean_diff": -0.003674382870695131,
+   "ci95_pages": [
+    -0.008942568049023806,
+    0.001003239028864622
+   ],
+   "established": false,
+   "pages": 72,
+   "resamples": 10000,
+   "p_perm": 0.14828517148285172,
+   "p_holm_set": 0.41575842415758424,
+   "p_holm_joint": 0.41575842415758424,
+   "established_holm": false
+  },
+  "logical|kajawen": {
+   "diff_per_seed": [
+    0.0002324500232449983,
+    0.005738609948860995,
+    0.0019467689446768938
+   ],
+   "mean_diff": 0.002639276305594296,
+   "ci95_pages": [
+    0.0006776826138362585,
+    0.0046177138531415625
+   ],
+   "established": true,
+   "pages": 44,
+   "resamples": 10000,
+   "p_perm": 0.0105989401059894,
+   "p_holm_set": 0.0211978802119788,
+   "p_holm_joint": 0.052994700529947,
+   "established_holm": true
+  }
+ }
+}

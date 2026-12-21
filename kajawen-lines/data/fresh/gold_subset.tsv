@@ -1,0 +1,133 @@
+image_path	filter_status	crop_kind	label_source	gold_text
+fresh/images/1927-02-10_p07_c0_l007.png	kept	line	aligner label confirmed by the reader	ꦲꦧꦿꦶꦠ꧀ꦠꦸꦮꦶꦤ꧀ꦕꦼꦩꦼꦁ꧈ꦱꦒꦼꦢ꧀ꦲꦔꦿꦶꦱꦏ꧀ꦔꦿꦶꦱꦏ꧀ꦏ
+fresh/images/1927-02-10_p07_c1_l004.png	kept	line	aligner label confirmed by the reader	ꦤ꧀ꦲꦸꦫꦺꦠꦶꦥꦸꦤ꧀ꦲꦺꦴꦭꦺꦁꦲꦺꦴꦭꦺꦁ꧌ꦧꦁꦱꦤꦶꦁ
+fresh/images/1927-02-10_p15_c0_l029.png	non_javanese	cut or merged line	reader	꧋ꦥꦺꦠꦿꦸꦏ꧀:ꦌ꧈ꦭ꧈ꦪꦩꦼꦏ꧀ꦱꦲꦤꦧꦲꦺꦮꦁ
+fresh/images/1927-02-10_p15_c1_l008.png	kept	line	aligner label confirmed by the reader	ꦮꦺꦴꦁ꧉ꦲꦺꦴꦫꦠꦿꦸꦏ꧀꧈ꦲꦶꦁꦱꦫꦺꦃꦤꦶꦁꦱꦲꦶꦏꦶꦩꦺꦃ
+fresh/images/1927-02-10_p15_c1_l009.png	kept	line	aligner label confirmed by the reader	ꦲꦤ꧀ꦢꦸꦁꦏꦥ꧀ꦩꦁꦱꦆꦤ꧀ꦥ꧀ꦭꦸꦮꦺꦤ꧀ꦱꦃ꧈ꦲꦪꦺꦴꦥꦝ
+fresh/images/1927-02-10_p15_c1_l015.png	non_javanese	line	aligner label confirmed by the reader	꧋ꦒꦫꦺꦁ:ꦮꦶꦪꦃ꧈ꦱꦶꦁꦏꦺꦴꦏ꧀ꦏꦤ꧀ꦝꦏ꧀ꦏꦏꦺꦏꦸꦮꦶ
+fresh/images/1927-02-10_p15_c1_l024.png	kept	line	aligner label confirmed by the reader	ꦥ꧀꧉ꦲꦺꦴꦫ꧈ꦫꦺꦁ꧈ꦩꦸꦁꦒꦸꦃꦗꦭꦫꦤ꧀ꦤꦺꦮꦺꦴꦁꦏꦼꦤ
+fresh/images/1927-05-26_p07_c0_l010.png	kept	line	aligner label confirmed by the reader	ꦢꦺꦴꦱ꧀ꦠꦶꦮꦱ꧀ꦱꦶꦥꦸꦤ꧀꧉
+fresh/images/1927-05-26_p07_c0_l026.png	no_match	line		
+fresh/images/1927-05-26_p07_c0_l027.png	no_match	line		
+fresh/images/1927-05-26_p07_c0_l028.png	no_match	line		
+fresh/images/1927-05-26_p07_c1_l017.png	kept	line	aligner label confirmed by the reader	ꦤ꧀ꦲꦶꦁꦔꦿꦶꦏꦸꦏꦠꦶꦔꦭ꧀ꦲꦁꦒꦝꦃꦲꦶꦏꦸꦥꦶꦁꦏꦢꦺꦴꦱ꧀ꦢꦼ
+fresh/images/1927-05-26_p07_c1_l026.png	no_match	line		
+fresh/images/1927-05-26_p11_c0_l020.png	kept	line	aligner label confirmed by the reader	ꦏꦏꦸꦮꦲꦺꦴꦱꦤ꧀ꦤꦶꦥꦸꦤ꧀ꦥꦩꦉꦤ꧀ꦠꦃꦠꦏ꧀ꦱꦶꦃꦲꦗꦼ
+fresh/images/1927-05-26_p11_c1_l019.png	kept	line	aligner label confirmed by the reader	ꦠ꧀ꦲꦢꦩꦼꦭ꧀ꦉꦉꦱꦃ꧉
+fresh/images/1927-05-26_p11_c1_l020.png	kept	line	aligner label confirmed by the reader	꧋ꦩꦼꦁꦒꦃꦠꦸꦩꦿꦥ꧀ꦲꦶꦁꦏꦁꦮꦶꦕꦏ꧀ꦱꦤꦥꦶꦪꦩ꧀ꦧꦏ꧀꧈ꦱꦤꦗ
+fresh/images/1927-05-26_p11_c1_l028.png	kept	line	aligner label confirmed by the reader	ꦏꦁꦮꦶꦕꦏ꧀ꦱꦤꦗꦭꦫꦤ꧀ꦱꦧꦧ꧀ꦲꦶꦁꦏꦁꦱꦩ꧀ꦥꦸꦤ꧀ꦕꦼꦛ꧈
+fresh/images/1927-06-30_p15_c0_l004.png	kept	line	aligner label confirmed by the reader	ꦢꦤ꧀ꦏꦼꦏꦶꦠꦼꦂꦫꦤ꧀ꦏꦪꦤꦼꦩꦺꦴꦤ꧀ꦤꦶꦫꦺꦴꦤ꧀ꦝꦥꦸꦥꦸꦂꦫꦤ꧀꧉
+fresh/images/1927-06-30_p15_c1_l002.png	short	line	aligner label confirmed by the reader	ꦱꦤꦺ꧉
+fresh/images/1927-06-30_p16_c0_l003.png	free_boundary	line	aligner label confirmed by the reader	꧋ꦦꦺꦠꦿꦸꦏ꧀꧇ꦮꦃꦲꦺꦴꦩꦺꦴꦁꦩꦸꦏꦶꦥꦚ꧀ꦕꦺꦤ꧀ꦚꦶꦭꦶ
+fresh/images/1927-06-30_p16_c1_l006.png	free_boundary	line	aligner label confirmed by the reader	ꦠ꧀ꦠꦤ꧀ꦠꦼꦠꦼꦩ꧀ꦧꦸꦁꦔꦤ꧀꧇ꦮꦺꦴꦁꦢꦸꦮꦺꦲꦤꦏ꧀ꦲꦶꦏꦸꦠꦺꦴꦃ
+fresh/images/1927-06-30_p16_c1_l014.png	kept	line	aligner label confirmed by the reader	ꦏꦺꦴꦏ꧀ꦭꦗꦼꦁꦠꦶꦤꦶꦭꦂꦲꦶꦁꦏꦁꦏꦏꦸꦁ꧈ꦠꦸꦮꦸꦃꦲꦶꦁꦱꦸꦱꦃ꧈ꦩꦼ
+fresh/images/1927-08-04_p17_c0_l016.png	kept	line	aligner label confirmed by the reader	ꦏ꧀꧈ꦱꦩ꧀ꦥꦸꦤ꧀ꦠꦩ꧀ꦠꦸꦲꦶꦁꦏꦁꦩꦏꦠꦼꦤ꧀ꦥꦸꦤꦶꦏꦏꦏꦸꦁꦲꦶꦁꦒꦶꦃ
+fresh/images/1927-08-04_p18_c0_l027.png	no_match	not Javanese script		
+fresh/images/1927-08-04_p18_c0_l028.png	no_match	not Javanese script		
+fresh/images/1927-08-25_p04_c0_l004.png	free_boundary	line	aligner label confirmed by the reader	(ꦩꦶꦠꦸꦫꦸꦠ꧀ꦏꦫꦁꦔꦤ꧀ꦤꦶꦥꦸꦤ꧀
+fresh/images/1927-08-25_p04_c1_l025.png	kept	line	aligner label confirmed by the reader	ꦩ꧀ꦥꦃꦏꦕꦫꦶꦪꦺꦴꦱ꧀ꦱꦏꦼꦤ꧀꧈ꦮꦶꦮꦶꦠ꧀ꦧꦶꦝꦭ꧀ꦱꦏꦶꦁꦱ
+fresh/images/1927-08-25_p07_c0_l029.png	no_match	illegible		
+fresh/images/1927-09-01_p04_c0_l027.png	non_javanese	line	aligner label confirmed by the reader	ꦏꦫꦁꦔꦤ꧀ꦤꦶꦥꦸꦤ꧀ꦏꦁꦗꦼꦁꦓꦸꦱ꧀ꦡꦶꦩꦁꦏꦸꦟꦓꦫIVꦏꦢꦺꦴꦱ꧀ꦏ
+fresh/images/1927-09-01_p04_c1_l019.png	kept	line	aligner label confirmed by the reader	ꦠ꧀ꦱꦼꦫꦠ꧀ꦏꦶꦤ꧀ꦠꦸꦤ꧀ꦤꦤ꧀ꦥꦸꦤꦶꦏꦭꦶꦩꦿꦃꦲꦶꦥꦸꦤ꧀ꦲꦸꦒꦶꦱꦩꦶꦲꦶ
+fresh/images/1927-09-01_p04_c1_l024.png	kept	line	aligner label confirmed by the reader	ꦩꦼꦭ꧀ꦭꦶꦥꦸꦤ꧀ꦤꦩꦸꦁꦩꦤꦮꦶꦏꦼꦊꦉꦱ꧀ꦱꦤ꧀ꦏꦭꦩꦁꦱꦤꦶꦥꦸꦤ꧀꧉
+fresh/images/1927-09-01_p16_c0_l005.png	kept	line	aligner label confirmed by the reader	ꦏꦶꦂꦲꦮꦏ꧀ꦏꦺꦝꦺꦮꦺꦧꦲꦺ꧈
+fresh/images/1927-09-01_p16_c0_l018.png	kept	line	aligner label confirmed by the reader	ꦭꦺꦂ꧈ꦭ꧈ꦫꦢꦲꦪꦼꦩ꧀ꦤꦁꦲꦠꦶ꧉
+fresh/images/1927-09-01_p16_c0_l025.png	kept	line	aligner label confirmed by the reader	ꦔꦤ꧀ꦩꦲꦸꦲꦏꦺꦃꦱꦫꦶꦤꦺꦏꦁꦩꦲꦺꦢꦃꦲꦶꦚꦁꦧꦢꦤ꧀꧈
+fresh/images/1927-09-01_p16_c1_l006.png	kept	line	aligner label confirmed by the reader	꧋ꦦꦺꦠꦿꦸꦏ꧀꧇ꦱꦼꦩꦢꦤ꧀ꦔꦽꦠꦶꦲ
+fresh/images/1927-09-01_p16_c1_l018.png	kept	line	aligner label confirmed by the reader	ꦲꦗꦼꦩ꧀ꦧꦸꦮꦭ꧀꧈ꦩꦸꦁꦒꦸꦃꦠꦼꦒꦼꦱ꧀ꦱꦺ꧇ꦫꦢ꧉
+fresh/images/1927-09-01_p16_c1_l025.png	kept	line	aligner label confirmed by the reader	ꦤ꧀ꦥꦔꦤ꧀꧈ꦲꦤꦔꦶꦁꦱꦫꦤ꧀ꦢꦸꦤꦶꦁꦧꦢꦤ꧀ꦲꦺꦴꦫꦧꦶꦱ
+fresh/images/1927-09-15_p10_c0_l006.png	kept	line	aligner label confirmed by the reader	ꦤ꧀ꦲꦶꦁꦏꦁꦮꦶꦕꦏ꧀ꦱꦟꦏꦭꦶꦪꦤ꧀ꦥꦫꦮꦮꦏꦶꦭ꧀ꦭꦶꦥꦸꦤ꧀ꦱꦼ
+fresh/images/1927-09-15_p10_c0_l009.png	kept	line	aligner label confirmed by the reader	ꦲꦸꦱꦸꦭ꧀ꦭꦏꦼꦤ꧀ꦮꦺꦴꦤ꧀ꦠꦼꦤ꧀ꦲꦶꦁꦔꦿꦶꦏꦸ꧇
+fresh/images/1927-09-15_p10_c0_l027.png	kept	line	aligner label confirmed by the reader	ꦲꦸꦧꦝꦺꦲꦔꦿꦶꦱꦏ꧀ꦏꦠꦼꦤ꧀ꦠꦽꦩ꧀ꦩꦤ꧀ꦤꦶꦁꦫꦏꦾꦠ꧀꧈ꦲꦩꦶꦭꦠꦸ
+fresh/images/1927-09-15_p10_c1_l005.png	kept	line	aligner label confirmed by the reader	ꦠꦺꦴꦱ꧀ꦱꦶ꧈ꦲꦤꦔꦶꦁꦲꦶꦁꦏꦁꦩꦏꦠꦼꦤ꧀ꦮꦲꦸꦤꦩꦸꦁꦠꦸꦩꦿꦥ꧀ꦱ
+fresh/images/1927-09-15_p16_c0_l005.png	kept	line	aligner label confirmed by the reader	ꦭꦺꦃꦲꦺꦴꦭꦺꦃꦲꦤ꧀ꦲꦁꦒꦺꦴꦤ꧀ꦩꦸꦚꦼꦧꦿꦺꦴꦠ꧀ꦲꦤ
+fresh/images/1927-10-06_p14_c0_l016.png	kept	line	aligner label confirmed by the reader	ꦥꦸꦤ꧀꧈ꦩꦶꦭꦲꦶꦁꦒꦶꦃꦩꦭꦃꦧꦺꦴꦫꦺꦴꦱ꧀꧈ꦲꦩꦂꦒꦶ
+fresh/images/1927-10-06_p14_c0_l027.png	kept	line	aligner label confirmed by the reader	ꦭ꧀ꦥꦸꦤꦶꦏꦤꦩꦏꦥꦼꦏ꧀ꦱ꧈ꦲꦩꦂꦒꦶꦏꦁꦒꦺꦚꦤ꧀ꦝꦁꦤꦼ
+fresh/images/1927-10-06_p14_c1_l003.png	kept	line	aligner label confirmed by the reader	ꦱꦶꦥ꧀ꦱꦼꦩ꧀ꦧꦶꦂꦫꦶꦥꦸꦤ꧀ꦱꦒꦼꦢ꧀ꦢꦢꦺꦴꦱ꧀꧇ꦩꦠꦝꦸꦮꦶꦠ꧀ꦠꦼꦤ꧀꧈
+fresh/images/1927-10-06_p15_c0_l010.png	kept	line	aligner label confirmed by the reader	ꦤ꧀ꦤꦺꦴꦕꦺꦴꦒ꧀ꦒꦶꦏꦭꦶꦪꦤ꧀ꦝꦼꦝꦱꦂꦫꦶꦁꦩꦤꦃꦲꦶꦥꦸꦤ꧀ꦲꦶꦁꦏꦁ
+fresh/images/1927-10-06_p15_c0_l030.png	kept	line	aligner label confirmed by the reader	ꦒꦩ꧀ꦧꦂ꧈ꦲꦶꦁꦒꦶꦃꦉꦏꦲꦺꦴꦱ꧀ꦱꦪꦼꦏ꧀ꦠꦺꦴꦱ꧀꧈ꦲꦩꦂꦒꦶ
+fresh/images/1927-10-06_p15_c1_l014.png	kept	line	aligner label confirmed by the reader	ꦩꦂꦒꦶꦚꦩ꧀ꦧꦸꦠ꧀ꦢꦩꦼꦭ꧀ꦥꦸꦤꦶꦏꦩꦼꦱ꧀ꦛꦶꦱꦱꦿꦮꦸꦁꦔꦤ꧀ꦏꦭꦶꦪꦤ꧀ꦠꦶ
+fresh/images/1927-10-13_p04_c0_l006.png	kept	line	aligner label confirmed by the reader	ꦱꦤ꧀ꦝꦁꦥꦔꦁꦒꦺꦤ꧀ꦤꦶꦥꦸꦤ꧀ꦲꦶꦁꦒꦶꦃꦏꦺꦔꦶꦁꦭꦶꦱꦃꦠꦸꦮꦶꦤ꧀ꦉ
+fresh/images/1927-10-13_p04_c1_l016.png	aligner_cer	line	reader	ꦝꦕꦼꦩꦼꦁ꧈ꦲꦩꦂꦒꦶꦥ
+fresh/images/1927-10-13_p17_c0_l001.png	kept	line	aligner label confirmed by the reader	ꦮꦠ꧀ꦠꦤ꧀ꦤꦺꦥꦶꦫꦤ꧀ꦠꦶꦥꦶꦫꦤ꧀ꦠꦶꦏꦁꦔꦁꦒꦺꦴꦔꦿꦱꦏ꧀ꦲꦏꦺ꧉
+fresh/images/1927-10-13_p17_c0_l007.png	kept	line	aligner label confirmed by the reader	ꦪꦲꦤꦲꦥꦶꦏ꧀ꦏꦺ꧈ꦪꦏꦸꦮꦶꦮꦺꦴꦁꦱꦶꦁꦭꦒꦶꦚꦺꦭꦺꦁ
+fresh/images/1927-10-13_p17_c0_l009.png	kept	line	aligner label confirmed by the reader	ꦚꦺꦭꦺꦁꦔꦶꦧꦲꦺ꧈ꦠꦼꦩ꧀ꦠꦸꦤꦺꦧꦏꦭ꧀ꦤꦩ꧀ꦥꦤ꧀ꦤꦶ
+fresh/images/1927-10-13_p17_c0_l016.png	kept	line	aligner label confirmed by the reader	꧋ꦓꦫꦺꦁ꧇ꦮꦶꦱ꧀꧈ꦢꦶꦱꦩ꧀ꦧꦼꦂꦒꦼꦭꦥ꧀ꦏꦥꦶꦁꦥꦶꦠꦸꦭꦶꦏꦸꦂꦢꦶ
+fresh/images/1927-10-13_p17_c1_l001.png	kept	line	reader	ꦫꦲꦫꦤ꧀ꦗꦼꦤ꧀ꦠꦸꦁꦔꦏꦺꦥꦶꦏꦶꦂ꧉
+fresh/images/1927-10-27_p09_c0_l010.png	free_boundary	line	reader	꧋ꦭꦶꦩꦿꦃꦲꦶꦥꦸꦤ꧀ꦱꦧꦼꦤ꧀ꦮꦺꦴꦤ꧀ꦠꦼꦤ꧀ꦠꦶꦪꦁꦲꦥꦱꦝꦺꦫꦺꦏ꧀ꦏ
+fresh/images/1927-10-27_p09_c0_l020.png	kept	line	aligner label confirmed by the reader	ꦤꦫꦮꦺꦢꦶ꧈ꦠꦩ꧀ꦠꦸꦲꦁꦒꦝꦃꦲꦶꦠꦼꦒꦼꦱ꧀ꦱꦲꦺꦱ
+fresh/images/1927-10-27_p09_c1_l009.png	free_boundary	line	aligner label confirmed by the reader	ꦏꦸꦭꦲꦠꦸꦂꦫꦶꦲꦩ꧀ꦧꦝꦺ꧈ꦥꦸꦤꦶꦏꦠꦶꦪꦁꦥꦸꦤꦥꦤꦩꦤꦶ
+fresh/images/1927-10-27_p12_c0_l004.png	kept	line	aligner label confirmed by the reader	ꦲꦺꦴꦱ꧀ꦠꦏ꧀ꦱꦶꦃꦢꦺꦫꦺꦁꦚꦸꦩꦼꦉꦥ꧀ꦥꦶꦏꦮꦺꦴꦤ꧀ꦠꦼꦤ꧀ꦤꦤ꧀ꦱꦂ
+fresh/images/1927-12-15_p11_c1_l012.png	kept	line	aligner label confirmed by the reader	ꦏꦼꦤ꧀ꦕꦤ꧀ꦝꦶ꧈ꦲꦶꦁꦏꦁꦏꦁꦒꦺꦔꦿꦶꦩꦠ꧀ꦲꦸꦠꦮꦶꦥꦥꦤ꧀ꦥꦔꦿꦶ
+fresh/images/1927-12-15_p14_c0_l001.png	free_boundary	cut or merged line	reader	꧋ꦗꦒꦢ꧀ꦢꦶꦁꦱ
+fresh/images/1927-12-15_p14_c0_l006.png	kept	line	aligner label confirmed by the reader	ꦠꦤ꧀ꦭꦾꦤ꧀ꦱꦶꦁꦒꦒꦃꦥꦿꦏꦺꦴꦱ꧈ꦏꦫꦺꦴꦱ꧀ꦱꦤꦺꦩꦶꦪ
+fresh/images/1927-12-15_p14_c0_l016.png	kept	line	aligner label confirmed by the reader	ꦚꦠꦤꦶꦫꦏꦭꦸꦮꦶꦃꦲꦤ꧀ꦤꦶꦁꦥꦼꦏ꧀ꦱꦶ꧈ꦪꦼꦏ꧀ꦠꦶꦢꦠꦤ꧀ꦲ
+fresh/images/1927-12-15_p14_c1_l018.png	kept	line	aligner label confirmed by the reader	ꦲꦸꦩꦚ꧀ꦗꦶꦁꦢꦢꦾꦏ꧀ꦭꦔꦼꦤ꧀ꦤꦤ꧀꧈ꦩꦸꦁꦥꦶꦏꦺꦴꦭꦺꦃꦩꦶꦭꦔꦼꦤ꧀ꦤꦶ꧉
+fresh/images/1927-12-29_p07_c0_l011.png	kept	line	aligner label confirmed by the reader	ꦫꦺꦁꦱꦸꦩꦼꦉꦥ꧀ꦥꦸꦤꦥꦲꦶꦁꦏꦁꦢꦶꦥꦸꦤ꧀ꦮꦱ꧀ꦠꦤ꧀ꦤꦶ
+fresh/images/1927-12-29_p07_c0_l013.png	kept	line	aligner label confirmed by the reader	ꦩꦶꦭꦩꦤꦮꦶꦮꦺꦴꦤ꧀ꦠꦼꦤ꧀ꦱꦱꦏꦶꦠ꧀ꦤꦸꦭꦂ꧈ꦤꦩꦸꦁ
+fresh/images/1927-12-29_p08_c1_l002.png	free_boundary	line	reader	꧋ꦥꦤꦸꦭꦏ꧀ꦏꦶꦥꦸꦤ꧀꧈ꦩꦤꦮꦶꦮꦺꦴꦤ꧀ꦠꦼꦤ꧀ꦲꦶꦁꦏꦁꦱꦏꦶꦠ꧀ꦩꦸꦫꦶꦃ
+fresh/images/1928-01-04_p02_c0_l027.png	kept	line	aligner label confirmed by the reader	ꦱ꧀ꦱꦶꦁꦔꦏꦭ꧀ꦧꦸꦢꦶ꧈ꦢꦢꦶꦤꦶꦁꦏꦱꦩ꧀ꦧꦢꦤ꧀꧈꧄ꦲꦶꦁꦱꦸꦩꦂꦩ
+fresh/images/1928-01-04_p02_c1_l010.png	kept	line	aligner label confirmed by the reader	ꦥꦩꦸꦗꦶ꧈ꦩꦿꦶꦃꦮꦺꦴꦃ
+fresh/images/1928-01-04_p16_c0_l004.png	kept	line	aligner label confirmed by the reader	ꦤ꧀ꦥꦩꦤꦶꦱ꧀ꦩꦸꦁꦱꦱꦠ꧀ꦒꦚ꧀ꦕꦂꦫꦤ꧀꧈ꦭꦺꦴꦮꦸꦁꦏꦁꦒꦺꦴꦠꦸ
+fresh/images/1928-01-04_p16_c0_l006.png	kept	line	aligner label confirmed by the reader	ꦔꦁꦒꦶꦠ꧀ꦲꦁꦒꦶꦠ꧀꧈ꦕꦫꦶꦠꦔꦁꦒꦺꦴꦠꦼꦩ꧀ꦧꦁ꧈ꦧꦺꦴꦏ꧀ꦩ
+fresh/images/1928-01-04_p16_c0_l009.png	kept	line	aligner label confirmed by the reader	꧄ꦏꦺꦴꦕꦥ꧀ꦧꦶꦪꦺꦤ꧀ꦲꦤꦫꦠꦸꦭꦸꦮꦶꦃ꧈ꦔꦼꦫꦺꦃ
+fresh/images/1928-01-04_p16_c0_l013.png	kept	line	aligner label confirmed by the reader	ꦔꦼꦤꦏꦶꦱꦥꦝ꧈ꦭꦤ꧀ꦒꦭꦶꦃꦲꦼꦮꦼꦭꦱ꧀ꦱꦤ꧀ꦱꦱꦩꦶ
+fresh/images/1928-01-04_p16_c0_l015.png	free_boundary	line	aligner label confirmed by the reader	ꦯꦁꦦꦿꦧꦸꦱꦲꦶꦏꦶ꧈ꦪꦸꦱ꧀ꦮꦤꦼꦩꦺꦃꦚꦤ꧀ꦝꦏ꧀ꦱꦸꦮꦶꦢ
+fresh/images/1928-01-04_p16_c0_l022.png	kept	line	aligner label confirmed by the reader	ꦒꦺꦴꦝꦺꦴꦁꦔꦤꦼ꧈ꦫꦸꦥꦤꦼꦥꦝꦧ꧀ꦭꦮꦸꦱ꧀꧈ꦥꦥꦝꦁ
+fresh/images/1928-01-04_p16_c1_l003.png	free_boundary	line	reader	ꦏ꧀ꦲꦤ꧀ꦢꦺꦴꦤ꧀ꦢꦺꦴꦩ꧀ꦩꦶ꧈ꦠꦺꦠꦺꦱ꧀ꦱꦶꦁꦒꦼꦠꦶꦃꦠꦶꦧ꧈ꦲꦤ
+fresh/images/1928-01-04_p16_c1_l025.png	kept	cut or merged line	reader	ꦭꦶ꧈ꦏꦒꦸꦁꦔꦤ꧀ꦏꦂꦱꦏꦿꦩ꧈ꦧꦺꦴꦏ꧀ꦩꦤꦮꦲꦶꦏꦸ꧈
+fresh/images/1928-01-07_p05_c0_l002.png	free_boundary	line	aligner label confirmed by the reader	ꦱꦏꦶꦁꦥꦥꦤ꧀ꦲꦶꦁꦏꦁꦠꦼꦧꦶꦃꦠꦼꦧꦶꦃꦩꦮꦶꦱꦼꦥꦸꦂ꧉ꦲꦶꦁꦥꦭ
+fresh/images/1928-01-07_p05_c0_l030.png	kept	line	aligner label confirmed by the reader	ꦛꦶꦮꦲꦸꦏꦲꦶꦁꦒꦃꦲꦏꦼꦤ꧀ꦝꦠꦼꦁꦏꦥꦭ꧀ꦱꦫꦤꦗꦸꦁꦏꦸꦁ꧉
+fresh/images/1928-01-07_p22_c0_l005.png	kept	line	aligner label confirmed by the reader	ꦤ꧀ꦲꦶꦁꦏꦁꦭꦁꦏꦸꦁꦕꦼꦛ꧈ꦭꦤ꧀ꦩꦭꦶꦃꦲꦶꦁꦱꦢꦺꦫꦺꦔꦶꦥꦸꦤ꧀ꦏꦸꦭꦩꦠꦸꦂꦧꦭꦏ꧈ꦧꦶ
+fresh/images/1928-01-07_p22_c0_l037.png	non_javanese	line	aligner label confirmed by the reader	ꦲꦼꦤ꧀ꦝꦼꦮꦼ꧈ꦠꦸꦮꦤ꧀Higgs꧈ꦏꦥꦿꦶꦪꦼꦱꦲꦸꦥꦩꦏꦁꦱꦫꦶꦫꦲꦤꦤ꧀ꦝꦁ
+fresh/images/1928-01-07_p22_c1_l021.png	kept	line	aligner label confirmed by the reader	ꦩꦤꦃ꧈ꦱꦠꦼꦩꦃꦲꦔ꧀ꦭꦲꦶꦫꦏꦼꦗꦁꦗꦶ꧈ꦏꦶꦫꦏꦸꦲꦺꦴꦫꦔꦁꦒꦺꦴꦥꦫꦶꦁꦮꦼ
+fresh/images/1928-01-11_p09_c0_l006.png	non_javanese	line	reader	ꦠꦏꦁꦔꦼꦊꦧꦶ꧈ꦭꦶꦂꦏꦕꦱꦸꦩꦺꦴꦫꦺꦴꦠ꧀ꦩꦫꦠꦤꦶ
+fresh/images/1928-01-11_p09_c1_l008.png	non_javanese	line	reader	ꦩꦸꦮꦺꦴꦁꦲꦒꦁꦒꦸꦒꦮꦼ꧈ꦩꦸꦁꦲꦶꦁꦕꦶꦥ꧀ꦠꦲꦔꦿꦫꦱ꧀ꦏꦩꦸꦏ꧀ꦠꦶ
+fresh/images/1928-01-11_p16_c0_l010.png	free_boundary	line	aligner label confirmed by the reader	ꦝꦼꦧꦲꦼ꧈ꦧꦚ꧀ꦗꦸꦂꦢꦶꦱꦼꦔꦶꦠ꧀ꦭꦤ꧀
+fresh/images/1928-01-11_p16_c0_l013.png	aligner_cer	line	reader	ꦠꦼꦔꦃꦩꦺꦴꦢꦂꦠꦼꦩꦼꦤꦤ꧀꧉
+fresh/images/1928-01-11_p16_c1_l012.png	kept	line	aligner label confirmed by the reader	ꦲꦥꦩꦤꦺꦃꦲꦸꦥꦩꦔꦤ꧀ꦠꦶꦢꦶꦪꦁꦒꦼ
+fresh/images/1928-01-14_p14_c1_l010.png	kept	line	aligner label confirmed by the reader	ꦑꦭꦁ꧈ꦲꦤꦔꦶꦁꦲꦶꦁꦏꦁꦩꦏꦠꦼꦤ꧀ꦥꦸꦤꦶꦏꦧꦺꦴꦠꦼꦤ꧀ꦤꦩ
+fresh/images/1928-01-14_p14_c1_l013.png	kept	line	aligner label confirmed by the reader	ꦤ꧀ꦠꦶꦪꦁꦑꦭꦁ꧉
+fresh/images/1928-01-14_p16_c0_l021.png	kept	line	aligner label confirmed by the reader	ꦗꦤ꧀ꦩꦠꦏꦸꦮꦶꦮꦶꦠ꧀ꦮꦶꦔꦶꦤꦼꦠꦤ꧀ꦱꦃꦔ꧀ꦭꦶꦫꦶꦏ꧀ꦚꦁꦧꦤ꧀ꦠꦭ꧀ꦧ
+fresh/images/1928-01-14_p16_c0_l029.png	free_boundary	line		
+fresh/images/1928-01-14_p16_c1_l017.png	kept	line	aligner label confirmed by the reader	ꦮꦶꦱ꧀꧈ꦠꦏ꧀ꦧꦚ꧀ꦗꦸꦂꦤꦼꦧꦧ꧀ꦧꦧ꧀ꦏꦁꦢꦢꦶꦮꦮꦠꦼꦏꦤꦼꦮꦺꦴꦁ
+fresh/images/1928-01-14_p16_c1_l018.png	kept	line	aligner label confirmed by the reader	ꦚꦩ꧀ꦧꦸꦠ꧀ꦒꦮꦼ꧉ꦏꦗꦧꦏꦸꦢꦸꦔꦁꦒꦺꦴꦮꦮꦠꦼꦏꦤꦼ
+fresh/images/1928-01-18_p06_c0_l005.png	no_match	not Javanese script		
+fresh/images/1928-01-18_p15_c0_l014.png	kept	line	aligner label confirmed by the reader	ꦫꦸꦲꦶꦁꦮꦺꦴꦁ꧈ꦲꦤꦔꦶꦁꦧꦠꦶꦤ꧀ꦤꦼꦫꦏ꧀ꦲꦶꦪꦢꦶꦒꦿꦸꦤ꧀ꦢꦼꦭ꧀ꦭꦶ
+fresh/images/1928-01-18_p15_c1_l013.png	kept	line	aligner label confirmed by the reader	ꦤꦼ꧈ꦲꦮꦶꦠ꧀ꦏꦧꦺꦃꦏꦧꦼꦃꦩꦲꦸ
+fresh/images/1928-01-18_p15_c1_l022.png	kept	line	aligner label confirmed by the reader	꧋ꦓꦫꦺꦁ꧇ꦩ꧈ꦱꦶꦁꦢꦶꦪꦫꦤ꧀ꦤꦶꦭꦏꦸꦧꦼꦤꦼꦂꦏꦸꦮꦶꦏꦼꦥꦿꦶ
+fresh/images/1928-01-18_p15_c1_l027.png	kept	line	aligner label confirmed by the reader	ꦫꦏꦶꦫꦤꦼꦱꦶꦁꦢꦸꦮꦼꦧꦏꦭ꧀ꦮꦼꦫꦸꦃ꧉
+fresh/images/1928-01-21_p07_c1_l000.png	kept	line	reader	꧋ꦤꦔꦶꦁꦩꦼꦁꦒꦃꦭꦩ꧀ꦥꦃꦲꦶꦁꦠꦶꦊꦩ꧀ꦥꦸꦤꦶꦏꦮꦂꦤꦶꦮꦂꦤꦶ꧈ꦩ
+fresh/images/1928-01-21_p07_c1_l011.png	kept	line	aligner label confirmed by the reader	ꦱ꧀ꦱꦤ꧀꧈ꦠꦸꦮꦶꦤ꧀ꦱꦫꦺꦃꦤꦶꦁꦤꦩꦢꦢꦺꦴꦱ꧀ꦗꦭꦂꦫꦤ꧀ꦤꦶꦁꦱ
+fresh/images/1928-01-21_p07_c1_l016.png	kept	line	aligner label confirmed by the reader	ꦤ꧀ꦲꦶꦁꦏꦛꦶꦭ꧀ꦠꦺꦴꦱ꧀ꦱꦤ꧀꧈ꦧꦤ꧀ꦠꦭ꧀ꦩꦏꦼꦤ꧀ꦝꦸꦁꦏꦼꦤ꧀ꦝꦸꦁ꧈ꦲꦏ꧀ꦭ
+fresh/images/1928-01-21_p07_c1_l025.png	kept	line	aligner label confirmed by the reader	ꦢꦺꦴꦱ꧀ꦠꦏꦔꦶꦤ꧀ꦤꦤ꧀꧈ꦢꦶꦥꦸꦤ꧀ꦕꦏꦺꦴꦠ꧀ꦲꦶꦁꦊꦩꦸꦠ꧀ꦠꦸꦮꦶꦤ꧀ꦱ
+fresh/images/1928-01-21_p14_c0_l006.png	kept	line	aligner label confirmed by the reader	ꦏꦺꦴꦏ꧀ꦧꦚ꧀ꦗꦸꦂꦔꦺꦴꦩꦺꦴꦁꦔꦏꦼꦱꦶꦁꦲꦺꦴꦫꦲꦺꦴꦫ꧈ꦩꦸ
+fresh/images/1928-01-21_p14_c0_l013.png	free_boundary	line	aligner label confirmed by the reader	ꦤꦼꦫꦏ꧀ꦭꦭꦶꦩꦺꦴꦝꦺꦭ꧀ꦧꦫꦸ꧈ꦏꦭ
+fresh/images/1928-01-21_p14_c0_l017.png	kept	line	aligner label confirmed by the reader	ꦏ꧀ꦲꦶꦪꦏꦭꦭꦺꦤꦲꦩ꧀ꦧꦪꦂꦫꦶꦥꦗꦼꦒ꧀ꦏꦸ꧈ꦢꦢꦶꦲꦫ
+fresh/images/1928-01-21_p14_c0_l024.png	free_boundary	line	aligner label confirmed by the reader	ꦧꦉꦁꦲꦏꦸꦊꦠ꧀ꦱꦱꦱꦶꦱꦺꦴꦮꦤ꧀ꦩꦤꦺꦃꦢꦏ꧀ꦲꦫꦤ꧀ꦤꦶ
+fresh/images/1928-01-21_p14_c1_l000.png	no_match	not Javanese script		
+fresh/images/1928-01-21_p14_c1_l007.png	kept	line	aligner label confirmed by the reader	ꦏꦸꦮꦠ꧀꧈ꦩꦸꦁꦒꦸꦃꦏꦉꦥ꧀ꦥꦼ꧇ꦮꦺꦴꦁꦢꦢꦶꦥꦔꦉꦥ꧀ꦥꦶꦁ
+fresh/images/1928-01-21_p14_c1_l016.png	kept	line	aligner label confirmed by the reader	ꦏ꧀ꦲꦁꦒꦺꦱꦺꦃꦲꦶꦥꦽꦤ꧀ꦠꦃꦲꦶꦁꦤꦧꦶꦲꦸꦠꦮꦮꦭꦶ꧉ꦏ
+fresh/images/1928-01-25_p13_c0_l003.png	free_boundary	line	reader	꧋ꦧꦧ꧀ꦲꦮꦺꦴꦤ꧀ꦱ
+fresh/images/1928-01-25_p13_c0_l006.png	tall	line	aligner label confirmed by the reader	ꦢꦶꦥꦸꦤ꧀ꦲꦁꦒꦼꦥ꧀ꦱꦩ꧀ꦥꦸꦤ꧀ꦗꦁꦏꦼꦥ꧀ꦲꦁꦒꦺꦤ꧀ꦤꦶꦥꦸꦤ꧀ꦲꦤꦼꦠꦼ
+fresh/images/1928-01-25_p13_c0_l015.png	tall	line	aligner label confirmed by the reader	ꦩ꧀ꦥꦸꦤ꧀ꦠꦶꦫꦃ꧈ꦲꦥꦼꦱ꧀ꦱꦶꦥꦸꦤ꧀ꦲꦶꦁꦒꦶꦃꦲꦶꦁꦏꦁꦱꦩ꧀ꦥꦸꦤ꧀ꦧꦺꦴ
+fresh/images/1928-01-25_p13_c0_l017.png	tall	line	aligner label confirmed by the reader	ꦏꦶꦁ꧉ꦧꦭꦶꦏ꧀ꦠꦶꦪꦁꦲꦶꦁꦏꦁꦥꦚ꧀ꦕꦺꦤ꧀ꦧꦺꦴꦠꦼꦤ꧀ꦏꦸꦮꦒꦁ꧈ꦪꦺ
+fresh/images/1928-01-25_p13_c1_l006.png	tall	line	aligner label confirmed by the reader	ꦤ꧀꧈ꦢꦺꦤꦺꦲꦶꦁꦏꦁꦏꦁꦒꦼꦲꦸꦥꦩꦶꦲꦶꦁꦔꦿꦶꦏꦶꦠꦸꦩꦿꦥ꧀ꦠꦶꦪꦁ
+fresh/images/1928-01-25_p22_c0_l043.png	free_boundary	line	aligner label confirmed by the reader	ꦭꦥꦁꦏꦠ꧀ꦠꦶꦥꦸꦤ꧀ꦏꦼꦱꦼꦱ꧈ꦧꦺꦴꦠꦼꦤ꧀ꦮꦺꦴꦤ꧀ꦠꦼꦤ꧀ꦲꦶꦁꦏꦁꦒꦝꦃꦥꦶꦏꦶꦫꦤ꧀ꦲꦩ꧀ꦧꦼꦏ꧀
+fresh/images/1928-01-28_p09_c0_l010.png	kept	line	aligner label confirmed by the reader	ꦗꦺꦴꦭ꧀꧉꧄ꦠꦿꦶꦥꦿꦏꦫꦱꦠꦿꦸꦤꦶꦁꦩꦤꦸꦁꦱꦲꦶꦏꦸ꧈
+fresh/images/1928-01-28_p09_c0_l020.png	kept	line	aligner label confirmed by the reader	ꦩꦸꦁꦒꦸꦃꦗꦺꦤ꧀ꦠꦿꦺꦃꦲꦼꦏꦠꦿꦶꦥꦿꦏꦫꦲꦶꦏꦸ꧈ꦱꦸꦤ꧀ꦲꦸ
+fresh/images/1928-01-28_p09_c0_l022.png	kept	line	aligner label confirmed by the reader	ꦏꦁꦠꦤ꧀ꦱꦃꦔꦺꦴꦗꦺꦴꦏ꧀ꦲꦺꦴꦗꦺꦴꦏ꧀ꦏꦶ꧈ꦩꦸꦫꦶꦃꦔ꧀ꦭꦩ꧀ꦥꦃ
+fresh/images/1928-01-28_p09_c1_l001.png	free_boundary	line	aligner label confirmed by the reader	ꦫꦃꦲꦫꦶꦃ꧈ꦩꦮꦺꦃꦒꦸꦤꦼꦩ꧀ꦩꦤꦶꦱ꧀ꦲꦫꦸꦩ꧀꧈ꦭꦶꦂꦠꦺ
+fresh/images/1928-01-28_p09_c1_l024.png	kept	line	aligner label confirmed by the reader	ꦏꦁꦮꦸꦱ꧀ꦢꦢꦶꦮꦗꦶꦧ꧀꧈ꦤꦼꦫꦏ꧀ꦲꦁꦒꦼꦂꦫꦶꦁꦲꦾꦁꦩꦤꦺꦴꦤ꧀꧉
+fresh/images/1928-01-28_p18_c0_l022.png	kept	line	aligner label confirmed by the reader	ꦩꦱ꧀ꦔꦧꦺꦲꦶꦩꦂꦡꦱꦸꦮꦶꦒ꧀ꦤ꧈ꦒꦺꦴꦭꦺꦴꦁꦔꦤ꧀ꦲꦧ꧀ꦢꦶꦢꦊꦩ꧀꧈ꦩꦱ꧀ꦯꦸꦢꦂ
+fresh/images/1928-01-28_p18_c1_l010.png	free_boundary	line	aligner label confirmed by the reader	ꦲꦢꦩꦼꦭ꧀ꦏꦼꦛꦺꦴꦥꦿꦏ꧀ꦢꦂꦩꦮꦺꦴꦤ꧀ꦠꦼꦤ꧀ꦲꦶꦁꦝꦸꦱꦸꦤ꧀ꦠꦁꦏꦶꦭ꧀꧉ꦲꦁꦱꦭ꧀ꦲꦁꦱꦭꦤꦶ
+fresh/images/1928-02-01_p08_c0_l000.png	free_boundary	line	aligner label confirmed by the reader	ꦄꦃꦭꦶꦏꦱꦫꦱ꧀ꦱꦤ꧀꧈ꦱꦩ꧀ꦥꦸꦤ꧀ꦠꦩ꧀ꦠꦸꦏꦼꦩꦮꦺꦴꦤ꧀ꦥꦶ
+fresh/images/1928-02-01_p08_c0_l006.png	kept	line	aligner label confirmed by the reader	ꦒꦼꦔꦺꦴꦩ꧀ꦧꦼꦮꦲꦸꦏꦼꦢꦃꦩꦶꦭꦶꦃꦠꦺꦴꦪꦏꦢꦺꦴꦱ꧀ꦲꦶꦁ
+fresh/images/1928-02-01_p08_c0_l015.png	kept	line	aligner label confirmed by the reader	ꦢꦶꦥꦸꦤ꧀ꦠꦶꦤ꧀ꦢꦏ꧀ꦲꦏꦼꦤ꧀ꦱꦱꦉꦁꦔꦤ꧀꧈ꦢꦺꦤꦺꦉꦱꦶꦏ꧀ꦏꦶꦥꦸꦤ꧀ꦲꦶꦁ
+fresh/images/1928-02-01_p08_c0_l022.png	free_boundary	line	reader	꧋ꦲꦶꦁꦏꦗꦮꦺꦤ꧀ꦔꦗꦼꦁꦱꦩ꧀ꦥꦸꦤ꧀ꦚꦫꦶꦪꦺꦴꦱ꧀ꦱꦏꦼꦤ꧀ꦒ
+fresh/images/1928-02-01_p13_c0_l014.png	kept	line	aligner label confirmed by the reader	ꦪꦩ꧀ꦧꦏ꧀ꦥꦸꦤꦶꦏꦥꦶꦱꦁꦏ꧀ꦭꦸꦛꦸꦏ꧀꧈ꦲꦮꦶꦠ꧀ꦩꦼꦁꦒꦃꦲꦶꦁꦥꦶꦱꦁ
+fresh/images/1928-02-01_p13_c0_l018.png	free_boundary	line	reader	꧋ꦥꦶꦱꦁꦏ꧀ꦭꦸꦛꦸꦏ꧀ꦥꦸꦤꦶꦏꦠꦸꦩꦿꦥ꧀ꦥꦶꦥꦸꦤ꧀ꦲꦶꦁꦨꦠꦮꦶꦒꦺꦴ
+fresh/images/1928-02-01_p13_c1_l024.png	kept	line	aligner label confirmed by the reader	ꦭ꧀꧈ꦧꦺꦴꦏ꧀ꦩꦤꦮꦶꦱꦩ꧀ꦥꦸꦤ꧀ꦱꦒꦼꦢ꧀ꦩꦮꦸꦗꦸꦢ꧀ꦏꦧꦸꦢꦶꦢ
+fresh/images/1928-02-01_p13_c1_l026.png	kept	line	aligner label confirmed by the reader	ꦢꦢꦺꦴꦱ꧀ꦏꦊꦩ꧀ꦥꦏ꧀ꦏꦶꦁꦲꦂꦠꦤꦶꦥꦸꦤ꧀ꦧꦺꦴꦠꦼꦤ꧀ꦏꦼꦠꦶꦔꦭ꧀꧉
+fresh/images/1928-12-08_p05_c0_l025.png	non_javanese	line	aligner label confirmed by the reader	(ꦏꦁꦒꦺꦲꦶꦁꦥꦢꦸꦤꦸꦁꦔꦤ꧀ꦏꦸꦭꦱꦤꦗꦤ꧀ꦮꦶꦗꦶꦱꦏꦶꦁꦤꦒꦫꦶꦮ
+fresh/images/1928-12-08_p09_c1_l005.png	kept	line	aligner label confirmed by the reader	ꦲꦠꦶꦤꦺꦠꦸꦩꦿꦠꦧ꧀ꦥꦁꦒꦁꦧꦚ꧀ꦗꦸꦂꦢꦶꦠꦶꦭꦶꦏ꧀ꦏꦶ꧈
