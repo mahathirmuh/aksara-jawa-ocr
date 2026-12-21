@@ -36,6 +36,14 @@ dan penerbitan menunggu persetujuan user.
   baru berisi entri `aksara-jawa-ocr.zip` berstatus *pending* (belum selesai); draf 25484481 masih kosong. Usulan: unggah
   lewat `curl` dengan token akses pribadi Zenodo yang dibuat user dan disimpan di berkas yang diabaikan git.
 
+- **Tautan pratinjau Zenodo anonim dibuat** (izin "preview", tanpa kedaluwarsa, id tautan
+  `1a3477f7-f392-47fb-a1ee-e166f7372613`) dan disimpan di `out/tmp/zenodo_anon_preview_link.txt` (diabaikan git). Dibuka tanpa
+  login (curl tanpa cookie): HTTP 200; teks yang tampil bersih ("Anonymous", judul anonim, kata kunci). **Masalah:** sumber
+  HTML halaman itu memuat pemilik akun Zenodo, yaitu nama lengkap dan username pemilik draf, di atribut `data-record` widget
+  "Versions" (`expanded.parent.access.owned_by`). Ini bawaan Zenodo dan tidak bisa diubah lewat metadata. Pilihan untuk user:
+  (a) terima (yang tampil bersih, hanya sumber HTML); (b) penelaah hanya diberi repo anonymous.4open.science dan `ANON_RECORD`
+  dikosongkan; (c) rekaman anonim dipindah ke akun Zenodo terpisah tanpa identitas penulis. Belum dipasang ke naskah buta.
+
 ## Yang sudah dikerjakan
 
 1. **Login.** Zenodo masuk lewat "Sign in with GitHub" dengan akun GitHub `mahathirmuh` (permintaan user; izin OAuth diberikan
